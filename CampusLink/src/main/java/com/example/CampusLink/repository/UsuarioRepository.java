@@ -2,10 +2,14 @@
 package com.example.CampusLink.repository;
 
 import com.example.CampusLink.dto.Admin.loginAdminDTO;
+import com.example.CampusLink.config.ContextoRequisicao;
+import com.example.CampusLink.dto.Admin.AuditoriaLogDTO;
+import com.example.CampusLink.dto.Admin.RequisicaoLogDTO;
 import com.example.CampusLink.dto.Admin.SessaoLogDTO;
 import com.example.CampusLink.dto.Aluno.loginAlunoDTO;
 import com.example.CampusLink.dto.Professor.loginProfessorDTO;
 import com.example.CampusLink.dto.DadosUsuarioDTO;
+import com.example.CampusLink.service.MascaraEmail;
 import com.example.CampusLink.service.SupabaseStorageService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,15 +42,72 @@ public class UsuarioRepository {
     private static final String SQL_SESSOES_ENCERRADAS = """
             FROM public."LOGS_SESSOES" s
             LEFT JOIN public."USUARIOS" u ON u.id = s.usuario_id
-            WHERE s.status = 'ENCERRADA' AND s.fim IS NOT NULL
+            WHERE s.status IN ('ENCERRADA', 'EXPIRADA', 'INTERROMPIDA') AND s.fim IS NOT NULL
               AND s.historico_gerado_em IS NOT NULL
             """;
+    // ultima atividade e o mais recente entre o ultimo pedido marcado e o ultimo evento gravado
+    private static final String SQL_ULTIMA_ATIVIDADE = """
+            GREATEST(s.ultima_atividade,
+                (SELECT MAX(e.data_hora) FROM public."LOGS_EVENTOS" e WHERE e.sessao_log_id = s.sessao_log_id))
+            """;
+    // sessoes perdidas ficam sem atividade alem do maior tempo de expiracao (30 min de visitante) com folga
+    static final int MINUTOS_SESSAO_ORFA = 35;
+    // texto do historico junta os eventos da sessao em ordem e e usado tanto na consolidacao quanto na sessao ativa
+    // os detalhes juntam as colunas da requisicao com os dados extras do json, no mesmo formato lido pela tela
+    private static final String SQL_TEXTO_LOG = """
+            COALESCE(( SELECT string_agg(concat_ws(' ', e.data_hora::text, '[' || e.nivel || ']', e.classe,
+            'eventoId=' || e.id, 'operacao=' || e.operacao, 'operacaoId=' || e.operacao_id, e.mensagem,
+            E'\nDetalhes: ' || NULLIF(jsonb_strip_nulls(jsonb_build_object('ip', e.ip, 'metodo', e.metodo, 'rota', e.rota,
+                'status', e.status, 'perfil', e.perfil, 'navegador', e.navegador)) || COALESCE(e.detalhes, '{}'::jsonb), '{}'::jsonb)::text,
+            E'\nExcecao: ' || e.excecao), E'\n' ORDER BY e.data_hora, e.id)
+            FROM public."LOGS_EVENTOS" e WHERE e.sessao_log_id = s.sessao_log_id), '')
+            """;
+    // sessao ativa e a que ainda nao foi encerrada e teve atividade dentro do tempo de expiracao de 15 minutos
+    private static final String SQL_SESSOES_ATIVAS = """
+            FROM public."LOGS_SESSOES" s
+            LEFT JOIN public."USUARIOS" u ON u.id = s.usuario_id
+            WHERE s.status = 'ATIVA' AND s.fim IS NULL
+              AND\s""" + SQL_ULTIMA_ATIVIDADE + " >= now() - interval '15 minutes'";
+
+    // listar sessoes ativas este metodo devolve as 50 sessoes abertas com atividade mais recente para o acompanhamento em tempo real
+    public List<SessaoLogDTO> listarSessoesAtivas() throws SQLException {
+        String sql = "SELECT s.sessao_log_id, s.usuario_id, u.nome, s.inicio, s.fim, s.status, "
+                + SQL_ULTIMA_ATIVIDADE + " AS ultima "
+                + SQL_SESSOES_ATIVAS + " ORDER BY ultima DESC LIMIT 50";
+        List<SessaoLogDTO> sessoes = new ArrayList<>();
+        try (Connection conn = dataSource.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            // montar sessoes ativas le os dados basicos e o horario da ultima atividade
+            while (rs.next()) {
+                SessaoLogDTO sessao = lerSessaoLog(rs);
+                sessao.setUltimaAtividade(rs.getTimestamp("ultima").toInstant().atZone(FUSO_LOGS).toLocalDateTime());
+                sessoes.add(sessao);
+            }
+        }
+        return sessoes;
+    }
+
+    // buscar sessao ativa este metodo monta o texto do historico na hora porque a sessao ainda nao foi consolidada
+    public SessaoLogDTO buscarSessaoAtiva(UUID id) throws SQLException {
+        String sql = "SELECT s.sessao_log_id, s.usuario_id, u.nome, s.inicio, s.fim, s.status, " + SQL_TEXTO_LOG + " AS log_completo "
+                + SQL_SESSOES_ATIVAS + " AND s.sessao_log_id = ?";
+        try (Connection conn = dataSource.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setObject(1, id);
+            try (ResultSet rs = stmt.executeQuery()) {
+                // recusar sessao inexistente devolve nulo quando a sessao nao esta mais ativa
+                if (!rs.next()) return null;
+                SessaoLogDTO sessao = lerSessaoLog(rs);
+                sessao.setLogCompleto(rs.getString("log_completo"));
+                return sessao;
+            }
+        }
+    }
 
     // consultar apenas os resumos evita carregar o texto completo durante a paginacao
     public List<SessaoLogDTO> listarSessoesEncerradas(int pagina, String busca, Long usuarioId,
             LocalDate dataInicial, LocalDate dataFinal, Integer duracaoMin, Integer duracaoMax) throws SQLException {
         List<Object> parametros = new ArrayList<>();
-        String sql = "SELECT s.sessao_log_id, s.usuario_id, u.nome, s.inicio, s.fim "
+        String sql = "SELECT s.sessao_log_id, s.usuario_id, u.nome, s.inicio, s.fim, s.status "
                 + filtrosSessoes(busca, usuarioId, dataInicial, dataFinal, duracaoMin, duracaoMax, parametros)
                 + " ORDER BY s.fim DESC, s.sessao_log_id DESC LIMIT 10 OFFSET ?";
         parametros.add((long) pagina * 10);
@@ -77,7 +138,7 @@ public class UsuarioRepository {
 
     // o detalhe tambem exige encerramento e consolidacao mesmo quando acessado pela URL
     public SessaoLogDTO buscarSessaoEncerrada(UUID id) throws SQLException {
-        String sql = "SELECT s.sessao_log_id, s.usuario_id, u.nome, s.inicio, s.fim, s.log_completo "
+        String sql = "SELECT s.sessao_log_id, s.usuario_id, u.nome, s.inicio, s.fim, s.status, s.log_completo "
                 + SQL_SESSOES_ENCERRADAS + " AND s.sessao_log_id = ?";
         try (Connection conn = dataSource.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setObject(1, id);
@@ -94,15 +155,17 @@ public class UsuarioRepository {
     private String filtrosSessoes(String busca, Long usuarioId, LocalDate dataInicial, LocalDate dataFinal,
             Integer duracaoMin, Integer duracaoMax, List<Object> parametros) {
         StringBuilder sql = new StringBuilder(SQL_SESSOES_ENCERRADAS);
-        // pesquisar texto procura nome codigos e datas no horario de brasilia
+        // pesquisar texto procura nome codigos e datas no horario de brasilia ou as sessoes por onde o ip passou
         if (busca != null && !busca.isBlank()) {
             sql.append("""
-                    AND POSITION(LOWER(?) IN LOWER(CONCAT_WS(' ', u.nome, s.usuario_id::text, s.sessao_log_id::text,
+                    AND (POSITION(LOWER(?) IN LOWER(CONCAT_WS(' ', u.nome, s.usuario_id::text, s.sessao_log_id::text,
                         to_char(s.inicio AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY HH24:MI:SS'),
                         to_char(s.fim AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY HH24:MI:SS'),
                         to_char(s.inicio AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'),
                         to_char(s.fim AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD')))) > 0
+                    OR EXISTS (SELECT 1 FROM public."LOGS_EVENTOS" e WHERE e.sessao_log_id = s.sessao_log_id AND e.ip = ?))
                     """);
+            parametros.add(busca.trim());
             parametros.add(busca.trim());
         }
         // filtrar usuario limita ao codigo informado
@@ -144,6 +207,7 @@ public class UsuarioRepository {
         sessao.setSessaoLogId(rs.getObject("sessao_log_id", UUID.class));
         sessao.setUsuarioId(rs.getObject("usuario_id", Long.class));
         sessao.setNomeUsuario(rs.getString("nome"));
+        sessao.setStatus(rs.getString("status"));
         Timestamp inicio = rs.getTimestamp("inicio");
         Timestamp fim = rs.getTimestamp("fim");
         if (inicio != null) sessao.setInicio(inicio.toInstant().atZone(FUSO_LOGS).toLocalDateTime());
@@ -508,6 +572,29 @@ public class UsuarioRepository {
     // registrar evento no historico este metodo grava a ocorrencia e atualiza sessoes ja encerradas
     public void InserirLogsNoBD(UUID sessaoLogId, String nivel, String classe, String operacao,
                                 UUID operacaoId, String mensagem, String detalhes, String excecao) throws SQLException {
+        // evitar duplicata deixa so a linha da auditoria quando o sucesso acontece numa rota anotada com @Auditoria
+        // avisos e erros continuam gravados porque trazem o motivo tecnico da falha
+        if ("INFO".equals(nivel) && ContextoRequisicao.rotaComAuditoria()) return;
+        // usar pedido atual preenche ip rota navegador perfil e o id de correlacao dos eventos gravados durante uma requisicao
+        UUID idDoPedido = ContextoRequisicao.id();
+        gravarEventoLog(sessaoLogId, nivel, classe, operacao, idDoPedido != null ? idDoPedido : operacaoId, mensagem,
+                detalhes, excecao, ContextoRequisicao.atual());
+    }
+
+    // gravar evento de acesso este metodo salva login 2fa logout e troca de senha, que ficam no lugar da linha da auditoria
+    public void inserirEventoDeAcesso(String nivel, String classe, String operacao, String mensagem, String detalhes) throws SQLException {
+        gravarEventoLog(null, nivel, classe, operacao, ContextoRequisicao.id(), mensagem, detalhes, null, ContextoRequisicao.atual());
+    }
+
+    // gravar auditoria este metodo salva a acao de quem esta logado com os dados do pedido em colunas e o id de correlacao
+    public void inserirAuditoria(UUID sessaoLogId, AuditoriaLogDTO registro) throws SQLException {
+        gravarEventoLog(sessaoLogId, registro.nivel(), registro.classe(), registro.operacao(), ContextoRequisicao.id(),
+                registro.mensagem(), registro.detalhes(), registro.excecao(), registro.requisicao());
+    }
+
+    // gravar evento este metodo guarda o evento e refaz o historico quando a sessao ja estava encerrada
+    private void gravarEventoLog(UUID sessaoLogId, String nivel, String classe, String operacao, UUID operacaoId,
+                                 String mensagem, String detalhes, String excecao, RequisicaoLogDTO requisicao) throws SQLException {
 
         // identificar sessao do registro usa a sessao atual quando nenhum codigo foi informado
         if (sessaoLogId == null && MDC.get("sessaoLogId") != null) {
@@ -522,7 +609,7 @@ public class UsuarioRepository {
             try {
                 boolean encerrada = sessaoLogId != null && bloquearSessaoLog(conn, sessaoLogId);
 
-                inserirEventoLog(conn, sessaoLogId, nivel, classe, operacao, operacaoId, mensagem, detalhes, excecao);
+                inserirEventoLog(conn, sessaoLogId, nivel, classe, operacao, operacaoId, mensagem, detalhes, excecao, requisicao);
 
                 // atualizar sessao encerrada refaz o historico quando chega um registro depois do encerramento
                 if (encerrada) {
@@ -538,15 +625,24 @@ public class UsuarioRepository {
         }
     }
 
-    // finalizar registro da sessao este metodo grava o periodo de acesso e consolida o historico
+    // finalizar registro da sessao este metodo grava o periodo de acesso e consolida o historico de uma sessao encerrada pelo sistema
     public void finalizarSessaoLog(UUID sessaoLogId, Instant inicio, Instant fim, String email) throws SQLException {
+        finalizarSessaoLog(sessaoLogId, inicio, fim, email, false);
+    }
+
+    // finalizar registro da sessao este metodo diferencia a saida do usuario da expiracao por inatividade
+    // sessao de visitante sem nenhum evento nao e gravada, para a lista mostrar so acessos que tiveram algo a registrar
+    public void finalizarSessaoLog(UUID sessaoLogId, Instant inicio, Instant fim, String email, boolean expirou) throws SQLException {
+        String status = expirou ? "EXPIRADA" : "ENCERRADA";
+        String mensagem = expirou ? "Sessao expirada por inatividade. Historico consolidado."
+                : "Sessao encerrada. Historico consolidado.";
         String sql = """
                 UPDATE public."LOGS_SESSOES"
                 SET usuario_id = COALESCE(usuario_id,
                         (SELECT id FROM public."USUARIOS" WHERE LOWER(email) = ?)),
-                    inicio = ?, fim = ?, status = 'ENCERRADA'
+                    inicio = ?, fim = ?, status = '%s'
                 WHERE sessao_log_id = ?
-                """;
+                """.formatted(status);
 
         // finalizar historico da sessao abre uma transacao para registrar o encerramento
         try (Connection conn = dataSource.getConnection()) {
@@ -554,6 +650,11 @@ public class UsuarioRepository {
 
             // gravar fim da sessao tenta registrar o encerramento e consolidar seu historico
             try {
+                // ignorar visitante sem registro evita criar uma sessao vazia so com o encerramento
+                if (email == null && !existeSessaoLog(conn, sessaoLogId)) {
+                    conn.rollback();
+                    return;
+                }
                 // registrar encerramento da sessao grava o evento de encerramento se a sessao ainda estava aberta
                 if (!bloquearSessaoLog(conn, sessaoLogId)) {
                     inserirEventoLog(
@@ -563,7 +664,8 @@ public class UsuarioRepository {
                             "SessaoLogListener",
                             "sessionDestroyed",
                             null,
-                            "Sessao invalidada. Historico consolidado.",
+                            mensagem,
+                            null,
                             null,
                             null
                     );
@@ -584,6 +686,122 @@ public class UsuarioRepository {
             } catch (SQLException | RuntimeException e) {
                 desfazerTransacaoLog(conn, e);
                 throw e;
+            }
+        }
+    }
+
+    // apagar logs antigos este metodo remove eventos anteriores ao limite e depois as sessoes antigas que ficaram sem eventos
+    public int[] apagarLogsAntigos(Instant limite) throws SQLException {
+        String eventos = "DELETE FROM public.\"LOGS_EVENTOS\" WHERE data_hora < ?";
+        String sessoes = """
+                DELETE FROM public."LOGS_SESSOES" s
+                WHERE COALESCE(s.fim, s.inicio) < ?
+                  AND NOT EXISTS (SELECT 1 FROM public."LOGS_EVENTOS" e WHERE e.sessao_log_id = s.sessao_log_id)
+                """;
+
+        // apagar em uma transacao garante que eventos e sessoes saiam juntos ou nada seja apagado
+        try (Connection conn = dataSource.getConnection()) {
+            conn.setAutoCommit(false);
+            // executar limpeza apaga primeiro os eventos por causa da chave estrangeira para a sessao
+            try (PreparedStatement apagarEventos = conn.prepareStatement(eventos);
+                 PreparedStatement apagarSessoes = conn.prepareStatement(sessoes)) {
+                apagarEventos.setTimestamp(1, Timestamp.from(limite));
+                int eventosApagados = apagarEventos.executeUpdate();
+                apagarSessoes.setTimestamp(1, Timestamp.from(limite));
+                int sessoesApagadas = apagarSessoes.executeUpdate();
+                conn.commit();
+                return new int[]{eventosApagados, sessoesApagadas};
+            } catch (SQLException | RuntimeException e) {
+                desfazerTransacaoLog(conn, e);
+                throw e;
+            }
+        }
+    }
+
+    // buscar codigo do usuario este metodo devolve o id da conta pelo email ou null quando o email nao tem cadastro
+    public Long buscarIdPorEmail(String email) throws SQLException {
+        String sql = "SELECT id FROM public.\"USUARIOS\" WHERE LOWER(email) = ?";
+        try (Connection conn = dataSource.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, normalizarEmail(email));
+            // ler como numero comum aceita o id integer da tabela, o driver recusa Long direto em coluna integer
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() ? rs.getLong(1) : null;
+            }
+        }
+    }
+
+    // vincular usuario a sessao este metodo grava o dono da sessao ainda ativa e devolve o codigo do usuario
+    public Long vincularUsuarioSessaoLog(UUID sessaoLogId, String email) throws SQLException {
+        String sql = """
+                INSERT INTO public."LOGS_SESSOES" (sessao_log_id, usuario_id)
+                VALUES (?, (SELECT id FROM public."USUARIOS" WHERE LOWER(email) = ?))
+                ON CONFLICT (sessao_log_id) DO UPDATE SET usuario_id = EXCLUDED.usuario_id
+                RETURNING usuario_id
+                """;
+        try (Connection conn = dataSource.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setObject(1, sessaoLogId);
+            stmt.setString(2, normalizarEmail(email));
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() ? rs.getObject(1, Long.class) : null;
+            }
+        }
+    }
+
+    // marcar atividade da sessao este metodo grava o horario do ultimo pedido de uma sessao ainda aberta
+    public void marcarAtividadeSessaoLog(UUID sessaoLogId) throws SQLException {
+        String sql = "UPDATE public.\"LOGS_SESSOES\" SET ultima_atividade = now() WHERE sessao_log_id = ? AND fim IS NULL";
+        try (Connection conn = dataSource.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setObject(1, sessaoLogId);
+            stmt.executeUpdate();
+        }
+    }
+
+    // encerrar sessoes orfas este metodo fecha as sessoes que a aplicacao perdeu ao reiniciar ou cair sem avisar
+    // o fim fica no horario da ultima atividade conhecida e o status INTERROMPIDA mostra que o encerramento nao foi normal
+    public int encerrarSessoesOrfas() throws SQLException {
+        String orfas = "SELECT s.sessao_log_id FROM public.\"LOGS_SESSOES\" s WHERE s.status = 'ATIVA' AND s.fim IS NULL "
+                + "AND COALESCE(" + SQL_ULTIMA_ATIVIDADE + ", s.inicio) < now() - make_interval(mins => " + MINUTOS_SESSAO_ORFA + ")";
+        String fechar = "UPDATE public.\"LOGS_SESSOES\" s SET fim = GREATEST(s.inicio, COALESCE(" + SQL_ULTIMA_ATIVIDADE
+                + ", s.inicio)), status = 'INTERROMPIDA' WHERE s.sessao_log_id = ?";
+        List<UUID> ids = new ArrayList<>();
+        try (Connection conn = dataSource.getConnection(); PreparedStatement stmt = conn.prepareStatement(orfas);
+             ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) ids.add(rs.getObject(1, UUID.class));
+        }
+        int encerradas = 0;
+        for (UUID id : ids) {
+            // fechar cada sessao em sua propria transacao evita que uma falha desfaca as outras
+            try (Connection conn = dataSource.getConnection()) {
+                conn.setAutoCommit(false);
+                try {
+                    // pular sessao encerrada no meio do caminho respeita o encerramento normal que chegou antes
+                    if (!bloquearSessaoLog(conn, id)) {
+                        try (PreparedStatement stmt = conn.prepareStatement(fechar)) {
+                            stmt.setObject(1, id);
+                            stmt.executeUpdate();
+                        }
+                        inserirEventoLog(conn, id, "WARN", "SessaoLogListener", "sessaoInterrompida", null,
+                                "Sessao interrompida sem encerramento (aplicacao reiniciada ou sessao perdida). Historico consolidado.",
+                                null, null, null);
+                        atualizarHistoricoSessao(conn, id);
+                        encerradas++;
+                    }
+                    conn.commit();
+                } catch (SQLException | RuntimeException e) {
+                    desfazerTransacaoLog(conn, e);
+                    throw e;
+                }
+            }
+        }
+        return encerradas;
+    }
+
+    // conferir registro da sessao este metodo informa se a sessao ja tem linha no historico
+    private boolean existeSessaoLog(Connection conn, UUID sessaoLogId) throws SQLException {
+        try (PreparedStatement stmt = conn.prepareStatement("SELECT 1 FROM public.\"LOGS_SESSOES\" WHERE sessao_log_id = ?")) {
+            stmt.setObject(1, sessaoLogId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
             }
         }
     }
@@ -619,9 +837,11 @@ public class UsuarioRepository {
 
     // gravar ocorrencia da sessao este metodo salva nivel operacao mensagem detalhes e erro no banco
     private void inserirEventoLog(Connection conn, UUID sessaoLogId, String nivel, String classe, String operacao,
-                                  UUID operacaoId, String mensagem, String detalhes, String excecao) throws SQLException {
+                                  UUID operacaoId, String mensagem, String detalhes, String excecao,
+                                  RequisicaoLogDTO requisicao) throws SQLException {
 
-        String sql = "INSERT INTO public.\"LOGS_EVENTOS\" (sessao_log_id, nivel, classe, operacao, operacao_id, mensagem, detalhes, excecao) VALUES (?, ?, ?, ?, ?, ?, CAST(? AS jsonb), ?)";
+        String sql = "INSERT INTO public.\"LOGS_EVENTOS\" (sessao_log_id, nivel, classe, operacao, operacao_id, mensagem, detalhes, excecao, "
+                + "ip, metodo, rota, status, navegador, perfil) VALUES (?, ?, ?, ?, ?, ?, CAST(? AS jsonb), ?, ?, ?, ?, ?, ?, ?)";
 
         // cadastrar evento no historico grava os dados da atividade e da excecao informada
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -630,9 +850,16 @@ public class UsuarioRepository {
             stmt.setString(3, classe);
             stmt.setString(4, operacao);
             stmt.setObject(5, operacaoId);
-            stmt.setString(6, mensagem);
-            stmt.setString(7, detalhes);
-            stmt.setString(8, excecao);
+            stmt.setString(6, MascaraEmail.mascararNoTexto(mensagem));
+            stmt.setString(7, MascaraEmail.mascararNoTexto(detalhes));
+            stmt.setString(8, MascaraEmail.mascararNoTexto(excecao));
+            // preencher requisicao grava as colunas de auditoria ou deixa vazias nos eventos do sistema
+            stmt.setString(9, requisicao == null ? null : requisicao.ip());
+            stmt.setString(10, requisicao == null ? null : requisicao.metodo());
+            stmt.setString(11, requisicao == null ? null : MascaraEmail.mascararNoTexto(requisicao.rota()));
+            stmt.setObject(12, requisicao == null ? null : requisicao.status(), java.sql.Types.INTEGER);
+            stmt.setString(13, requisicao == null ? null : requisicao.navegador());
+            stmt.setString(14, requisicao == null ? null : requisicao.perfil());
 
             // conferir evento do historico avisa quando nenhum registro foi inserido
             if (stmt.executeUpdate() == 0) {
@@ -643,11 +870,8 @@ public class UsuarioRepository {
 
     // montar historico completo da sessao este metodo junta as ocorrencias em ordem de data
     private void atualizarHistoricoSessao(Connection conn, UUID sessaoLogId) throws SQLException {
-        String sql = """
-            UPDATE public."LOGS_SESSOES" s SET log_completo = COALESCE(( SELECT string_agg(concat_ws(' ', e.data_hora::text, '[' || e.nivel || ']', e.classe,
-            'eventoId=' || e.id, 'operacao=' || e.operacao, 'operacaoId=' || e.operacao_id, e.mensagem, E'\nDetalhes: ' || e.detalhes::text, E'\nExcecao: ' || e.excecao), E'\n' ORDER BY e.data_hora, e.id)
-            FROM public."LOGS_EVENTOS" e WHERE e.sessao_log_id = s.sessao_log_id), ''), historico_gerado_em = clock_timestamp() WHERE s.sessao_log_id = ?
-            """;
+        String sql = "UPDATE public.\"LOGS_SESSOES\" s SET log_completo = " + SQL_TEXTO_LOG
+                + ", historico_gerado_em = clock_timestamp() WHERE s.sessao_log_id = ?";
 
         // consolidar historico da sessao atualiza o historico pelo codigo da sessao
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {

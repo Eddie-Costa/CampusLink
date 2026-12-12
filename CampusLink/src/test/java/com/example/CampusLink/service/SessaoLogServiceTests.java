@@ -1,5 +1,6 @@
 package com.example.CampusLink.service;
 
+import com.example.CampusLink.dto.Admin.RegistroLogDTO;
 import com.example.CampusLink.dto.Admin.SessaoLogDTO;
 import com.example.CampusLink.repository.UsuarioRepository;
 import org.junit.jupiter.api.Test;
@@ -79,6 +80,36 @@ class SessaoLogServiceTests {
         assertFalse(service.buscar(id).getLogCompleto().contains("segredo"));
         verify(usuarios).buscarSessaoEncerrada(id);
         verifyNoMoreInteractions(usuarios);
+    }
+
+    // testar separacao dos eventos este teste confere horario de brasilia nivel origem campos rotulados e evento sensivel ocultado
+    @Test
+    void separaEventosComHorarioDeBrasiliaECamposRotulados() {
+        // preparar
+        String texto = """
+                2026-12-12 15:57:29.88703+00 [WARN] com.example.CampusLink.service.AuditoriaService eventoId=7561 operacao=requisicao GET /Subscription respondeu 302 (acesso sem login)
+                Detalhes: {"ip": "0:0:0:0:0:0:0:1", "rota": "/Subscription", "metodo": "GET", "perfil": null, "status": 302, "navegador": "Mozilla/5.0", "usuarioId": null}
+                2026-12-12 15:57:40+00 [INFO] LoginController eventoId=7562 operacao=login Codigo enviado
+                2026-12-12 15:58:00+00 [ERROR] SessaoLogListener eventoId=7563 operacao=sessionDestroyed Falha ao consolidar
+                Excecao: java.lang.IllegalStateException
+                \tat Classe.metodo
+                """;
+
+        // executar
+        List<RegistroLogDTO> registros = service.separarRegistros(texto);
+
+        // verificar
+        assertEquals(3, registros.size());
+        RegistroLogDTO acesso = registros.get(0);
+        assertEquals("12/12/2026 12:57:29", acesso.getHorario());
+        assertEquals("Alerta", acesso.getNivelRotulo());
+        assertEquals("AuditoriaService · requisicao", acesso.getOrigem());
+        assertEquals("GET /Subscription respondeu 302 (acesso sem login)", acesso.getMensagem());
+        assertEquals(List.of("IP", "Navegador"), List.copyOf(acesso.getDetalhes().keySet()));
+        assertTrue(registros.get(1).isOculto());
+        assertEquals("12/12/2026 12:57:40", registros.get(1).getHorario());
+        assertNull(registros.get(1).getOrigem());
+        assertEquals("java.lang.IllegalStateException\n\tat Classe.metodo", registros.get(2).getExcecao());
     }
 
     @Test

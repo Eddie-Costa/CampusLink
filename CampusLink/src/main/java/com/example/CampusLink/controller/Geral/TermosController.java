@@ -1,6 +1,7 @@
 // termos de uso lgpd apresenta o texto vigente e recebe o aceite e a revogacao do usuario
 package com.example.CampusLink.controller.Geral;
 
+import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.config.TermosInterceptor;
 import com.example.CampusLink.dto.DadosUsuarioDTO;
 import com.example.CampusLink.dto.TermoVersaoDTO;
@@ -54,6 +55,7 @@ public class TermosController {
     }
 
     // aceitar termos de uso este metodo grava o aceite da versao atual e libera o uso da plataforma
+    @Auditoria(operacao = "AceitarTermos", sucesso = "Termos de uso aceitos pelo usuário id {usuario}", falha = "Falha ao aceitar os termos de uso")
     @PostMapping("/termos/aceite")
     public String aceitar(HttpSession session) {
         DadosUsuarioDTO usuario = usuarioQuePrecisaAceitar(session);
@@ -69,6 +71,7 @@ public class TermosController {
     }
 
     // revogar termos de uso este metodo revoga o aceite sem excluir a conta e leva o usuario de volta a tela de aceite
+    @Auditoria(operacao = "RevogarTermos", sucesso = "Aceite dos termos de uso revogado pelo usuário id {usuario}", falha = "Falha ao revogar o aceite dos termos de uso")
     @PostMapping("/termos/revogar")
     public String revogar(HttpSession session, RedirectAttributes redirectAttributes) {
         DadosUsuarioDTO usuario = usuarioQuePrecisaAceitar(session);

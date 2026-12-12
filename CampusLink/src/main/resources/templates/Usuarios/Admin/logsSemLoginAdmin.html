@@ -1,0 +1,104 @@
+<!-- acessos sem login lista os ips de quem acessou sem estar logado com os suspeitos de ataque primeiro -->
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Acessos sem login | CampusLink</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" th:href="@{/css/Usuarios/Admin/painelAdmin.css}">
+    <link rel="stylesheet" th:href="@{/css/Usuarios/Admin/logsSessoesAdmin.css(v=20261212-2)}">
+    <link rel="stylesheet" th:href="@{/css/Usuarios/Admin/admin-moderno.css(v=20261112-2)}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: nav}"></div>
+<main class="admin-page">
+    <div class="admin-container logs-container">
+        <header class="admin-topo">
+            <div>
+                <nav th:replace="~{fragments/trilha :: trilha('Painel', @{/admin/painel}, 'Logs de Sessões', @{/admin/logs-sessoes}, null, null, 'Acessos sem login')}"></nav>
+                <h1>Acessos sem login</h1>
+                <p>Requisições de quem não estava logado, contadas por IP a cada minuto, e eventos de segurança
+                    (tentativas de login, acessos negados e erros). Um IP fica suspeito quando passa de
+                    <strong>120 requisições em um minuto</strong>, possível ataque de negação de serviço. Horários de Brasília.</p>
+            </div>
+        </header>
+
+        <form th:action="@{/admin/logs-sem-login}" method="get" class="admin-card mb-4" aria-label="Pesquisar acessos sem login">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="ip" class="form-label">IP</label>
+                    <input id="ip" name="ip" type="search" class="form-control" th:value="${ip}" placeholder="Parte do endereço IP">
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <label for="dataInicial" class="form-label">Data inicial</label>
+                    <input id="dataInicial" name="dataInicial" type="date" class="form-control" th:value="${dataInicial}">
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <label for="dataFinal" class="form-label">Data final</label>
+                    <input id="dataFinal" name="dataFinal" type="date" class="form-control" th:value="${dataFinal}">
+                </div>
+                <div class="col-md-2">
+                    <div class="form-check">
+                        <input id="suspeitos" name="suspeitos" type="checkbox" value="true" class="form-check-input" th:checked="${suspeitos}">
+                        <label for="suspeitos" class="form-check-label">Só suspeitos</label>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <button type="submit" class="btn btn-primary">Pesquisar</button>
+                <a th:href="@{/admin/logs-sem-login}" class="btn btn-outline-primary">Limpar filtros</a>
+            </div>
+        </form>
+
+        <div th:if="${mensagemErro != null}" class="alert alert-danger" role="alert" th:text="${mensagemErro}"></div>
+        <section class="admin-card" aria-labelledby="tituloIps" th:if="${mensagemErro == null}">
+            <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+                <h2 id="tituloIps" class="h5 mb-0">IPs</h2>
+                <span th:text="${acessos.totalElements + ' IP(s) · suspeitos e mais acessos primeiro · contagem gravada a cada minuto'}"></span>
+            </div>
+            <th:block th:if="${acessos.empty}"><div th:replace="~{fragments/vazio :: vazio('usuario', 'Nenhum acesso sem login encontrado', 'Os acessos aparecem aqui até um minuto depois de acontecerem. Se houver filtros, tente ajustá-los.', null, null)}"></div></th:block>
+            <div class="table-responsive" th:unless="${acessos.empty}">
+                <table class="table table-hover align-middle logs-tabela">
+                    <caption class="visually-hidden">Acessos sem login por IP</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">IP</th><th scope="col">Situação</th><th scope="col">Requisições</th>
+                        <th scope="col">Erros</th><th scope="col">Eventos</th><th scope="col">Primeiro acesso</th>
+                        <th scope="col">Último acesso</th><th scope="col">Navegador</th><th scope="col">Ação</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="acesso : ${acessos.content}" th:classappend="${acesso.suspeito} ? 'table-danger'">
+                        <td class="logs-id" th:text="${acesso.ip}"></td>
+                        <td>
+                            <span th:if="${acesso.suspeito}" class="badge text-bg-danger"
+                                  th:text="${'Suspeito · ' + acesso.minutosSuspeitos + ' min'}"></span>
+                            <span th:unless="${acesso.suspeito}" class="badge text-bg-secondary">Normal</span>
+                        </td>
+                        <td th:text="${acesso.requisicoes}"></td>
+                        <td th:text="${acesso.erros}"></td>
+                        <td th:text="${acesso.eventos}"></td>
+                        <td th:text="${#temporals.format(acesso.primeiro, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${#temporals.format(acesso.ultimo, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td class="logs-navegador" th:text="${acesso.navegador != null ? acesso.navegador : 'Não informado'}"></td>
+                        <td><a class="btn btn-sm btn-outline-primary"
+                               th:href="@{/admin/logs-sem-login/ip(ip=${acesso.ip},dataInicial=${dataInicial},dataFinal=${dataFinal})}">Ver registros</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav th:if="${acessos.totalPages > 1}" aria-label="Paginação dos IPs" class="logs-paginacao">
+                <a th:if="${acessos.hasPrevious()}" class="btn btn-outline-primary"
+                   th:href="@{/admin/logs-sem-login(pagina=${acessos.number - 1},ip=${ip},dataInicial=${dataInicial},dataFinal=${dataFinal},suspeitos=${suspeitos})}">Anterior</a>
+                <span aria-live="polite" th:text="${'Página ' + (acessos.number + 1) + ' de ' + acessos.totalPages}"></span>
+                <a th:if="${acessos.hasNext()}" class="btn btn-outline-primary"
+                   th:href="@{/admin/logs-sem-login(pagina=${acessos.number + 1},ip=${ip},dataInicial=${dataInicial},dataFinal=${dataFinal},suspeitos=${suspeitos})}">Próxima</a>
+            </nav>
+        </section>
+    </div>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

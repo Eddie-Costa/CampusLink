@@ -1,6 +1,7 @@
 // ambiente de turmas recebe as acoes sobre participantes e materiais
 package com.example.CampusLink.controller.Geral;
 
+import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.repository.AlunoRepository;
 import com.example.CampusLink.repository.ProfessorRepository;
 import com.example.CampusLink.repository.TurmaRepository;
@@ -334,6 +335,7 @@ public class turmasController {
     }
 
     // editar turma pelo responsavel este metodo valida a permissao e atualiza nome e descricao
+    @Auditoria(operacao = "EditarTurma", sucesso = "Turma {id} editada pelo usuário id {usuario}", falha = "Falha ao editar a turma {id}")
     @PostMapping("/turmas/{id}/editar")
     public String editarTurma(@PathVariable String id,
                               @Valid @ModelAttribute("turmaEdicao") TurmaDTO turmaEdicao,
@@ -405,6 +407,7 @@ public class turmasController {
     }
 
     // cadastrar conteudo na turma este metodo valida o formulario do professor e envia o material
+    @Auditoria(operacao = "CriarConteudo", sucesso = "Conteúdo criado na turma {id} pelo usuário id {usuario}", falha = "Falha ao criar conteúdo na turma {id}")
     @PostMapping("/turmas/{id}/conteudos")
     public String criarConteudo(@PathVariable Long id,
                                 @Valid @ModelAttribute("conteudo") ConteudoDTO conteudoDTO,
@@ -498,6 +501,7 @@ public class turmasController {
     }
 
     // cadastrar turma pelo professor este metodo grava a turma e vincula seu responsavel
+    @Auditoria(operacao = "CriarTurma", sucesso = "Turma criada pelo usuário id {usuario}", falha = "Falha ao criar turma")
     @PostMapping("/criarTurma")
     public String criarTurma(@Valid @ModelAttribute("turma") TurmaDTO turmaDTO, BindingResult result, HttpSession session, Model model, RedirectAttributes redirectAttributes) throws SQLException {
 
@@ -563,6 +567,7 @@ public class turmasController {
     }
 
     // delete conteudo da turma este metodo solicita a exclusao apos conferir o perfil de professor
+    @Auditoria(operacao = "ExcluirConteudo", sucesso = "Conteúdo {idConteudo} da turma {id} excluído pelo usuário id {usuario}", falha = "Falha ao excluir o conteúdo {idConteudo} da turma {id}")
     @PostMapping("/turmas/{id}/conteudos/{idConteudo}/excluir")
     public String excluirConteudo(@PathVariable Long id,
                                   @PathVariable Long idConteudo,
@@ -612,6 +617,7 @@ public class turmasController {
     }
 
     // reabrir conteudo pela turma este metodo permite ao professor disponibilizar o material novamente
+    @Auditoria(operacao = "ReDisponibilizarConteudo", sucesso = "Conteúdo {idConteudo} da turma {id} disponibilizado de novo pelo usuário id {usuario}", falha = "Falha ao disponibilizar de novo o conteúdo {idConteudo} da turma {id}")
     @PostMapping("/turmas/{id}/conteudos/{idConteudo}/re-disponibilizar")
     public String reDisponibilizarConteudo(@PathVariable Long id,
                                            @PathVariable Long idConteudo,
@@ -641,6 +647,7 @@ public class turmasController {
     }
 
     // marcar conclusao do conteudo este metodo confere a participacao do aluno e atualiza seu progresso
+    @Auditoria(operacao = "ConcluirConteudo", sucesso = "Conteúdo {idConteudo} da turma {id} concluído pelo usuário id {usuario}", falha = "Falha ao concluir o conteúdo {idConteudo} da turma {id}")
     @PostMapping("/turmas/{id}/conteudos/{idConteudo}/concluir")
     public String concluirConteudo(@PathVariable Long id,
                                    @PathVariable Long idConteudo,
@@ -698,6 +705,7 @@ public class turmasController {
         return voltarParaEventos ? "redirect:/eventos" : "redirect:/turmas/" + id;
     }
     // editar conteudo pela turma este metodo valida o formulario e permite substituir o arquivo
+    @Auditoria(operacao = "EditarConteudo", sucesso = "Conteúdo {idConteudo} da turma {id} editado pelo usuário id {usuario}", falha = "Falha ao editar o conteúdo {idConteudo} da turma {id}")
     @PostMapping("/turmas/{id}/conteudos/{idConteudo}/editar")
     public String editarConteudo(@PathVariable Long id,
                                  @PathVariable Long idConteudo,
@@ -932,6 +940,7 @@ public class turmasController {
     }
 
     // adicionar participante na turma este metodo confere o professor e inclui a pessoa pelo email
+    @Auditoria(operacao = "AdicionarPessoasTurma", sucesso = "Pessoas adicionadas à turma pelo usuário id {usuario}", falha = "Falha ao adicionar pessoas à turma")
     @PostMapping("/adicionarPessoas")
     public String adicionarPessoas(@ModelAttribute("turma") TurmaDTO turmaDTO, HttpSession session,
                                    Model model, RedirectAttributes redirectAttributes) throws SQLException {
@@ -1014,6 +1023,7 @@ public class turmasController {
     }
 
     // delete turma pelo responsavel este metodo solicita a exclusao usando a identidade do professor
+    @Auditoria(operacao = "ExcluirTurma", sucesso = "Turma excluída pelo usuário id {usuario}", falha = "Falha ao excluir turma")
     @PostMapping("/excluirTurma")
     public String excluirTurma(@ModelAttribute("turma") TurmaDTO turmaDTO, HttpSession session, Model model, RedirectAttributes redirectAttributes) throws SQLException {
 
@@ -1068,6 +1078,7 @@ public class turmasController {
     }
 
     // delete participante da turma este metodo confere a permissao e impede a remocao do responsavel
+    @Auditoria(operacao = "RemoverPessoasTurma", sucesso = "Pessoas removidas da turma pelo usuário id {usuario}", falha = "Falha ao remover pessoas da turma")
     @PostMapping("/removerPessoas")
     public String removerPessoas(@ModelAttribute("turma") TurmaDTO turmaDTO, HttpSession session,
                                  RedirectAttributes redirectAttributes) throws SQLException {

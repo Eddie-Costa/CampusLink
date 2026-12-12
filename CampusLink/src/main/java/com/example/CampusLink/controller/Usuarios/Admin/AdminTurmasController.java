@@ -2,6 +2,7 @@
 
 package com.example.CampusLink.controller.Usuarios.Admin;
 
+import com.example.CampusLink.config.Auditoria;
 import org.slf4j.helpers.MessageFormatter;
 import java.io.StringWriter;
 import java.io.PrintWriter;
@@ -142,6 +143,7 @@ public class AdminTurmasController {
     }
 
     // cadastrar turma pela administracao este metodo valida o formulario e grava a nova turma
+    @Auditoria(operacao = "CadastrarTurma", sucesso = "Turma cadastrada pelo administrador id {usuario}", falha = "Falha ao cadastrar turma")
     @PostMapping("/admin/turmas/cadastrar")
     public String cadastrarTurma(
             @Valid @ModelAttribute("turma") cadastrarTurmaAdminDTO turma,
@@ -262,6 +264,7 @@ public class AdminTurmasController {
     }
 
     // editar turma pela administracao este metodo valida o formulario e atualiza a turma existente
+    @Auditoria(operacao = "EditarTurma", sucesso = "Turma {idTurma} editada pelo administrador id {usuario}", falha = "Falha ao editar a turma {idTurma}")
     @PostMapping("/admin/turmas/{idTurma}/editar")
     public String editarTurma(
             @PathVariable Long idTurma,
@@ -418,6 +421,7 @@ public class AdminTurmasController {
     }
 
     // adicionar aluno pela administracao este metodo confere a turma e solicita o novo vinculo
+    @Auditoria(operacao = "AdicionarAlunoTurma", sucesso = "Aluno adicionado à turma {idTurma} pelo administrador id {usuario}", falha = "Falha ao adicionar aluno à turma {idTurma}")
     @PostMapping("/admin/turmas/{idTurma}/alunos/adicionar")
     public String adicionarAlunoNaTurma(
             @PathVariable Long idTurma,
@@ -501,6 +505,7 @@ public class AdminTurmasController {
     }
 
     // delete aluno da turma pela administracao este metodo remove a participacao e informa o resultado
+    @Auditoria(operacao = "RemoverAlunoTurma", sucesso = "Aluno {idAluno} removido da turma {idTurma} pelo administrador id {usuario}", falha = "Falha ao remover o aluno {idAluno} da turma {idTurma}")
     @PostMapping("/admin/turmas/{idTurma}/alunos/{idAluno}/remover")
     public String removerAlunoDaTurma(
             @PathVariable Long idTurma,
@@ -642,6 +647,7 @@ public class AdminTurmasController {
     }
 
     // adicionar professor pela administracao este metodo confere a turma e solicita o novo vinculo
+    @Auditoria(operacao = "AdicionarProfessorTurma", sucesso = "Professor adicionado à turma {idTurma} pelo administrador id {usuario}", falha = "Falha ao adicionar professor à turma {idTurma}")
     @PostMapping("/admin/turmas/{idTurma}/professores/adicionar")
     public String adicionarProfessorNaTurma(
             @PathVariable Long idTurma,
@@ -725,6 +731,7 @@ public class AdminTurmasController {
     }
 
     // delete professor da turma pela administracao este metodo impede retirar o responsavel e remove o participante
+    @Auditoria(operacao = "RemoverProfessorTurma", sucesso = "Professor {idProfessor} removido da turma {idTurma} pelo administrador id {usuario}", falha = "Falha ao remover o professor {idProfessor} da turma {idTurma}")
     @PostMapping("/admin/turmas/{idTurma}/professores/{idProfessor}/remover")
     public String removerProfessorDaTurma(
             @PathVariable Long idTurma,

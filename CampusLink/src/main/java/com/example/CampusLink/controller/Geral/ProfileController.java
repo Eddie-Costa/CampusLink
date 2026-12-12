@@ -1,6 +1,7 @@
 // dados pessoais disponibiliza consulta exportacao e exclusao da propria conta
 package com.example.CampusLink.controller.Geral;
 
+import com.example.CampusLink.config.Auditoria;
 import org.slf4j.helpers.MessageFormatter;
 import java.io.StringWriter;
 import java.io.PrintWriter;
@@ -75,6 +76,7 @@ public class ProfileController {
     }
 
     // enviar email com dados pessoais este metodo envia o cadastro ao email do usuario conectado
+    @Auditoria(operacao = "ExportarDados", sucesso = "Dados pessoais exportados pelo usuário id {usuario}", falha = "Falha ao exportar dados pessoais")
     @PostMapping("/profile/exportar")
     public String exportar(HttpSession session, RedirectAttributes redirectAttributes) throws SQLException {
         // encaminhar administrador usa o painel administrativo em vez da area de perfil pessoal
@@ -114,6 +116,7 @@ public class ProfileController {
     }
 
     // solicitar delete conta este metodo verifica os vinculos e envia um codigo exclusivo de confirmacao
+    @Auditoria(operacao = "SolicitarExclusaoConta", sucesso = "Exclusão de conta solicitada pelo usuário id {usuario}", falha = "Falha ao solicitar exclusão da conta")
     @PostMapping("/profile/excluir")
     public String solicitarExclusao(HttpSession session, RedirectAttributes redirectAttributes) throws SQLException {
         // encaminhar administrador usa o painel administrativo em vez da area de perfil pessoal
@@ -191,6 +194,7 @@ public class ProfileController {
     }
 
     // confirmar delete conta este metodo valida o codigo remove os dados e encerra as sessoes
+    @Auditoria(operacao = "ConfirmarExclusaoConta", sucesso = "Exclusão de conta confirmada pelo usuário id {usuario}", falha = "Falha ao confirmar exclusão da conta")
     @PostMapping("/profile/excluir/confirmar")
     public String confirmarExclusao(HttpSession session, @RequestParam(defaultValue = "") String codigo,
                                    @RequestParam(defaultValue = "false") boolean confirmar,
@@ -306,6 +310,7 @@ public class ProfileController {
     }
 
     // cancelar delete conta este metodo descarta o codigo e limpa a solicitacao de exclusao
+    @Auditoria(operacao = "CancelarExclusaoConta", sucesso = "Exclusão de conta cancelada pelo usuário id {usuario}", falha = "Falha ao cancelar exclusão da conta")
     @PostMapping("/profile/excluir/cancelar")
     public String cancelarExclusao(HttpSession session) throws SQLException {
         // encaminhar administrador usa o painel administrativo em vez da area de perfil pessoal

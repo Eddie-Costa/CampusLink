@@ -1,7 +1,9 @@
 // recuperacao de acesso organiza a troca de senha por email
 package com.example.CampusLink.controller.Geral;
 
+import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.repository.UsuarioRepository;
+import com.example.CampusLink.service.AuditoriaService;
 import com.example.CampusLink.dto.redefinirSenhaDTO;
 import com.example.CampusLink.service.LoginAttemptService;
 import com.example.CampusLink.service.TwoFactorService;
@@ -20,8 +22,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.slf4j.helpers.MessageFormatter;
 import java.sql.SQLException;
+import java.util.Map;
 
 // controle de nova senha esta classe solicita verificacao e grava a senha confirmada
 @Controller
@@ -43,6 +45,9 @@ public class ResetPaswordController {
     @Autowired
     private UsuarioRepository UsuarioRepository;
 
+    @Autowired
+    private AuditoriaService auditoria;
+
     // abrir recuperacao de senha este metodo mostra o formulario para informar o email
     @GetMapping("/ResetPassword_Verification")
     public String ResetPasword_Verification() {
@@ -50,6 +55,7 @@ public class ResetPaswordController {
     }
 
     // enviar codigo de recuperacao este metodo gera o codigo e envia ao email informado
+    @Auditoria(operacao = "SolicitarRedefinicaoSenha", sucesso = "Código de redefinição de senha solicitado", falha = "Falha ao solicitar código de redefinição de senha")
     @PostMapping("/ResetVerification")
     public String ResetVerification(@Valid @ModelAttribute("usuario") redefinirSenhaDTO usuarioDTO, BindingResult result, Model model, HttpSession session) throws SQLException {
 
@@ -94,17 +100,7 @@ public class ResetPaswordController {
             return "Geral/ResetPassword_Verification";
         }
 
-        logger.info("Solicitação de reset de senha para o email: {}", email);
-        // registro de informacoes confere se esta habilitado ao enviar codigo de recuperacao
-        if (logger.isInfoEnabled()) {
-            // gravar historico ao enviar codigo de recuperacao tenta salvar o registro no banco e informa falhas
-            try {
-                UsuarioRepository.InserirLogsNoBD(null, "INFO", ResetPaswordController.class.getName(), "ResetVerification", null,
-                        MessageFormatter.arrayFormat("Solicitação de reset de senha para o email: {}", new Object[]{email}).getMessage(), null, null);
-            } catch (Exception erroLogBD) {
-                logger.error("Erro ao gravar log no banco.", erroLogBD);
-            }
-        }
+        registrar("INFO", "SolicitarRedefinicaoSenha", "Código de redefinição de senha enviado para o {usuario}", email, Map.of());
 
         return "redirect:/verificar";
     }
@@ -122,6 +118,7 @@ public class ResetPaswordController {
     }
 
     // redefinir senha este metodo compara a confirmacao e grava a senha protegida no banco
+    @Auditoria(operacao = "RedefinirSenha", sucesso = "Senha redefinida", falha = "Falha ao redefinir senha")
     @PostMapping("/reset")
     public String Reset(@Valid @ModelAttribute("usuario") redefinirSenhaDTO usuarioDTO, BindingResult result, Model model, HttpSession session) throws SQLException {
 
@@ -158,17 +155,7 @@ public class ResetPaswordController {
         session.removeAttribute("email2FA");
         session.removeAttribute("tipoUsuario");
 
-        logger.info("A senha foi resetada para o email: {}", email);
-        // registro de informacoes confere se esta habilitado ao redefinir senha
-        if (logger.isInfoEnabled()) {
-            // gravar historico ao redefinir senha tenta salvar o registro no banco e informa falhas
-            try {
-                UsuarioRepository.InserirLogsNoBD(null, "INFO", ResetPaswordController.class.getName(), "Reset", null,
-                        MessageFormatter.arrayFormat("A senha foi resetada para o email: {}", new Object[]{email}).getMessage(), null, null);
-            } catch (Exception erroLogBD) {
-                logger.error("Erro ao gravar log no banco.", erroLogBD);
-            }
-        }
+        registrar("INFO", "RedefinirSenha", "Senha redefinida para o {usuario}", email, Map.of());
 
         return administrador ? "redirect:/admin/login?senhaAlterada" : "redirect:/login?senhaAlterada";
     }
@@ -182,5 +169,10 @@ public class ResetPaswordController {
             return emailLiberado;
         }
         return null;
+    }
+
+    // registrar evento de acesso este metodo grava o evento com o id da conta no lugar do email sem interromper o fluxo
+    private void registrar(String nivel, String operacao, String frase, String email, Map<String, Object> detalhes) {
+        auditoria.registrarAcesso(ResetPaswordController.class, nivel, operacao, frase, email, detalhes);
     }
 }

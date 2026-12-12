@@ -1,6 +1,7 @@
 // inscricao de professores organiza o cadastro publico desse perfil
 package com.example.CampusLink.controller.Usuarios.Professor;
 
+import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.repository.UsuarioRepository;
 import com.example.CampusLink.dto.Professor.cadastrarProfessorDTO;
 import com.example.CampusLink.exception.SQLErrorHandler;
@@ -60,6 +61,7 @@ public class cadastrarProfessorController {
     }
 
     // verificar cadastro de professor este metodo guarda os dados na sessao e inicia a confirmacao por email
+    @Auditoria(operacao = "CadastrarProfessor", sucesso = "Cadastro de professor enviado", falha = "Falha no cadastro de professor")
     @PostMapping("/cadastrarProfessor")
     public String VerificacaoRegistrar(@Valid @ModelAttribute("professor") cadastrarProfessorDTO professor, BindingResult result, org.springframework.ui.Model model, HttpSession session) {
         // evitar novo acesso retorna ao inicio quando o usuario ja esta conectado

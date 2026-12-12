@@ -17,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 // controle dos logs de sessoes esta classe usa a regra /admin/** do SecurityConfig e permite somente consulta
@@ -48,6 +49,13 @@ public class AdminSessaoLogsController {
         model.addAttribute("duracaoMin", duracaoMin);
         model.addAttribute("duracaoMax", duracaoMax);
         model.addAttribute("sessoes", Page.empty());
+        model.addAttribute("ativas", List.of());
+        // consultar sessoes ativas mostra quem esta conectado agora sem impedir a listagem do historico
+        try {
+            model.addAttribute("ativas", sessoes.listarAtivas());
+        } catch (SQLException e) {
+            logger.error("Não foi possível consultar as sessões ativas.", e);
+        }
         // consultar sessoes mostra o erro de filtro ao administrador e esconde detalhes de falhas do banco
         try {
             model.addAttribute("sessoes", sessoes.listar(pagina, busca, usuarioId, dataInicial, dataFinal, duracaoMin, duracaoMax));
@@ -67,7 +75,7 @@ public class AdminSessaoLogsController {
         try {
             SessaoLogDTO sessao = sessoes.buscar(id);
             // recusar sessao inexistente evita abrir a tela sem dados
-            if (sessao == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Sessão encerrada não encontrada.");
+            if (sessao == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Sessão não encontrada.");
             model.addAttribute("sessao", sessao);
             return "Usuarios/Admin/detalheSessaoLogAdmin";
         } catch (SQLException e) {

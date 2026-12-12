@@ -24,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpSession;
+import com.example.CampusLink.service.AuditoriaService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
@@ -49,6 +50,7 @@ class CalendarioAlunoTelaTests {
 
     @Autowired MockMvc mvc;
 
+    @MockitoBean AuditoriaService auditoria;
     @MockitoBean UsuarioRepository usuarios;
     @MockitoBean EventoService eventos;
     @MockitoBean DisponibilidadeService disponibilidades;

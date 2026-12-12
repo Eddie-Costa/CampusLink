@@ -19,6 +19,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
+import com.example.CampusLink.service.AuditoriaService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -39,6 +40,7 @@ class ArquivoAcessoTests {
 
     @Autowired MockMvc mvc;
 
+    @MockitoBean AuditoriaService auditoria;
     @MockitoBean UsuarioRepository usuarios;
     @MockitoBean ArquivoService arquivos;
     @MockitoBean ConteudoRepository conteudos;

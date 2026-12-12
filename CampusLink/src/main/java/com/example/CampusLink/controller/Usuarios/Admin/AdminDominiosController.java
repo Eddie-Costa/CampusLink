@@ -1,6 +1,7 @@
 // analise de dominios recebe decisoes sobre os enderecos solicitados
 package com.example.CampusLink.controller.Usuarios.Admin;
 
+import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.dto.Admin.loginAdminDTO;
 import com.example.CampusLink.dto.DominioDTO;
 import com.example.CampusLink.service.DominioService;
@@ -72,6 +73,7 @@ public class AdminDominiosController {
     }
 
     // aprovar dominio pela tela este metodo encaminha a aprovacao do endereco solicitado
+    @Auditoria(operacao = "AprovarDominio", sucesso = "Domínio {id} aprovado pelo administrador id {usuario}", falha = "Falha ao aprovar o domínio {id}")
     @PostMapping("/admin/dominios/{id}/aprovar")
     public String aprovar(@PathVariable Long id,
                           @RequestParam(required = false) String comentarioAdmin,
@@ -82,6 +84,7 @@ public class AdminDominiosController {
     }
 
     // rejeitar dominio pela tela este metodo encaminha a recusa do endereco solicitado
+    @Auditoria(operacao = "RejeitarDominio", sucesso = "Domínio {id} rejeitado pelo administrador id {usuario}", falha = "Falha ao rejeitar o domínio {id}")
     @PostMapping("/admin/dominios/{id}/rejeitar")
     public String rejeitar(@PathVariable Long id,
                            @RequestParam(required = false) String comentarioAdmin,

@@ -3,6 +3,8 @@ package com.example.CampusLink.controller.Usuarios.Admin;
 
 import com.example.CampusLink.repository.UsuarioRepository;
 import com.example.CampusLink.dto.Admin.loginAdminDTO;
+import com.example.CampusLink.service.AcessosSemLoginService;
+import com.example.CampusLink.service.AuditoriaService;
 import com.example.CampusLink.service.LoginAttemptService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +35,7 @@ class AdminLoginLogTests {
         admin.setSenha("SenhaIncorreta1!");
         ReflectionTestUtils.setField(controller, "UsuarioRepository", usuarios);
         ReflectionTestUtils.setField(controller, "loginAttemptService", tentativas);
+        ReflectionTestUtils.setField(controller, "auditoria", new AuditoriaService(usuarios, mock(AcessosSemLoginService.class)));
     }
 
     // limpar tentativas depois do teste este metodo remove o bloqueio do email usado no cenario
@@ -49,7 +52,7 @@ class AdminLoginLogTests {
         assertEquals("Usuarios/Admin/loginAdmin", controller.fazerLogin(
                 admin, validacao, new ExtendedModelMap(), new MockHttpSession(), new MockHttpServletRequest()));
         verify(usuarios, never()).QueryLoginUsuario(anyString(), anyString());
-        verificarAviso("Dados de login inválidos", 1);
+        verificarAviso("Dados inválidos no login de administrador", 1);
     }
 
     // testar falhas e bloqueio administrativo este teste confere os registros das tentativas e do bloqueio
@@ -61,13 +64,13 @@ class AdminLoginLogTests {
         }
         verify(usuarios, times(5)).QueryLoginUsuario("admin", EMAIL);
         verificarAviso("Credenciais inválidas", 5);
-        verificarAviso("Conta bloqueada por excesso de tentativas", 1);
-        verificarAviso("Conta bloqueada para administrador", 1);
+        verificarAviso("Conta de administrador bloqueada por excesso de tentativas", 1);
+        verificarAviso("Login de administrador recusado por bloqueio de tentativas", 1);
     }
 
     // conferir aviso de login este metodo verifica a mensagem e a quantidade de registros no banco simulado
     private void verificarAviso(String mensagem, int quantidade) throws Exception {
-        verify(usuarios, times(quantidade)).InserirLogsNoBD(isNull(), eq("WARN"), anyString(), eq("fazerLogin"),
-                isNull(), contains(mensagem), isNull(), isNull());
+        verify(usuarios, times(quantidade)).inserirEventoDeAcesso(eq("WARN"), anyString(), eq("LoginAdmin"),
+                contains(mensagem), any());
     }
 }

@@ -1,6 +1,7 @@
 // gestao dos termos de uso lgpd permite ao administrador master publicar novas versoes e ver o historico de aceites
 package com.example.CampusLink.controller.Usuarios.Admin;
 
+import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.dto.Admin.loginAdminDTO;
 import com.example.CampusLink.dto.Admin.usuarioAdminDTO;
 import com.example.CampusLink.dto.TermoVersaoResumoDTO;
@@ -60,6 +61,7 @@ public class AdminTermosController {
     }
 
     // publicar nova versao dos termos este metodo grava a versao confirmada pelo master e registra quem publicou
+    @Auditoria(operacao = "PublicarTermos", sucesso = "Nova versão dos termos de uso publicada pelo administrador id {usuario}", falha = "Falha ao publicar nova versão dos termos de uso")
     @PostMapping("/admin/termos")
     public String publicar(@RequestParam String versao,
                            @RequestParam String conteudo,

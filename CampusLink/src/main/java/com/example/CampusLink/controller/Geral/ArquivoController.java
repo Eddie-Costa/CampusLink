@@ -1,6 +1,7 @@
 // pagina de arquivos recebe pedidos de consulta envio download e exclusao
 package com.example.CampusLink.controller.Geral;
 
+import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.dto.Aluno.loginAlunoDTO;
 import com.example.CampusLink.dto.Professor.loginProfessorDTO;
 import com.example.CampusLink.repository.AlunoRepository;
@@ -153,6 +154,7 @@ public class ArquivoController {
 
 
     // enviar arquivo pela tela este metodo permite que o professor envie um material
+    @Auditoria(operacao = "EnviarArquivo", sucesso = "Arquivo enviado pelo usuário id {usuario}", falha = "Falha ao enviar arquivo")
     @PostMapping("/upload")
     public String upload(
             @RequestParam("arquivo")
@@ -346,6 +348,7 @@ public class ArquivoController {
 
 
     // delete arquivo pela tela este metodo permite que o professor solicite a exclusao do material
+    @Auditoria(operacao = "ExcluirArquivo", sucesso = "Arquivo {id} excluído pelo usuário id {usuario}", falha = "Falha ao excluir o arquivo {id}")
     @PostMapping("/{id}/excluir")
     public String excluir(
             @PathVariable Long id,

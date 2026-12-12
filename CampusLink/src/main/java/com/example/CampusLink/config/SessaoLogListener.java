@@ -94,13 +94,25 @@ public class SessaoLogListener implements HttpSessionListener {
             email = admin.getEmail();
         }
 
-        // finalizar historico da sessao grava inicio fim e usuario e registra possiveis falhas
+        // finalizar historico da sessao grava inicio fim usuario e motivo e registra possiveis falhas
         try {
             UsuarioRepository.finalizarSessaoLog(sessaoLogId,
-                    Instant.ofEpochMilli(session.getCreationTime()), Instant.now(), email);
+                    Instant.ofEpochMilli(session.getCreationTime()), Instant.now(), email, expirou(session));
         } catch (Exception e) {
 
             logger.error("Erro ao consolidar historico da sessao. sessaoLogId={}", sessaoLogId, e);
+        }
+    }
+
+    // identificar expiracao este metodo diferencia a sessao vencida por inatividade da sessao encerrada pelo usuario ou pelo sistema
+    static boolean expirou(HttpSession session) {
+        // ler tempos da sessao trata como encerramento normal quando o servidor nao informa os tempos
+        try {
+            int limiteSegundos = session.getMaxInactiveInterval();
+            return limiteSegundos > 0
+                    && System.currentTimeMillis() - session.getLastAccessedTime() >= limiteSegundos * 1000L;
+        } catch (IllegalStateException e) {
+            return false;
         }
     }
 }

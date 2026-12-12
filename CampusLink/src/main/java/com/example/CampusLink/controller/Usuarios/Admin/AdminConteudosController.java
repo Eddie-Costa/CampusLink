@@ -2,6 +2,7 @@
 
 package com.example.CampusLink.controller.Usuarios.Admin;
 
+import com.example.CampusLink.config.Auditoria;
 import org.slf4j.helpers.MessageFormatter;
 import java.io.StringWriter;
 import java.io.PrintWriter;
@@ -117,6 +118,7 @@ public class AdminConteudosController {
     }
 
     // liberar conteudo pela administracao este metodo solicita a reativacao do material em analise
+    @Auditoria(operacao = "LiberarConteudo", sucesso = "Conteúdo denunciado {idConteudo} liberado pelo administrador id {usuario}", falha = "Falha ao liberar o conteúdo denunciado {idConteudo}")
     @PostMapping("/admin/conteudos-denunciados/{idConteudo}/liberar")
     public String liberarConteudo(
             @PathVariable Long idConteudo,
@@ -167,6 +169,7 @@ public class AdminConteudosController {
     }
 
     // reprovar conteudo pela administracao este metodo exige um motivo e solicita a remocao do material
+    @Auditoria(operacao = "ReprovarConteudo", sucesso = "Conteúdo denunciado {idConteudo} reprovado pelo administrador id {usuario}", falha = "Falha ao reprovar o conteúdo denunciado {idConteudo}")
     @PostMapping("/admin/conteudos-denunciados/{idConteudo}/reprovar")
     public String reprovarConteudo(
             @PathVariable Long idConteudo,

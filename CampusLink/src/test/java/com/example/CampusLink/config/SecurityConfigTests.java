@@ -1,6 +1,7 @@
 // verificacao das regras do spring security confere quem e levado ao login e quem recebe acesso negado
 package com.example.CampusLink.config;
 
+import com.example.CampusLink.controller.Geral.LogoutController;
 import com.example.CampusLink.controller.Geral.TermosController;
 import com.example.CampusLink.dto.Admin.loginAdminDTO;
 import com.example.CampusLink.dto.Aluno.loginAlunoDTO;
@@ -13,11 +14,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpSession;
+import com.example.CampusLink.service.AuditoriaService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.OffsetDateTime;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -26,12 +31,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 // testes das regras de acesso esta classe simula visitantes alunos professores e administradores em cada area
-@WebMvcTest(TermosController.class)
+@WebMvcTest({TermosController.class, LogoutController.class})
 @Import(SecurityConfig.class)
 class SecurityConfigTests {
 
     @Autowired MockMvc mvc;
 
+    @MockitoBean AuditoriaService auditoria;
     @MockitoBean TermosService termos;
     @MockitoBean ChamadoAcessoService acessoChamados;
     @MockitoBean SessaoLogListener sessoes;
@@ -62,6 +68,17 @@ class SecurityConfigTests {
         mvc.perform(post("/criarTurma").session(aluno()).with(csrf())).andExpect(status().isForbidden());
         mvc.perform(get("/swagger-ui.html").session(professor())).andExpect(status().isForbidden());
         mvc.perform(post("/termos/revogar").session(admin()).with(csrf())).andExpect(status().isForbidden());
+    }
+
+    // testar saida este teste confere que o post de logout chega ao LogoutController, que grava o evento e leva ao inicio
+    @Test
+    void logoutPassaPeloControllerQueGravaOEvento() throws Exception {
+        MockHttpSession sessao = admin();
+
+        mvc.perform(post("/logout").session(sessao).with(csrf())).andExpect(redirectedUrl("/home"));
+
+        verify(auditoria).registrarAcesso(eq(LogoutController.class), eq("INFO"), eq("Logout"), any(), any(), any());
+        org.junit.jupiter.api.Assertions.assertTrue(sessao.isInvalid());
     }
 
     // testar sessao pela metade este teste confere que cadastro ou login sem codigo 2fa nao vale como professor

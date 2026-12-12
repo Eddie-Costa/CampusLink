@@ -1,6 +1,7 @@
 // agenda academica recebe pedidos de eventos e disponibilidade de estudo
 package com.example.CampusLink.controller.Geral;
 
+import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.repository.AlunoRepository;
 import com.example.CampusLink.repository.ProfessorRepository;
 import com.example.CampusLink.repository.TurmaRepository;
@@ -166,6 +167,7 @@ public class EventosController {
 
 
     // cadastrar evento pelo professor este metodo valida turma horarios e conteudos antes de salvar
+    @Auditoria(operacao = "CadastrarEvento", sucesso = "Evento cadastrado pelo usuário id {usuario}", falha = "Falha ao cadastrar evento")
     @PostMapping("/cadastrar")
     public String cadastrarEvento(
 
@@ -290,6 +292,7 @@ public class EventosController {
 
 
     // delete evento pelo professor este metodo confere o responsavel antes de excluir o evento
+    @Auditoria(operacao = "ExcluirEvento", sucesso = "Evento excluído pelo usuário id {usuario}", falha = "Falha ao excluir evento")
     @PostMapping("/excluir")
     public String excluirEvento(
 
@@ -362,6 +365,7 @@ public class EventosController {
 
 
     // cadastrar disponibilidade pela tela este metodo valida a data e as horas livres do aluno
+    @Auditoria(operacao = "CadastrarDisponibilidade", sucesso = "Disponibilidade de estudo cadastrada pelo usuário id {usuario}", falha = "Falha ao cadastrar disponibilidade de estudo")
     @PostMapping("/cadastrar-disponibilidade")
     public String cadastrarDisponibilidade(
 

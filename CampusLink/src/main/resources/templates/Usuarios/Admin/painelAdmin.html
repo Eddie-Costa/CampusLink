@@ -33,8 +33,11 @@
             <div class="col-md-6">
                 <article class="admin-card h-100">
                     <div class="admin-card-topo"><h2>Logs de Sessões</h2></div>
-                    <p class="admin-descricao">Consulte o histórico consolidado das sessões encerradas dos usuários</p>
-                    <a th:href="@{/admin/logs-sessoes}" class="btn btn-primary">Logs de Sessões</a>
+                    <p class="admin-descricao">Acompanhe as sessões ativas, o histórico das encerradas e os acessos sem login</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/admin/logs-sessoes}" class="btn btn-primary">Logs de Sessões</a>
+                        <a th:href="@{/admin/logs-sem-login}" class="btn btn-outline-primary">Acessos sem login</a>
+                    </div>
                 </article>
             </div>
 

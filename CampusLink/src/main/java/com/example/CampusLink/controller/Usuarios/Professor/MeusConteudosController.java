@@ -1,6 +1,7 @@
 // publicacoes do professor organiza a consulta e as acoes dos seus materiais
 package com.example.CampusLink.controller.Usuarios.Professor;
 
+import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.repository.ProfessorRepository;
 import com.example.CampusLink.repository.TurmaRepository;
 import com.example.CampusLink.repository.UsuarioRepository;
@@ -291,6 +292,7 @@ public class MeusConteudosController {
     }
 
     // delete conteudo do professor pela tela este metodo identifica o autor e solicita a remocao do material
+    @Auditoria(operacao = "RemoverConteudo", sucesso = "Conteúdo {idConteudo} removido pelo professor id {usuario}", falha = "Falha ao remover o conteúdo {idConteudo}")
     @PostMapping("/meus-conteudos/{idConteudo}/remover")
     public String removerConteudo(
             @PathVariable Long idConteudo,
@@ -355,6 +357,7 @@ public class MeusConteudosController {
     }
 
     // escolher turmas do conteudo este metodo grava em quais turmas do professor o mesmo conteudo aparece
+    @Auditoria(operacao = "EscolherTurmasConteudo", sucesso = "Turmas do conteúdo {idConteudo} escolhidas pelo professor id {usuario}", falha = "Falha ao escolher turmas do conteúdo {idConteudo}")
     @PostMapping("/meus-conteudos/{idConteudo}/turmas")
     public String escolherTurmas(
             @PathVariable Long idConteudo,
@@ -408,6 +411,7 @@ public class MeusConteudosController {
     }
 
     // solicitar revisao pela tela este metodo identifica o professor e encaminha o material para analise
+    @Auditoria(operacao = "SolicitarRevisaoConteudo", sucesso = "Revisão do conteúdo {idConteudo} solicitada pelo professor id {usuario}", falha = "Falha ao solicitar revisão do conteúdo {idConteudo}")
     @PostMapping("/meus-conteudos/{idConteudo}/solicitar-revisao")
     public String solicitarRevisao(
             @PathVariable Long idConteudo,
@@ -472,6 +476,7 @@ public class MeusConteudosController {
     }
 
     // reabrir material do professor este metodo disponibiliza o conteudo e registra a alteracao nas turmas
+    @Auditoria(operacao = "ReDisponibilizarConteudo", sucesso = "Conteúdo {idConteudo} disponibilizado de novo pelo professor id {usuario}", falha = "Falha ao disponibilizar de novo o conteúdo {idConteudo}")
     @PostMapping("/meus-conteudos/{idConteudo}/re-disponibilizar")
     public String reDisponibilizar(
             @PathVariable Long idConteudo,

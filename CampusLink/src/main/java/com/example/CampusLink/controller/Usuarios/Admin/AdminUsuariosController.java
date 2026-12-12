@@ -1,6 +1,7 @@
 // contas administrativas disponibiliza consulta cadastro edicao e mudancas de situacao
 package com.example.CampusLink.controller.Usuarios.Admin;
 
+import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.repository.AdminUsuarioRepository;
 import com.example.CampusLink.repository.UsuarioRepository;
 import com.example.CampusLink.dto.Admin.cadastrarUsuarioAdminDTO;
@@ -133,6 +134,7 @@ public class AdminUsuariosController {
     }
 
     // cadastrar usuario pela administracao este metodo valida dados repetidos e grava a senha protegida
+    @Auditoria(operacao = "CadastrarUsuario", sucesso = "Usuário cadastrado pelo administrador id {usuario}", falha = "Falha ao cadastrar usuário")
     @PostMapping("/admin/usuarios/cadastrar")
     public String salvarUsuario(
             @Valid @ModelAttribute("usuario") cadastrarUsuarioAdminDTO usuario,
@@ -302,6 +304,7 @@ public class AdminUsuariosController {
     }
 
     // editar usuario pela administracao este metodo preserva o perfil e valida os dados antes de atualizar
+    @Auditoria(operacao = "EditarUsuario", sucesso = "Usuário {idUsuario} editado pelo administrador id {usuario}", falha = "Falha ao editar o usuário {idUsuario}")
     @PostMapping("/admin/usuarios/{idUsuario}/editar")
     public String salvarEdicaoUsuario(
             @PathVariable Long idUsuario,
@@ -452,6 +455,7 @@ public class AdminUsuariosController {
     }
 
     // desativar usuario pela administracao este metodo solicita a desativacao e apresenta eventuais impedimentos
+    @Auditoria(operacao = "DesativarUsuario", sucesso = "Usuário {idUsuario} desativado pelo administrador id {usuario}", falha = "Falha ao desativar o usuário {idUsuario}")
     @PostMapping("/admin/usuarios/{idUsuario}/desativar")
     public String desativarUsuario(
             @PathVariable Long idUsuario,
@@ -539,6 +543,7 @@ public class AdminUsuariosController {
     }
 
     // ativar usuario pela administracao este metodo solicita a ativacao e apresenta eventuais impedimentos
+    @Auditoria(operacao = "AtivarUsuario", sucesso = "Usuário {idUsuario} ativado pelo administrador id {usuario}", falha = "Falha ao ativar o usuário {idUsuario}")
     @PostMapping("/admin/usuarios/{idUsuario}/ativar")
     public String ativarUsuario(
             @PathVariable Long idUsuario,
@@ -626,6 +631,7 @@ public class AdminUsuariosController {
     }
 
     // delete administrador pela tela este metodo solicita a exclusao e mostra os impedimentos da conta
+    @Auditoria(operacao = "ExcluirAdministrador", sucesso = "Administrador {idUsuario} excluído pelo administrador id {usuario}", falha = "Falha ao excluir o administrador {idUsuario}")
     @PostMapping("/admin/usuarios/{idUsuario}/excluir")
     public String excluirAdministrador(@PathVariable Long idUsuario, HttpSession session, RedirectAttributes redirectAttributes) {
 

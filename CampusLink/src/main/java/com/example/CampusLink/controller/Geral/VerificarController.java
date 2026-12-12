@@ -2,9 +2,11 @@
 
 package com.example.CampusLink.controller.Geral;
 
+import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.repository.AlunoRepository;
 import com.example.CampusLink.repository.ProfessorRepository;
 import com.example.CampusLink.repository.UsuarioRepository;
+import com.example.CampusLink.service.AuditoriaService;
 import com.example.CampusLink.dto.Admin.loginAdminDTO;
 import com.example.CampusLink.dto.Aluno.loginAlunoDTO;
 import com.example.CampusLink.dto.Professor.loginProfessorDTO;
@@ -12,10 +14,6 @@ import com.example.CampusLink.service.TwoFactorService;
 import com.example.CampusLink.service.emailService;
 import com.example.CampusLink.dto.FinalidadeCodigoEmail;
 import jakarta.servlet.http.HttpSession;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.slf4j.MDC;
-import org.slf4j.helpers.MessageFormatter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -27,12 +25,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.sql.SQLException;
+import java.util.Map;
 
 // controle de verificacao esta classe confere codigos e encaminha cada fluxo apos a confirmacao
 @Controller
 public class VerificarController {
 
-    private static final Logger logger = LoggerFactory.getLogger(VerificarController.class);
 
     private static final String URL_LOGIN_ADMIN = "/admin/login";
 
@@ -44,6 +42,9 @@ public class VerificarController {
 
     @Autowired
     private UsuarioRepository UsuarioRepository;
+
+    @Autowired
+    private AuditoriaService auditoria;
 
     @Autowired
     private AlunoRepository alunoRepository;
@@ -64,6 +65,7 @@ public class VerificarController {
     }
 
     // reenviar codigo de acesso este metodo respeita o intervalo e envia um novo codigo para a finalidade atual
+    @Auditoria(operacao = "ReenviarCodigo2FA", sucesso = "Código 2FA reenviado", falha = "Falha ao reenviar código 2FA")
     @PostMapping("/verificar/reenviar")
     public String reenviarCodigo(HttpSession session, RedirectAttributes redirectAttributes) {
         String email = (String) session.getAttribute("email2FA");
@@ -106,18 +108,7 @@ public class VerificarController {
 
         // proteger pagina de verificacao retorna ao login quando falta o email que recebera o codigo
         if (session.getAttribute("email2FA") == null) {
-            logger.warn("[LOGIN] email 2FA ausente - redirecionando para /login");
-
-            // registro de avisos confere se esta habilitado ao abrir verificacao geral
-            if (logger.isWarnEnabled()) {
-                // gravar historico ao abrir verificacao geral tenta salvar o registro no banco e informa falhas
-                try {
-                    UsuarioRepository.InserirLogsNoBD(null, "WARN", VerificarController.class.getName(), "paginaVerificacao", null,
-                            "[LOGIN] email 2FA ausente - redirecionando para /login", null, null);
-                } catch (Exception erroLogBD) {
-                    logger.error("Erro ao gravar log no banco.", erroLogBD);
-                }
-            }
+            registrar("WARN", "AbrirVerificacao2FA", "Tela de verificação 2FA aberta sem login iniciado", null, Map.of());
 
             return "redirect:/login";
         }
@@ -132,18 +123,7 @@ public class VerificarController {
 
         // proteger verificacao do aluno retorna ao login do aluno quando falta o email
         if (session.getAttribute("email2FA") == null) {
-            logger.warn("[LOGIN] email 2FA ausente - redirecionando para /login");
-
-            // registro de avisos confere se esta habilitado ao abrir verificacao do aluno
-            if (logger.isWarnEnabled()) {
-                // gravar historico ao abrir verificacao do aluno tenta salvar o registro no banco e informa falhas
-                try {
-                    UsuarioRepository.InserirLogsNoBD(null, "WARN", VerificarController.class.getName(), "paginaVerificacaoAluno", null,
-                            "[LOGIN] email 2FA ausente - redirecionando para /login", null, null);
-                } catch (Exception erroLogBD) {
-                    logger.error("Erro ao gravar log no banco.", erroLogBD);
-                }
-            }
+            registrar("WARN", "AbrirVerificacao2FA", "Tela de verificação 2FA aberta sem login iniciado", null, Map.of());
 
             return "redirect:/login";
         }
@@ -158,18 +138,7 @@ public class VerificarController {
 
         // proteger verificacao do professor retorna ao login do professor quando falta o email
         if (session.getAttribute("email2FA") == null) {
-            logger.warn("[LOGIN] email 2FA ausente - redirecionando para /login");
-
-            // registro de avisos confere se esta habilitado ao abrir verificacao do professor
-            if (logger.isWarnEnabled()) {
-                // gravar historico ao abrir verificacao do professor tenta salvar o registro no banco e informa falhas
-                try {
-                    UsuarioRepository.InserirLogsNoBD(null, "WARN", VerificarController.class.getName(), "paginaVerificacaoProfessor", null,
-                            "[LOGIN] email 2FA ausente - redirecionando para /login", null, null);
-                } catch (Exception erroLogBD) {
-                    logger.error("Erro ao gravar log no banco.", erroLogBD);
-                }
-            }
+            registrar("WARN", "AbrirVerificacao2FA", "Tela de verificação 2FA aberta sem login iniciado", null, Map.of());
 
             return "redirect:/login";
         }
@@ -184,18 +153,7 @@ public class VerificarController {
 
         // proteger verificacao administrativa retorna ao login administrativo quando falta o email
         if (session.getAttribute("email2FA") == null) {
-            logger.warn("[LOGIN] email 2FA ausente para administrador");
-
-            // registro de avisos confere se esta habilitado ao abrir verificacao do administrador
-            if (logger.isWarnEnabled()) {
-                // gravar historico ao abrir verificacao do administrador tenta salvar o registro no banco e informa falhas
-                try {
-                    UsuarioRepository.InserirLogsNoBD(null, "WARN", VerificarController.class.getName(), "paginaVerificacaoAdmin", null,
-                            "[LOGIN] email 2FA ausente para administrador", null, null);
-                } catch (Exception erroLogBD) {
-                    logger.error("Erro ao gravar log no banco.", erroLogBD);
-                }
-            }
+            registrar("WARN", "AbrirVerificacao2FA", "Tela de verificação 2FA aberta sem login iniciado (acesso administrativo)", null, Map.of());
 
             return "redirect:" + URL_LOGIN_ADMIN;
         }
@@ -204,6 +162,7 @@ public class VerificarController {
     }
 
     // verificar codigo este metodo confirma o codigo e continua o login cadastro ou recuperacao de senha
+    @Auditoria(operacao = "VerificarCodigo2FA", sucesso = "Código 2FA verificado", falha = "Código 2FA recusado")
     @PostMapping("/verificar")
     public String verificarCodigo(@RequestParam String codigo, HttpSession session, Model model) throws SQLException {
 
@@ -223,54 +182,21 @@ public class VerificarController {
 
                 // retornar ao acesso do aluno encaminha o aluno quando falta email para verificar
                 if (session.getAttribute("tipoUsuario").equals("aluno")) {
-                    logger.warn("[LOGIN] email 2FA invalido - redirecionando para /login");
-
-                    // registro de avisos confere se esta habilitado ao verificar codigo
-                    if (logger.isWarnEnabled()) {
-                        // gravar historico ao verificar codigo tenta salvar o registro no banco e informa falhas
-                        try {
-                            UsuarioRepository.InserirLogsNoBD(null, "WARN", VerificarController.class.getName(), "verificarCodigo", null,
-                                    "[LOGIN] email 2FA invalido - redirecionando para /login", null, null);
-                        } catch (Exception erroLogBD) {
-                            logger.error("Erro ao gravar log no banco.", erroLogBD);
-                        }
-                    }
+                    registrar("WARN", "VerificarCodigo2FA", "Verificação 2FA sem e-mail na sessão", null, Map.of());
 
                     return "redirect:/login";
 
                 }
                 // retornar ao acesso do professor encaminha o professor quando falta email para verificar
                 else if (session.getAttribute("tipoUsuario").equals("professor")) {
-                    logger.warn("[LOGIN] email 2FA invalido - redirecionando para /login");
-
-                    // registro de avisos confere se esta habilitado ao verificar codigo
-                    if (logger.isWarnEnabled()) {
-                        // gravar historico ao verificar codigo tenta salvar o registro no banco e informa falhas
-                        try {
-                            UsuarioRepository.InserirLogsNoBD(null, "WARN", VerificarController.class.getName(), "verificarCodigo", null,
-                                    "[LOGIN] email 2FA invalido - redirecionando para /login", null, null);
-                        } catch (Exception erroLogBD) {
-                            logger.error("Erro ao gravar log no banco.", erroLogBD);
-                        }
-                    }
+                    registrar("WARN", "VerificarCodigo2FA", "Verificação 2FA sem e-mail na sessão", null, Map.of());
 
                     return "redirect:/login";
 
                 }
                 // retornar ao acesso administrativo encaminha o administrador quando falta email para verificar
                 else if (session.getAttribute("tipoUsuario").equals("admin")) {
-                    logger.warn("[LOGIN] email 2FA invalido para administrador");
-
-                    // registro de avisos confere se esta habilitado ao verificar codigo
-                    if (logger.isWarnEnabled()) {
-                        // gravar historico ao verificar codigo tenta salvar o registro no banco e informa falhas
-                        try {
-                            UsuarioRepository.InserirLogsNoBD(null, "WARN", VerificarController.class.getName(), "verificarCodigo", null,
-                                    "[LOGIN] email 2FA invalido para administrador", null, null);
-                        } catch (Exception erroLogBD) {
-                            logger.error("Erro ao gravar log no banco.", erroLogBD);
-                        }
-                    }
+                    registrar("WARN", "VerificarCodigo2FA", "Verificação 2FA sem e-mail na sessão (acesso administrativo)", null, Map.of());
 
                     return "redirect:" + URL_LOGIN_ADMIN;
                 }
@@ -280,24 +206,6 @@ public class VerificarController {
             if (twoFactorService.validarCodigo(email, codigo)) {
 
                 session.removeAttribute("redirect");
-                // registrar contexto do aluno associa email e sessao ao registro do acesso confirmado
-                if (session.getAttribute("tipoUsuario").equals("aluno")) {
-                    MDC.put("aluno", email);
-                    MDC.put("sessionId", session.getId());
-
-                }
-                // registrar contexto do professor associa email e sessao ao registro do acesso confirmado
-                else if (session.getAttribute("tipoUsuario").equals("professor")) {
-                    MDC.put("professor", email);
-                    MDC.put("sessionId", session.getId());
-
-                }
-                // registrar contexto administrativo associa email e sessao ao registro do acesso confirmado
-                else if (session.getAttribute("tipoUsuario").equals("admin")) {
-                    MDC.put("admin", email);
-                    MDC.put("sessionId", session.getId());
-                }
-
 
                 // carregar aluno autenticado busca a conta e guarda seus dados na sessao
                 if (session.getAttribute("tipoUsuario").equals("aluno")) {
@@ -321,21 +229,8 @@ public class VerificarController {
 
                 // confirmar login registrado informa o sucesso apenas quando a conta foi carregada
                 if (session.getAttribute("usuarioLogado") != null) {
-                    logger.info("Login concluído. perfil={} email={} doisFatores=true", session.getAttribute("tipoUsuario"), email);
-
-                    // registro de informacoes confere se esta habilitado ao verificar codigo
-                    if (logger.isInfoEnabled()) {
-                        // gravar historico ao verificar codigo tenta salvar o registro no banco e informa falhas
-                        try {
-                            UsuarioRepository.InserirLogsNoBD(null, "INFO", VerificarController.class.getName(), "verificarCodigo", null,
-                                    MessageFormatter.arrayFormat(
-                                            "Login concluído. perfil={} email={} doisFatores=true",
-                                            new Object[]{session.getAttribute("tipoUsuario"), email}
-                                    ).getMessage(), null, null);
-                        } catch (Exception erroLogBD) {
-                            logger.error("Erro ao gravar log no banco.", erroLogBD);
-                        }
-                    }
+                    registrar("INFO", "VerificarCodigo2FA", "Código 2FA verificado e login concluído para o {usuario}", email,
+                            Map.of("perfil", session.getAttribute("tipoUsuario"), "doisFatores", true));
                 }
 
                 // encaminhar acesso administrativo abre o painel depois da verificacao do administrador
@@ -344,19 +239,6 @@ public class VerificarController {
                 }
 
                 return "redirect:/home";
-            }
-
-            logger.warn("[LOGIN] codigo 2FA invalido no fluxo de login");
-
-            // registro de avisos confere se esta habilitado ao verificar codigo
-            if (logger.isWarnEnabled()) {
-                // gravar historico ao verificar codigo tenta salvar o registro no banco e informa falhas
-                try {
-                    UsuarioRepository.InserirLogsNoBD(null, "WARN", VerificarController.class.getName(), "verificarCodigo", null,
-                            "[LOGIN] codigo 2FA invalido no fluxo de login", null, null);
-                } catch (Exception erroLogBD) {
-                    logger.error("Erro ao gravar log no banco.", erroLogBD);
-                }
             }
 
         }
@@ -373,36 +255,14 @@ public class VerificarController {
 
                 // retornar aluno na recuperacao encaminha o aluno ao login quando falta email
                 if (session.getAttribute("tipoUsuario").equals("aluno")) {
-                    logger.warn("[LOGIN] email 2FA invalido - redirecionando para /login");
-
-                    // registro de avisos confere se esta habilitado ao verificar codigo
-                    if (logger.isWarnEnabled()) {
-                        // gravar historico ao verificar codigo tenta salvar o registro no banco e informa falhas
-                        try {
-                            UsuarioRepository.InserirLogsNoBD(null, "WARN", VerificarController.class.getName(), "verificarCodigo", null,
-                                    "[LOGIN] email 2FA invalido - redirecionando para /login", null, null);
-                        } catch (Exception erroLogBD) {
-                            logger.error("Erro ao gravar log no banco.", erroLogBD);
-                        }
-                    }
+                    registrar("WARN", "VerificarCodigo2FA", "Verificação 2FA sem e-mail na sessão", null, Map.of());
 
                     return "redirect:/login";
 
                 }
                 // retornar professor na recuperacao encaminha o professor ao login quando falta email
                 else if (session.getAttribute("tipoUsuario").equals("professor")) {
-                    logger.warn("[LOGIN] email 2FA invalido - redirecionando para /login");
-
-                    // registro de avisos confere se esta habilitado ao verificar codigo
-                    if (logger.isWarnEnabled()) {
-                        // gravar historico ao verificar codigo tenta salvar o registro no banco e informa falhas
-                        try {
-                            UsuarioRepository.InserirLogsNoBD(null, "WARN", VerificarController.class.getName(), "verificarCodigo", null,
-                                    "[LOGIN] email 2FA invalido - redirecionando para /login", null, null);
-                        } catch (Exception erroLogBD) {
-                            logger.error("Erro ao gravar log no banco.", erroLogBD);
-                        }
-                    }
+                    registrar("WARN", "VerificarCodigo2FA", "Verificação 2FA sem e-mail na sessão", null, Map.of());
 
                     return "redirect:/login";
                 }
@@ -411,21 +271,7 @@ public class VerificarController {
             // aceitar codigo de recuperacao abre a redefinicao quando o codigo confere ou mostra o erro
             if (twoFactorService.validarCodigo(email, codigo)) {
                 session.removeAttribute("redirect");
-                logger.info("O usuário com email: {} passou na validação de token para Reset de senha", email);
-
-                // registro de informacoes confere se esta habilitado ao verificar codigo
-                if (logger.isInfoEnabled()) {
-                    // gravar historico ao verificar codigo tenta salvar o registro no banco e informa falhas
-                    try {
-                        UsuarioRepository.InserirLogsNoBD(null, "INFO", VerificarController.class.getName(), "verificarCodigo", null,
-                                MessageFormatter.arrayFormat(
-                                        "O usuário com email: {} passou na validação de token para Reset de senha",
-                                        new Object[]{email}
-                                ).getMessage(), null, null);
-                    } catch (Exception erroLogBD) {
-                        logger.error("Erro ao gravar log no banco.", erroLogBD);
-                    }
-                }
+                registrar("INFO", "VerificarCodigo2FA", "Código de redefinição de senha verificado para o {usuario}", email, Map.of());
 
 
                 // consultar aluno na recuperacao busca os dados quando a conta pertence a um aluno
@@ -444,21 +290,7 @@ public class VerificarController {
             } else {
                 model.addAttribute("erro", "Código inválido ou expirado");
 
-                logger.warn("Codigo 2FA inválido inserido para o email: {}", email);
-
-                // registro de avisos confere se esta habilitado ao verificar codigo
-                if (logger.isWarnEnabled()) {
-                    // gravar historico ao verificar codigo tenta salvar o registro no banco e informa falhas
-                    try {
-                        UsuarioRepository.InserirLogsNoBD(null, "WARN", VerificarController.class.getName(), "verificarCodigo", null,
-                                MessageFormatter.arrayFormat(
-                                        "Codigo 2FA inválido inserido para o email: {}",
-                                        new Object[]{email}
-                                ).getMessage(), null, null);
-                    } catch (Exception erroLogBD) {
-                        logger.error("Erro ao gravar log no banco.", erroLogBD);
-                    }
-                }
+                registrar("WARN", "VerificarCodigo2FA", "Código de redefinição de senha inválido para o {usuario}", email, Map.of());
 
                 return "Geral/verificar";
             }
@@ -475,36 +307,14 @@ public class VerificarController {
 
                 // retornar aluno no cadastro encaminha o aluno ao login quando falta email
                 if (session.getAttribute("tipoUsuario").equals("aluno")) {
-                    logger.warn("[LOGIN] email 2FA invalido - redirecionando para /login");
-
-                    // registro de avisos confere se esta habilitado ao verificar codigo
-                    if (logger.isWarnEnabled()) {
-                        // gravar historico ao verificar codigo tenta salvar o registro no banco e informa falhas
-                        try {
-                            UsuarioRepository.InserirLogsNoBD(null, "WARN", VerificarController.class.getName(), "verificarCodigo", null,
-                                    "[LOGIN] email 2FA invalido - redirecionando para /login", null, null);
-                        } catch (Exception erroLogBD) {
-                            logger.error("Erro ao gravar log no banco.", erroLogBD);
-                        }
-                    }
+                    registrar("WARN", "VerificarCodigo2FA", "Verificação 2FA sem e-mail na sessão", null, Map.of());
 
                     return "redirect:/login";
 
                 }
                 // retornar professor no cadastro encaminha o professor ao login quando falta email
                 else if (session.getAttribute("tipoUsuario").equals("professor")) {
-                    logger.warn("[LOGIN] email 2FA invalido - redirecionando para /login");
-
-                    // registro de avisos confere se esta habilitado ao verificar codigo
-                    if (logger.isWarnEnabled()) {
-                        // gravar historico ao verificar codigo tenta salvar o registro no banco e informa falhas
-                        try {
-                            UsuarioRepository.InserirLogsNoBD(null, "WARN", VerificarController.class.getName(), "verificarCodigo", null,
-                                    "[LOGIN] email 2FA invalido - redirecionando para /login", null, null);
-                        } catch (Exception erroLogBD) {
-                            logger.error("Erro ao gravar log no banco.", erroLogBD);
-                        }
-                    }
+                    registrar("WARN", "VerificarCodigo2FA", "Verificação 2FA sem e-mail na sessão", null, Map.of());
 
                     return "redirect:/login";
                 }
@@ -530,22 +340,14 @@ public class VerificarController {
 
         model.addAttribute("erro", "Código inválido ou expirado");
 
-        logger.warn("Codigo 2FA inválido inserido para usuario com email: {}", session.getAttribute("email2FA"));
-
-        // registro de avisos confere se esta habilitado ao verificar codigo
-        if (logger.isWarnEnabled()) {
-            // gravar historico ao verificar codigo tenta salvar o registro no banco e informa falhas
-            try {
-                UsuarioRepository.InserirLogsNoBD(null, "WARN", VerificarController.class.getName(), "verificarCodigo", null,
-                        MessageFormatter.arrayFormat(
-                                "Codigo 2FA inválido inserido para usuario com email: {}",
-                                new Object[]{session.getAttribute("email2FA")}
-                        ).getMessage(), null, null);
-            } catch (Exception erroLogBD) {
-                logger.error("Erro ao gravar log no banco.", erroLogBD);
-            }
-        }
+        registrar("WARN", "VerificarCodigo2FA", "Código 2FA inválido para o {usuario}", (String) session.getAttribute("email2FA"),
+                Map.of("finalidade", String.valueOf(session.getAttribute("redirect"))));
 
         return "Geral/verificar";
+    }
+
+    // registrar evento de acesso este metodo grava o evento com o id da conta no lugar do email sem interromper o fluxo
+    private void registrar(String nivel, String operacao, String frase, String email, Map<String, Object> detalhes) {
+        auditoria.registrarAcesso(VerificarController.class, nivel, operacao, frase, email, detalhes);
     }
 }

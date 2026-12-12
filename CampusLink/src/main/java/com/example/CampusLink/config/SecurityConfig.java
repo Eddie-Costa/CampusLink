@@ -37,6 +37,8 @@ public class SecurityConfig {
                         .contentSecurityPolicy(csp -> csp.policyDirectives("frame-ancestors 'self'; object-src 'none'; base-uri 'self'"))
                         .httpStrictTransportSecurity(hsts -> hsts.maxAgeInSeconds(31536000))
                 )
+                // desligar saida pronta do spring deixa o LogoutController encerrar a sessao e gravar o evento de logout
+                .logout(saida -> saida.disable())
                 // reconhecer usuario da sessao informa ao spring security o papel de quem fez login
                 .addFilterBefore(new SessaoAutenticacaoFilter(), AuthorizationFilter.class)
                 .authorizeHttpRequests(auth -> auth

@@ -1,6 +1,7 @@
 // atendimento administrativo recebe as acoes da equipe sobre os chamados
 package com.example.CampusLink.controller.Usuarios.Admin;
 
+import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.dto.ChamadoDTO;
 import com.example.CampusLink.dto.ChamadoRespostaDTO;
 import com.example.CampusLink.dto.DadosUsuarioDTO;
@@ -75,6 +76,7 @@ public class AdminChamadosController {
     }
 
     // responder chamado pela administracao este metodo valida e salva a resposta do formulario
+    @Auditoria(operacao = "ResponderChamado", sucesso = "Chamado {id} respondido pelo administrador id {usuario}", falha = "Falha ao responder o chamado {id}")
     @PostMapping("/admin/chamados/{id}/responder")
     public String responder(@PathVariable Long id, @Valid @ModelAttribute("resposta") ChamadoRespostaDTO formulario,
                             BindingResult erros, HttpSession session, Model model, RedirectAttributes redirectAttributes) {
@@ -99,6 +101,7 @@ public class AdminChamadosController {
     }
 
     // concluir chamado pela administracao este metodo encerra o atendimento e avisa o usuario por email
+    @Auditoria(operacao = "ConcluirChamado", sucesso = "Chamado {id} concluído pelo administrador id {usuario}", falha = "Falha ao concluir o chamado {id}")
     @PostMapping("/admin/chamados/{id}/concluir")
     public String concluir(@PathVariable Long id, HttpSession session, RedirectAttributes redirectAttributes) {
         DadosUsuarioDTO admin = administrador(session);
@@ -135,6 +138,7 @@ public class AdminChamadosController {
     }
 
     // enviar mensagem administrativa este metodo salva a resposta e retorna a conversa atualizada
+    @Auditoria(operacao = "EnviarMensagemChamado", sucesso = "Mensagem enviada no chamado {id} pelo administrador id {usuario}", falha = "Falha ao enviar mensagem no chamado {id}")
     @PostMapping("/admin/chamados/{id}/mensagens")
     @ResponseBody
     public ResponseEntity<ChamadoDTO> enviarMensagem(@PathVariable Long id, @RequestParam String resposta, HttpSession session) {

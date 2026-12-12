@@ -2,6 +2,7 @@
 
 package com.example.CampusLink.controller.Usuarios.Admin;
 
+import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.repository.AdminTurmaRepository;
 import com.example.CampusLink.dto.Admin.loginAdminDTO;
 import com.example.CampusLink.dto.Admin.usuarioAdminDTO;
@@ -205,6 +206,7 @@ public class AdminEventosController {
 
 
     // cadastrar evento pela administracao este metodo valida os dados e vinculos antes de gravar
+    @Auditoria(operacao = "CadastrarEventoGeral", sucesso = "Evento geral cadastrado pelo administrador id {usuario}", falha = "Falha ao cadastrar evento geral")
     @PostMapping("/admin/eventos/cadastrar")
     public String cadastrarEvento(
             @RequestParam("nome") String nome,
@@ -343,6 +345,7 @@ public class AdminEventosController {
 
 
     // editar evento pela administracao este metodo confere os dados e atualiza o evento com seus conteudos
+    @Auditoria(operacao = "EditarEventoGeral", sucesso = "Evento geral {idEvento} editado pelo administrador id {usuario}", falha = "Falha ao editar o evento geral {idEvento}")
     @PostMapping("/admin/eventos/{idEvento}/editar")
     public String editarEvento(
             @PathVariable("idEvento") Long idEvento,
@@ -439,6 +442,7 @@ public class AdminEventosController {
 
 
     // delete evento pela administracao este metodo solicita a exclusao e informa o resultado na tela
+    @Auditoria(operacao = "ExcluirEventoGeral", sucesso = "Evento geral {idEvento} excluído pelo administrador id {usuario}", falha = "Falha ao excluir o evento geral {idEvento}")
     @PostMapping("/admin/eventos/{idEvento}/excluir")
     public String excluirEvento(@PathVariable("idEvento") Long idEvento, HttpSession session,
                                 RedirectAttributes redirectAttributes) {

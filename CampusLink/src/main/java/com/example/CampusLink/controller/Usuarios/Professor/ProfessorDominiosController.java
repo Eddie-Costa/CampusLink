@@ -1,6 +1,7 @@
 // liberacao de sites recebe pedidos de novos dominios feitos pelos professores
 package com.example.CampusLink.controller.Usuarios.Professor;
 
+import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.repository.ProfessorRepository;
 import com.example.CampusLink.dto.DominioDTO;
 import com.example.CampusLink.service.DominioService;
@@ -29,6 +30,7 @@ public class ProfessorDominiosController {
     private ProfessorRepository professorRepository;
 
     // solicitar dominio pela turma este metodo valida o formulario e envia o pedido do professor
+    @Auditoria(operacao = "SolicitarDominio", sucesso = "Domínio solicitado para a turma {idTurma} pelo professor id {usuario}", falha = "Falha ao solicitar domínio para a turma {idTurma}")
     @PostMapping("/turmas/{idTurma}/dominios")
     public String solicitar(@PathVariable Long idTurma,
                             @Valid @ModelAttribute("solicitacao") DominioDTO solicitacao,

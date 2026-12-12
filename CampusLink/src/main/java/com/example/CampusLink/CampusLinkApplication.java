@@ -6,9 +6,11 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
-// iniciar aplicacao esta classe carrega os componentes que fazem o campuslink funcionar
+// iniciar aplicacao esta classe carrega os componentes que fazem o campuslink funcionar e liga as tarefas agendadas como a retencao de logs
 @SpringBootApplication
+@EnableScheduling
 public class CampusLinkApplication {
 
     // iniciar campuslink este metodo coloca a aplicacao em funcionamento

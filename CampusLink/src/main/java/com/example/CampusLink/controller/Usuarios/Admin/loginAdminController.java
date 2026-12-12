@@ -2,8 +2,9 @@
 
 package com.example.CampusLink.controller.Usuarios.Admin;
 
-import org.slf4j.helpers.MessageFormatter;
+import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.repository.UsuarioRepository;
+import com.example.CampusLink.service.AuditoriaService;
 import com.example.CampusLink.dto.Admin.loginAdminDTO;
 import com.example.CampusLink.service.LoginAttemptService;
 import com.example.CampusLink.service.TwoFactorService;
@@ -12,8 +13,6 @@ import com.example.CampusLink.dto.FinalidadeCodigoEmail;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -25,12 +24,12 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 
 import java.sql.SQLException;
+import java.util.Map;
 
 // autenticacao administrativa esta classe confere senha bloqueios e verificacao por email
 @Controller
 public class loginAdminController {
 
-    private static final Logger logger = LoggerFactory.getLogger(loginAdminController.class);
 
     private static final String URL_LOGIN_ADMIN = "/admin/login";
 
@@ -49,6 +48,9 @@ public class loginAdminController {
     @Autowired
     private UsuarioRepository UsuarioRepository;
 
+    @Autowired
+    private AuditoriaService auditoria;
+
     // abrir login administrativo este metodo prepara o formulario de entrada do administrador
     @GetMapping(URL_LOGIN_ADMIN)
     public String loginPage(Model model) {
@@ -59,6 +61,7 @@ public class loginAdminController {
     }
 
     // validar login administrativo este metodo confere senha tentativas e a necessidade de codigo por email
+    @Auditoria(operacao = "LoginAdmin", sucesso = "Senha conferida no login de administrador", falha = "Falha no login de administrador")
     @PostMapping(URL_LOGIN_ADMIN)
     public String fazerLogin(
             @Valid @ModelAttribute("admin") loginAdminDTO loginAdminDTO,
@@ -74,17 +77,7 @@ public class loginAdminController {
         // bloquear login administrativo impede novas tentativas enquanto a conta esta bloqueada
         if (LoginAttemptService.estaBloqueado(email)) {
 
-            logger.warn("Conta bloqueada para administrador {}", email);
-            // registro de avisos confere se esta habilitado ao validar login administrativo
-            if (logger.isWarnEnabled()) {
-                // gravar historico ao validar login administrativo tenta salvar o registro no banco e informa falhas
-                try {
-                    UsuarioRepository.InserirLogsNoBD(null, "WARN", loginAdminController.class.getName(), "fazerLogin", null,
-                            MessageFormatter.arrayFormat("Conta bloqueada para administrador {}", new Object[]{email}).getMessage(), null, null);
-                } catch (Exception erroLogBD) {
-                    logger.error("Erro ao gravar log no banco.", erroLogBD);
-                }
-            }
+            registrar("WARN", "LoginAdmin", "Login de administrador recusado por bloqueio de tentativas para o {usuario}", email, Map.of());
 
             model.addAttribute(
                     "mensagemDeErro",
@@ -97,17 +90,7 @@ public class loginAdminController {
         // validar campos do login administrativo reapresenta o formulario quando os dados possuem erros
         if (result.hasErrors()) {
 
-            logger.warn("Dados de login inválidos para administrador {}", email);
-            // registro de avisos confere se esta habilitado ao validar login administrativo
-            if (logger.isWarnEnabled()) {
-                // gravar historico ao validar login administrativo tenta salvar o registro no banco e informa falhas
-                try {
-                    UsuarioRepository.InserirLogsNoBD(null, "WARN", loginAdminController.class.getName(), "fazerLogin", null,
-                            MessageFormatter.arrayFormat("Dados de login inválidos para administrador {}", new Object[]{email}).getMessage(), null, null);
-                } catch (Exception erroLogBD) {
-                    logger.error("Erro ao gravar log no banco.", erroLogBD);
-                }
-            }
+            registrar("WARN", "LoginAdmin", "Dados inválidos no login de administrador para o {usuario}", email, Map.of());
 
             model.addAttribute(
                     "mensagemDeErro",
@@ -146,6 +129,8 @@ public class loginAdminController {
                 session.setAttribute("email2FA", email);
                 session.setAttribute("redirect", "Login");
                 session.setAttribute("tipoUsuario", "admin");
+                registrar("INFO", "LoginAdmin", "Senha conferida e código 2FA aguardando para o {usuario}", email,
+                        Map.of("perfil", "admin", "codigoNovoEnviado", codigo != null));
 
                 return "redirect:/verificarAdmin";
             }
@@ -160,48 +145,20 @@ public class loginAdminController {
 
             session.setMaxInactiveInterval(900);
 
-            logger.info("Login concluído. perfil=admin email={} doisFatores=false", email);
-            // registro de informacoes confere se esta habilitado ao validar login administrativo
-            if (logger.isInfoEnabled()) {
-                // gravar historico ao validar login administrativo tenta salvar o registro no banco e informa falhas
-                try {
-                    UsuarioRepository.InserirLogsNoBD(null, "INFO", loginAdminController.class.getName(), "fazerLogin", null,
-                            MessageFormatter.arrayFormat("Login concluído. perfil=admin email={} doisFatores=false", new Object[]{email}).getMessage(), null, null);
-                } catch (Exception erroLogBD) {
-                    logger.error("Erro ao gravar log no banco.", erroLogBD);
-                }
-            }
+            registrar("INFO", "LoginAdmin", "Login de administrador concluído para o {usuario}", email, Map.of("perfil", "admin", "doisFatores", false));
 
             return "redirect:/admin/painel";
         }
 
         loginAttemptService.loginFalhou(email);
 
-        logger.warn("Credenciais inválidas para administrador {}. Tentativas: {}", email, loginAttemptService.getTentativas(email));
-        // registro de avisos confere se esta habilitado ao validar login administrativo
-        if (logger.isWarnEnabled()) {
-            // gravar historico ao validar login administrativo tenta salvar o registro no banco e informa falhas
-            try {
-                UsuarioRepository.InserirLogsNoBD(null, "WARN", loginAdminController.class.getName(), "fazerLogin", null,
-                        MessageFormatter.arrayFormat("Credenciais inválidas para administrador {}. Tentativas: {}", new Object[]{email, loginAttemptService.getTentativas(email)}).getMessage(), null, null);
-            } catch (Exception erroLogBD) {
-                logger.error("Erro ao gravar log no banco.", erroLogBD);
-            }
-        }
+        registrar("WARN", "LoginAdmin", "Credenciais inválidas no login de administrador para o {usuario}", email,
+                Map.of("tentativas", loginAttemptService.getTentativas(email)));
 
         // informar bloqueio administrativo avisa o prazo apos cinco tentativas ou informa credenciais invalidas
         if (loginAttemptService.getTentativas(email) >= 5) {
-            logger.warn("Conta bloqueada por excesso de tentativas para administrador {}", email);
-            // registro de avisos confere se esta habilitado ao validar login administrativo
-            if (logger.isWarnEnabled()) {
-                // gravar historico ao validar login administrativo tenta salvar o registro no banco e informa falhas
-                try {
-                    UsuarioRepository.InserirLogsNoBD(null, "WARN", loginAdminController.class.getName(), "fazerLogin", null,
-                            MessageFormatter.arrayFormat("Conta bloqueada por excesso de tentativas para administrador {}", new Object[]{email, loginAttemptService.getTentativas(email)}).getMessage(), null, null);
-                } catch (Exception erroLogBD) {
-                    logger.error("Erro ao gravar log no banco.", erroLogBD);
-                }
-            }
+            registrar("WARN", "LoginAdmin", "Conta de administrador bloqueada por excesso de tentativas para o {usuario}", email,
+                    Map.of("tentativas", loginAttemptService.getTentativas(email)));
 
             model.addAttribute(
                     "mensagemDeErro",
@@ -217,5 +174,10 @@ public class loginAdminController {
         }
 
         return "Usuarios/Admin/loginAdmin";
+    }
+
+    // registrar evento de acesso este metodo grava o evento com o id da conta no lugar do email sem interromper o fluxo
+    private void registrar(String nivel, String operacao, String frase, String email, Map<String, Object> detalhes) {
+        auditoria.registrarAcesso(loginAdminController.class, nivel, operacao, frase, email, detalhes);
     }
 }

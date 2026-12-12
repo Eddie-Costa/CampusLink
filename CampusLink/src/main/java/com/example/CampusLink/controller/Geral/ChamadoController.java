@@ -2,6 +2,7 @@
 
 package com.example.CampusLink.controller.Geral;
 
+import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.dto.ChamadoDTO;
 import com.example.CampusLink.dto.ChamadoRespostaDTO;
 import com.example.CampusLink.dto.DadosUsuarioDTO;
@@ -64,6 +65,7 @@ public class ChamadoController {
     }
 
     // cadastrar chamado pela tela este metodo salva o pedido de ajuda e envia a confirmacao
+    @Auditoria(operacao = "AbrirChamado", sucesso = "Chamado de ajuda aberto pelo usuário id {usuario}", falha = "Falha ao abrir chamado de ajuda")
     @PostMapping({"/ajuda", "/ajuda/chamado"})
     public String abrir(@Valid @ModelAttribute("chamado") ChamadoDTO formulario, BindingResult erros,
                         HttpSession session, RedirectAttributes redirectAttributes) {
@@ -108,6 +110,7 @@ public class ChamadoController {
     }
 
     // responder chamado pelo formulario este metodo valida e salva a mensagem do usuario
+    @Auditoria(operacao = "ResponderChamado", sucesso = "Chamado {id} respondido pelo usuário id {usuario}", falha = "Falha ao responder o chamado {id}")
     @PostMapping("/meus-chamados/{id}/responder")
     public String responder(@PathVariable Long id, @Valid @ModelAttribute("resposta") ChamadoRespostaDTO formulario,
                             BindingResult erros, HttpSession session, Model model) {
@@ -140,6 +143,7 @@ public class ChamadoController {
     }
 
     // enviar mensagem do usuario este metodo salva a resposta e devolve a conversa atualizada
+    @Auditoria(operacao = "EnviarMensagemChamado", sucesso = "Mensagem enviada no chamado {id} pelo usuário id {usuario}", falha = "Falha ao enviar mensagem no chamado {id}")
     @PostMapping("/meus-chamados/{id}/mensagens")
     @ResponseBody
     public ResponseEntity<ChamadoDTO> enviarMensagem(@PathVariable Long id, @RequestParam String resposta, HttpSession session) {

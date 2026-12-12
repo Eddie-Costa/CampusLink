@@ -1,6 +1,7 @@
 // denuncias de materiais recebe os relatos enviados pelos alunos
 package com.example.CampusLink.controller.Geral;
 
+import com.example.CampusLink.config.Auditoria;
 import org.slf4j.helpers.MessageFormatter;
 import java.io.StringWriter;
 import java.io.PrintWriter;
@@ -51,6 +52,7 @@ public class DenunciaController {
     }
 
     // denunciar conteudo pela tela este metodo confere a participacao do aluno e registra o motivo
+    @Auditoria(operacao = "DenunciarConteudo", sucesso = "Conteúdo {idConteudo} da turma {idTurma} denunciado pelo usuário id {usuario}", falha = "Falha ao denunciar o conteúdo {idConteudo} da turma {idTurma}")
     @PostMapping("/turmas/{idTurma}/conteudos/{idConteudo}/denunciar")
     public String denunciarConteudo(
             @PathVariable Long idTurma,

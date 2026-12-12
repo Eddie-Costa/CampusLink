@@ -27,4 +27,14 @@ class MascaraEmailTests {
         assertEquals("***", mascara.mascarar("sem-arroba"));
         assertEquals("***", mascara.mascarar("@dominio.com"));
     }
+
+    // testar emails dentro de logs este teste confere que todo email da mensagem e mascarado e o resto do texto fica igual
+    @Test
+    void mascaraTodosOsEmailsDentroDeUmTextoDeLog() {
+        // executar e verificar
+        assertEquals("Credenciais inválidas. email=ma***@gmail.com tentativas=2 destino=jo***@fatec.sp.gov.br",
+                MascaraEmail.mascararNoTexto("Credenciais inválidas. email=maria.silva@gmail.com tentativas=2 destino=joao@fatec.sp.gov.br"));
+        assertEquals("Sessão sem email", MascaraEmail.mascararNoTexto("Sessão sem email"));
+        assertEquals(null, MascaraEmail.mascararNoTexto(null));
+    }
 }

@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpSession;
+import com.example.CampusLink.service.AuditoriaService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -33,6 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({SecurityConfig.class, SessaoLogService.class})
 class AdminSessaoLogsControllerTests {
     @Autowired MockMvc mvc;
+    @MockitoBean AuditoriaService auditoria;
     @MockitoBean UsuarioRepository usuarios;
     @MockitoBean TermosService termos;
     @MockitoBean ChamadoAcessoService acessoChamados;

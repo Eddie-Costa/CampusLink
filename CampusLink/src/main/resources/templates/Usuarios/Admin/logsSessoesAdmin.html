@@ -8,7 +8,7 @@
     <title>Logs de Sessões | CampusLink</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
     <link rel="stylesheet" th:href="@{/css/Usuarios/Admin/painelAdmin.css}">
-    <link rel="stylesheet" th:href="@{/css/Usuarios/Admin/logsSessoesAdmin.css(v=20261115-1)}">
+    <link rel="stylesheet" th:href="@{/css/Usuarios/Admin/logsSessoesAdmin.css(v=20261212-2)}">
     <link rel="stylesheet" th:href="@{/css/Usuarios/Admin/admin-moderno.css(v=20261112-2)}">
 </head>
 <body>
@@ -19,17 +19,48 @@
             <div>
                 <nav th:replace="~{fragments/trilha :: trilha('Painel', @{/admin/painel}, null, null, null, null, 'Logs de Sessões')}"></nav>
                 <h1>Logs de Sessões</h1>
-                <p>Histórico consolidado das sessões encerradas. Horários de Brasília.</p>
+                <p>Sessões ativas em tempo real e histórico das sessões encerradas. Horários de Brasília.</p>
             </div>
+            <a th:href="@{/admin/logs-sem-login}" class="btn btn-outline-primary align-self-start">Acessos sem login</a>
         </header>
+
+        <!-- sessoes ativas mostra quem esta conectado agora e se atualiza sozinha a cada 10 segundos -->
+        <section id="blocoSessoesAtivas" data-tempo-real class="admin-card mb-4" aria-labelledby="tituloAtivas" aria-live="polite">
+            <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+                <h2 id="tituloAtivas" class="h5 mb-0">Sessões ativas agora</h2>
+                <span th:text="${#lists.size(ativas) + ' sessão(ões) · atividade nos últimos 15 minutos · atualiza a cada 10 s'}"></span>
+            </div>
+            <p th:if="${#lists.isEmpty(ativas)}" class="text-secondary mb-0">Nenhuma sessão ativa no momento.</p>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(ativas)}">
+                <table class="table table-hover align-middle logs-tabela">
+                    <caption class="visually-hidden">Sessões ativas</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">ID da sessão</th><th scope="col">ID do usuário</th><th scope="col">Nome</th>
+                        <th scope="col">Início</th><th scope="col">Última atividade</th><th scope="col">Ação</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="sessao : ${ativas}">
+                        <td class="logs-id" th:text="${sessao.sessaoLogId}"></td>
+                        <td th:text="${sessao.usuarioId != null ? sessao.usuarioId : 'Não disponível'}"></td>
+                        <td th:text="${sessao.nomeUsuario != null ? sessao.nomeUsuario : 'Visitante'}"></td>
+                        <td th:text="${sessao.inicio != null ? #temporals.format(sessao.inicio, 'dd/MM/yyyy HH:mm:ss') : 'Não disponível'}"></td>
+                        <td th:text="${#temporals.format(sessao.ultimaAtividade, 'dd/MM/yyyy HH:mm:ss')}"></td>
+                        <td><a class="btn btn-sm btn-outline-primary" th:href="@{/admin/logs-sessoes/{id}(id=${sessao.sessaoLogId})}">Visualizar logs</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
         <form th:action="@{/admin/logs-sessoes}" method="get" class="admin-card mb-4" aria-label="Pesquisar sessões">
             <div class="row g-3">
                 <div class="col-md-8">
                     <label for="busca" class="form-label">Pesquisar</label>
                     <input id="busca" name="busca" type="search" class="form-control" th:value="${busca}"
-                           placeholder="Nome, ID do usuário ou da sessão, data ou horário" aria-describedby="ajudaBusca">
-                    <div id="ajudaBusca" class="form-text">Datas: dd/mm/aaaa ou aaaa-mm-dd. Horários: hh:mm.</div>
+                           placeholder="Nome, ID do usuário ou da sessão, IP, data ou horário" aria-describedby="ajudaBusca">
+                    <div id="ajudaBusca" class="form-text">Datas: dd/mm/aaaa ou aaaa-mm-dd. Horários: hh:mm. IP: endereço completo, mostra as sessões por onde ele passou.</div>
                 </div>
                 <div class="col-md-4">
                     <label for="usuarioId" class="form-label">ID do usuário</label>
@@ -73,18 +104,19 @@
                     <tr>
                         <th scope="col">ID da sessão</th><th scope="col">ID do usuário</th><th scope="col">Nome</th>
                         <th scope="col">Data da sessão</th><th scope="col">Início</th><th scope="col">Encerramento</th>
-                        <th scope="col">Duração</th><th scope="col">Ação</th>
+                        <th scope="col">Duração</th><th scope="col">Motivo</th><th scope="col">Ação</th>
                     </tr>
                     </thead>
                     <tbody>
                     <tr th:each="sessao : ${sessoes.content}">
                         <td class="logs-id" th:text="${sessao.sessaoLogId}"></td>
                         <td th:text="${sessao.usuarioId != null ? sessao.usuarioId : 'Não disponível'}"></td>
-                        <td th:text="${sessao.nomeUsuario != null ? sessao.nomeUsuario : 'Não disponível'}"></td>
+                        <td th:text="${sessao.nomeUsuario != null ? sessao.nomeUsuario : 'Visitante (login não concluído)'}"></td>
                         <td th:text="${#temporals.format(sessao.inicio != null ? sessao.inicio : sessao.fim, 'dd/MM/yyyy')}"></td>
                         <td th:text="${sessao.inicio != null ? #temporals.format(sessao.inicio, 'HH:mm:ss') : 'Não disponível'}"></td>
                         <td th:text="${#temporals.format(sessao.fim, 'dd/MM/yyyy HH:mm:ss')}"></td>
                         <td th:text="${sessao.duracao}"></td>
+                        <td th:text="${sessao.motivo}"></td>
                         <td><a class="btn btn-sm btn-outline-primary" th:href="@{/admin/logs-sessoes/{id}(id=${sessao.sessaoLogId})}">Visualizar logs</a></td>
                     </tr>
                     </tbody>
@@ -101,5 +133,6 @@
     </div>
 </main>
 <div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/Usuarios/Admin/logsTempoReal.js}"></script>
 </body>
 </html>
