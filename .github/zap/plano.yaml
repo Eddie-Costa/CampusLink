@@ -1,0 +1,58 @@
+env:
+  contexts:
+    - name: campuslink
+      urls:
+        - http://localhost:8080
+      includePaths:
+        - "http://localhost:8080.*"
+      excludePaths:
+        - "http://localhost:8080/logout.*"
+        - "http://localhost:8080/termos/revogar.*"
+        - "http://localhost:8080/profile/excluir.*"
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  - type: replacer
+    parameters:
+      deleteAllRules: true
+    rules:
+      - description: sessao-aluno-teste
+        matchType: req_header
+        matchString: Cookie
+        matchRegex: false
+        replacementString: "JSESSIONID=${ZAP_SESSION}"
+
+  - type: spider
+    parameters:
+      context: campuslink
+      maxDuration: 5
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  - type: activeScan
+    parameters:
+      context: campuslink
+      maxRuleDurationInMins: 2
+      maxScanDurationInMins: 25
+
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk/relatorios
+      reportFile: relatorio-zap
+      reportTitle: CampusLink - OWASP ZAP
+
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk/relatorios
+      reportFile: relatorio-zap
+
+  - type: exitStatus
+    parameters:
+      errorLevel: High

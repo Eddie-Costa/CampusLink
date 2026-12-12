@@ -1,0 +1,95 @@
+name: DevSecOps Pipeline
+
+on:
+  push:
+    branches: [main, "release/**", "feature/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  segredos:
+    name: Segredos (TruffleHog)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código com todo o histórico
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Procurar segredos no histórico do Git
+        run: >
+          docker run --rm -v "$PWD:/repo" trufflesecurity/trufflehog:3.99.9
+          git file:///repo --results=verified,unknown --fail --no-update
+
+  dependencias:
+    name: Dependências (Trivy SCA)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v6
+
+      - name: Gerar relatório completo de vulnerabilidades
+        run: >
+          docker run --rm -v "$PWD:/src" aquasec/trivy:0.76.1
+          fs --scanners vuln --format table --output /src/trivy-sca.txt /src/CampusLink
+
+      - name: Publicar relatório
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: relatorio-trivy-sca
+          path: trivy-sca.txt
+
+      - name: Bloquear em severidade alta ou crítica
+        run: >
+          docker run --rm -v "$PWD:/src" aquasec/trivy:0.76.1
+          fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src/CampusLink
+
+  sast:
+    name: SAST (CodeQL)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v6
+
+      - name: Preparar CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: java-kotlin
+          build-mode: none
+          queries: security-extended
+
+      - name: Analisar código
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:java-kotlin"
+          output: sarif-results
+
+      - name: Publicar relatório
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: relatorio-codeql
+          path: sarif-results
+
+      - name: Bloquear em severidade alta ou crítica
+        run: |
+          FILTRO='[.[] | .runs[] | ([.tool.driver.rules[]?, .tool.extensions[]?.rules[]?]
+            | map({key: .id, value: ((.properties["security-severity"] // "0") | tonumber)}) | from_entries) as $sev
+            | .results[] | select(($sev[.ruleId // .rule.id] // 0) >= 7)
+            | "\($sev[.ruleId // .rule.id]) \(.ruleId // .rule.id) \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine)"]'
+          ALERTAS=$(jq -rs "$FILTRO | .[]" sarif-results/*.sarif)
+          if [ -n "$ALERTAS" ]; then
+            echo "Falhas de severidade alta ou crítica encontradas:"
+            echo "$ALERTAS"
+            exit 1
+          fi
+          echo "Nenhuma falha de severidade alta ou crítica."
