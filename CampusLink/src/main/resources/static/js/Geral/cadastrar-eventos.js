@@ -417,7 +417,7 @@ async function carregarConteudosDaTurma(turmaId) {
             return;
         }
 
-        console.error('Erro ao carregar conteúdos da turma:', erro);
+        console.error('Erro ao carregar conteúdos da turma.');
 
         mostrarMensagemConteudos('Não foi possível carregar os conteúdos');
 
@@ -496,7 +496,8 @@ function configurarEnvioEvento() {
     }
 
     const botaoSalvar = document.querySelector('button[type="submit"][form="formEvento"]');
-    const conteudoOriginal = botaoSalvar ? botaoSalvar.innerHTML : '';
+    // guardar copia dos nos do botao permite restaurar icone e texto sem reler html em texto
+    const conteudoOriginal = botaoSalvar ? Array.from(botaoSalvar.childNodes, no => no.cloneNode(true)) : [];
     let enviando = false;
 
     const avisoVencidos = document.getElementById('avisoConteudosVencidos');
@@ -574,7 +575,8 @@ function configurarEnvioEvento() {
         // restaurar botao do evento libera o botao e recupera seu texto original
         if (botaoSalvar) {
             botaoSalvar.disabled = false;
-            botaoSalvar.innerHTML = conteudoOriginal;
+            botaoSalvar.textContent = '';
+            conteudoOriginal.forEach(no => botaoSalvar.appendChild(no.cloneNode(true)));
         }
     });
 }

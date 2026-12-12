@@ -153,6 +153,8 @@ class AdminSessaoLogTests {
         when(temporario.getConnection()).thenReturn(isolada);
         usuarios = spy(new UsuarioRepository());
         ReflectionTestUtils.setField(usuarios, "dataSource", temporario);
+        // gravar logs na hora deixa o teste ler o banco logo depois, sem esperar a fila
+        ReflectionTestUtils.setField(usuarios, "gravadorDeLogs", (java.util.concurrent.Executor) Runnable::run);
         semLogin = new LogsSemLoginRepository(temporario);
         listener = new SessaoLogListener(usuarios);
 
@@ -510,6 +512,24 @@ class AdminSessaoLogTests {
             assertEquals("Logout do usuário id 41", rs.getString(1));
             assertFalse(rs.next(), "O sucesso repetido nao deve ser gravado");
         }
+    }
+
+    // testar fila de logs este teste confere que a fila real grava o evento e que o desligamento espera os pendentes
+    // depois de fechada a fila o evento nao e gravado dentro da requisicao, fica so no console
+    @Test
+    void filaDeLogsGravaForaDaRequisicaoEEsvaziaNoDesligamento() throws Exception {
+        // preparar repositorio com a fila de verdade
+        UsuarioRepository comFila = new UsuarioRepository();
+        ReflectionTestUtils.setField(comFila, "dataSource", ReflectionTestUtils.getField(usuarios, "dataSource"));
+        UUID id = UUID.randomUUID();
+
+        // executar gravacao pela fila e desligamento
+        comFila.InserirLogsNoBD(id, "WARN", "Teste", "fila", null, "Gravado pela fila", null, null);
+        comFila.esvaziarFilaDeLogs();
+        comFila.InserirLogsNoBD(id, "WARN", "Teste", "fila", null, "Depois do desligamento", null, null);
+
+        // verificar
+        assertEquals(1, contar("LOGS_EVENTOS", id));
     }
 
     // testar script 07 este teste roda o script nas tabelas temporarias e confere a copia dos dados antigos do json para as colunas

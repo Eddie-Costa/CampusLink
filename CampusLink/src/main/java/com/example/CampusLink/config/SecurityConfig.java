@@ -15,6 +15,20 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 @Configuration
 public class SecurityConfig {
 
+    // politica de conteudo sem unsafe-inline: script ou estilo injetado no html nao executa
+    // imagens aceitam qualquer https porque as capas e miniaturas vem do youtube e do google books
+    static final String POLITICA_DE_CONTEUDO = String.join("; ",
+            "default-src 'self'",
+            "script-src 'self' https://cdn.jsdelivr.net",
+            "style-src 'self' https://cdn.jsdelivr.net",
+            "font-src 'self' https://cdn.jsdelivr.net",
+            "img-src 'self' data: https:",
+            "connect-src 'self'",
+            "frame-ancestors 'self'",
+            "form-action 'self'",
+            "base-uri 'self'",
+            "object-src 'none'");
+
     // configurar seguranca este metodo liga o csrf o filtro de sessao as regras de acesso e o destino de quem nao esta conectado
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -33,8 +47,8 @@ public class SecurityConfig {
                 // cabecalhos de seguranca evitam vazar o endereco para outros sites e impedem o site de ser embutido por terceiros
                 .headers(cabecalhos -> cabecalhos
                         .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
-                        // politica minima nao restringe scripts para nao quebrar os cdns e scripts das paginas
-                        .contentSecurityPolicy(csp -> csp.policyDirectives("frame-ancestors 'self'; object-src 'none'; base-uri 'self'"))
+                        // politica de conteudo so aceita scripts e estilos do proprio app e do cdn, sem codigo embutido no html
+                        .contentSecurityPolicy(csp -> csp.policyDirectives(POLITICA_DE_CONTEUDO))
                         .httpStrictTransportSecurity(hsts -> hsts.maxAgeInSeconds(31536000))
                 )
                 // desligar saida pronta do spring deixa o LogoutController encerrar a sessao e gravar o evento de logout
@@ -45,7 +59,7 @@ public class SecurityConfig {
                         // liberar paginas de erro permite exibir erros sem exigir login
                         .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
                         // liberar arquivos estaticos permite carregar estilos scripts e imagens sem login
-                        .requestMatchers("/css/**", "/js/**", "/images/**", "/documentos/**", "/favicon.ico", "/error").permitAll()
+                        .requestMatchers("/css/**", "/js/**", "/fonts/**", "/images/**", "/documentos/**", "/favicon.ico", "/error").permitAll()
                         // liberar paginas publicas permite inicio funcionalidades sobre nos e sair para qualquer visitante
                         .requestMatchers("/", "/home", "/funcionalidades", "/sobre-nos", "/logout").permitAll()
                         // liberar telas de login permite entrar como aluno professor ou administrador

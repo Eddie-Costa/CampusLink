@@ -1,0 +1,86 @@
+/* pagina de erro centraliza o aviso e os botoes de retorno */
+/* fica em arquivo proprio para a politica de seguranca de conteudo (csp) nao precisar liberar estilos inline */
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 24px;
+    color: var(--campus-navy);
+    font-family: var(--rd-fonte);
+}
+
+.erro-cartao {
+    width: min(520px, 100%);
+    padding: 40px 32px 32px;
+    border-radius: 28px;
+    background: var(--campus-white);
+    border: 1px solid var(--rd-borda);
+    box-shadow: var(--rd-sombra-forte);
+    text-align: center;
+}
+
+.erro-cartao img {
+    width: 96px;
+    height: auto;
+    margin-bottom: 18px;
+}
+
+.erro-codigo {
+    margin: 0;
+    color: var(--campus-muted);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.erro-cartao h1 {
+    margin: 8px 0 12px;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.erro-cartao p {
+    margin: 0 0 26px;
+    color: var(--campus-muted);
+    line-height: 1.5;
+}
+
+.erro-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.erro-acoes a,
+.erro-acoes button {
+    padding: 10px 22px;
+    border: 1.5px solid var(--rd-borda);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--campus-navy);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.erro-acoes a {
+    border-color: transparent;
+    background: var(--rd-degrade);
+    color: var(--campus-white);
+    box-shadow: 0 10px 20px -12px rgba(17, 24, 63, 0.7);
+}
+
+.erro-acoes a:hover,
+.erro-acoes a:focus-visible {
+    transform: translateY(-1px);
+}
+
+.erro-acoes button:hover,
+.erro-acoes button:focus-visible {
+    background: var(--campus-surface-alt);
+}

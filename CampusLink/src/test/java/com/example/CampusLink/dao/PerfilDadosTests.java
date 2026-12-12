@@ -69,6 +69,8 @@ class PerfilDadosTests {
         usuarios = new UsuarioRepository();
         storage = mock(SupabaseStorageService.class);
         ReflectionTestUtils.setField(usuarios, "dataSource", temporario);
+        // gravar logs na hora deixa o teste ler o banco logo depois, sem esperar a fila
+        ReflectionTestUtils.setField(usuarios, "gravadorDeLogs", (java.util.concurrent.Executor) Runnable::run);
         ReflectionTestUtils.setField(usuarios, "storage", storage);
 
         sql("""

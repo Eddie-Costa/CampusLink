@@ -224,7 +224,8 @@ public class AuditoriaService {
     public static String limpar(String texto, int limite) {
         // aceitar ausencia devolve nulo quando o cabecalho nao veio
         if (texto == null) return null;
-        String semControle = texto.replaceAll("\\p{Cntrl}", "");
+        // tirar quebras de linha primeiro impede que um texto do usuario forje linhas falsas no log (log injection)
+        String semControle = texto.replace("\n", "").replace("\r", "").replaceAll("\\p{Cntrl}", "");
         return semControle.length() > limite ? semControle.substring(0, limite) : semControle;
     }
 }

@@ -8,6 +8,8 @@ function renderizarTermos(destino, texto) {
 
     // criar elemento dos termos insere o conteudo como texto e aplica a classe quando informada
     function elemento(tag, conteudo, classe) {
+        // tag sempre vem de um literal fixo deste arquivo (th td li h3 h4 p) e o conteudo entra como texto
+        // bearer:disable javascript_lang_dangerous_insert_html
         const node = document.createElement(tag);
         node.textContent = conteudo;
         // aplicar estilo dos termos define a classe quando foi informada
@@ -76,7 +78,8 @@ function renderizarTermos(destino, texto) {
     });
 
 
-    destino.replaceChildren(documento);
+    destino.textContent = "";
+    destino.appendChild(documento);
 }
 
 

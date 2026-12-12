@@ -20,10 +20,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      # arquivos ignorados so tem senha de exemplo, banco descartavel do ci ou texto de teste (triagem da etapa c6)
       - name: Procurar segredos no histórico do Git
         run: >
           docker run --rm -v "$PWD:/repo" trufflesecurity/trufflehog:3.99.9
           git file:///repo --results=verified,unknown --fail --no-update
+          --exclude-paths=/repo/.github/trufflehog-ignorar.txt
 
   dependencias:
     name: Dependências (Trivy SCA)

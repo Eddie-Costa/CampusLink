@@ -1,0 +1,78 @@
+/* aceite dos termos organiza o texto dos termos e os botoes de decisao */
+/* fica em arquivo proprio para a politica de seguranca de conteudo (csp) nao precisar liberar estilos inline */
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 40px 16px;
+    color: var(--campus-navy);
+}
+
+.aceite-cartao {
+    width: min(860px, 100%);
+    margin: 0 auto;
+    padding: 40px;
+    border-radius: 28px;
+    background: var(--campus-white);
+    border: 1px solid var(--rd-borda);
+    box-shadow: var(--rd-sombra-forte);
+}
+
+.aceite-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.aceite-cabecalho img {
+    width: 64px;
+    height: auto;
+    padding: 8px;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: var(--rd-sombra);
+}
+
+.aceite-cabecalho h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.aceite-meta {
+    margin: 4px 0 0;
+    color: var(--campus-muted);
+    font-size: 13px;
+    word-break: break-all;
+}
+
+.aceite-texto {
+    max-height: 52vh;
+    margin: 16px 0 24px;
+    padding: 20px 24px;
+    overflow-y: auto;
+    border: 1.5px solid var(--rd-borda);
+    border-radius: 16px;
+    background: var(--rd-campo);
+}
+
+.aceite-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.lista-opcoes-recusa {
+    display: grid;
+    gap: 10px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+@media (max-width: 575.98px) {
+    .aceite-cartao {
+        padding: 24px 18px;
+        border-radius: 22px;
+    }
+}

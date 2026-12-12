@@ -170,6 +170,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
+            // bloco vem do proprio servidor, ja escapado pelo thymeleaf, e o domparser nao executa scripts
+            // bearer:disable javascript_lang_dangerous_insert_html
             document.getElementById("blocoConteudos").replaceWith(novoBloco);
 
             atualizarContadores();

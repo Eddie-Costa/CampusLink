@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const itens = itensPorLivro.get(id) || [];
                 // tratar livro indisponivel mostra a falha nos itens cuja consulta foi rejeitada
                 if (resultado.status === 'rejected') {
-                    console.warn('Não foi possível carregar os detalhes do livro.', resultado.reason);
+                    console.warn('Não foi possível carregar os detalhes do livro.');
                     // mostrar falha do livro troca o titulo e limpa os autores quando a consulta falha
                     itens.forEach(function (item) {
                         const titulo = item.querySelector('.conteudo-midia-livro-titulo');
@@ -148,7 +148,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         });
                 });
             } catch (erro) {
-                console.error('Não foi possível carregar os detalhes dos vídeos.', erro);
+                console.error('Não foi possível carregar os detalhes dos vídeos.');
                 // identificar videos do lote seleciona os itens atingidos pela falha da consulta
                 itensVideo.filter(function (item) { return lote.includes(item.dataset.videoId); })
                     // mostrar falha do video substitui o titulo pelo aviso de dados indisponiveis
@@ -239,7 +239,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     listaConteudos.appendChild(conteudo);
                 });
             } else {
-                listaConteudos.innerHTML = novaLista.innerHTML;
+                // mover nos ja interpretados evita reler a lista como html em texto
+                listaConteudos.textContent = '';
+                while (novaLista.firstChild) listaConteudos.appendChild(novaLista.firstChild);
             }
             carregarDetalhesMidia(listaConteudos);
 

@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // carregar lote de livros mostra indisponibilidade nos itens cuja consulta falhou
             if (resultado.status === 'rejected') {
-                console.warn('Não foi possível carregar os detalhes do livro.', resultado.reason);
+                console.warn('Não foi possível carregar os detalhes do livro.');
                 // mostrar livro indisponivel substitui o titulo e limpa o autor quando a consulta falha
                 itens.forEach(function (item) {
                     const titulo = item.querySelector('.conteudo-midia-livro-titulo');
@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const lote = idsVideos.slice(inicio, inicio + tamanhoLote);
         // tratar falha dos videos registra o erro e marca os itens do lote como indisponiveis
         carregarDetalhesVideos(lote).catch(function (erro) {
-            console.error('Não foi possível carregar os detalhes dos vídeos da turma.', erro);
+            console.error('Não foi possível carregar os detalhes dos vídeos da turma.');
             // localizar videos sem resposta percorre os cartoes do video que falhou
             lote.forEach(function (videoId) {
                 // mostrar video indisponivel substitui o titulo quando os detalhes nao carregam
@@ -585,11 +585,44 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 
-// escapar texto de resultado protege caracteres especiais antes de montar o resultado da busca
-function escaparTextoResultado(valor) {
-    const texto = document.createElement('span');
-    texto.textContent = valor == null ? '' : String(valor);
-    return texto.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+// mostrar mensagem de resultado troca a lista por um paragrafo de texto puro, sem interpretar html
+function mostrarMensagemResultado(container, classe, texto) {
+    const mensagem = document.createElement('p');
+    mensagem.className = classe;
+    mensagem.textContent = texto;
+    container.textContent = '';
+    container.appendChild(mensagem);
+}
+
+// preencher item de resultado cria miniatura titulo e detalhe por textContent, sem montar html em texto
+function preencherItemResultado(item, miniaturaUrl, classeMiniatura, titulo, detalhes, classeTextos) {
+    let miniatura;
+    if (miniaturaUrl) {
+        miniatura = document.createElement('img');
+        miniatura.className = classeMiniatura;
+        miniatura.src = miniaturaUrl;
+        miniatura.alt = '';
+    } else {
+        miniatura = document.createElement('div');
+        miniatura.className = 'resultado-miniatura-vazia';
+    }
+
+    const textos = document.createElement('div');
+    if (classeTextos) textos.className = classeTextos;
+
+    const tituloElemento = document.createElement('div');
+    tituloElemento.className = 'resultado-conteudo-titulo';
+    tituloElemento.textContent = titulo || '';
+    tituloElemento.title = titulo || '';
+
+    const detalheElemento = document.createElement('div');
+    detalheElemento.className = 'resultado-conteudo-detalhe';
+    detalheElemento.textContent = detalhes.filter(Boolean).join(' · ');
+
+    textos.appendChild(tituloElemento);
+    textos.appendChild(detalheElemento);
+    item.appendChild(miniatura);
+    item.appendChild(textos);
 }
 
 // mostrar previa do conteudo monta a imagem o titulo e os detalhes do item escolhido
@@ -629,7 +662,8 @@ function mostrarPreviaConteudo(container, titulo, detalhes, thumbnailUrl, tipo) 
 
     textos.append(tituloElemento, detalhesElemento);
     previa.appendChild(textos);
-    container.replaceChildren(previa);
+    container.textContent = '';
+    container.appendChild(previa);
 }
 
 // ler resposta de livros retorna os dados ou usa a mensagem de erro recebida
@@ -702,10 +736,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const tipo = selectTipo.value;
 
-        campoLink.style.display = (tipo === 'LINK') ? '' : 'none';
-        campoYoutube.style.display = (tipo === 'YOUTUBE') ? '' : 'none';
-        campoGoogleBooks.style.display = (tipo === 'GOOGLE_BOOKS') ? '' : 'none';
-        campoArquivo.style.display = (tipo === 'ARQUIVO') ? '' : 'none';
+        campoLink.hidden = tipo !== 'LINK';
+        campoYoutube.hidden = tipo !== 'YOUTUBE';
+        campoGoogleBooks.hidden = tipo !== 'GOOGLE_BOOKS';
+        campoArquivo.hidden = tipo !== 'ARQUIVO';
     }
 
     // iniciar tipo de conteudo seleciona link e configura a troca dos campos
@@ -750,7 +784,7 @@ document.addEventListener('DOMContentLoaded', function () {
             botaoCarregarMais.disabled = true;
             botaoCarregarMais.textContent = 'Carregando...';
         } else {
-            resultadosYoutube.innerHTML = '<p class="form-text">Buscando...</p>';
+            mostrarMensagemResultado(resultadosYoutube, 'form-text', 'Buscando...');
         }
 
         const parametros = new URLSearchParams({ q: termo });
@@ -782,7 +816,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 // mostrar busca sem videos exibe o aviso quando a primeira pagina esta vazia
                 if (!pagina.videos.length && !carregarMais) {
-                    resultadosYoutube.innerHTML = '<p class="form-text">Nenhum vídeo encontrado.</p>';
+                    mostrarMensagemResultado(resultadosYoutube, 'form-text', 'Nenhum vídeo encontrado.');
                     return;
                 }
 
@@ -790,15 +824,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 pagina.videos.forEach(function (video) {
                     const item = document.createElement('div');
                     item.className = 'resultado-youtube-item';
-                    item.style.cssText = 'display:flex; gap:10px; align-items:center; padding:8px; border:1px solid #ddd; border-radius:8px; margin-bottom:6px; cursor:pointer;';
+                    item.classList.add('resultado-busca-item');
 
-                    item.innerHTML =
-                        '<img src="' + escaparTextoResultado(video.thumbnailUrl) + '" style="width:80px; border-radius:4px;">' +
-                        '<div class="resultado-conteudo-textos">' +
-                        '<div class="resultado-conteudo-titulo" style="font-weight:600; font-size:14px;">' + escaparTextoResultado(video.titulo) + '</div>' +
-                        '<div style="font-size:12px; color:#666;">' + escaparTextoResultado(video.canal) + ' · ' + escaparTextoResultado(video.duracao) + '</div>' +
-                        '</div>';
-                    item.querySelector('.resultado-conteudo-titulo').title = video.titulo;
+                    preencherItemResultado(item, video.thumbnailUrl, 'resultado-miniatura-video',
+                        video.titulo, [video.canal, video.duracao], 'resultado-conteudo-textos');
 
                     // selecionar video para cadastro preenche link titulo e duracao e mostra a previa
                     item.addEventListener('click', function () {
@@ -845,7 +874,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         botaoCarregarMais.disabled = false;
                         botaoCarregarMais.textContent = 'Tentar carregar mais vídeos';
                     } else {
-                        resultadosYoutube.innerHTML = '<p class="erro-campo">Erro ao buscar vídeos. Tente novamente.</p>';
+                        mostrarMensagemResultado(resultadosYoutube, 'erro-campo', 'Erro ao buscar vídeos. Tente novamente.');
                     }
                 }
             })
@@ -890,10 +919,10 @@ document.addEventListener('DOMContentLoaded', function () {
         // alternar campos da edicao mostra os campos correspondentes ao tipo selecionado
         function atualizarCampos() {
             const tipo = selectTipo.value;
-            campoLinkEditar.style.display = (tipo === 'LINK') ? '' : 'none';
-            campoYoutubeEditar.style.display = (tipo === 'YOUTUBE') ? '' : 'none';
-            campoGoogleBooks.style.display = (tipo === 'GOOGLE_BOOKS') ? '' : 'none';
-            campoArquivoEditar.style.display = (tipo === 'ARQUIVO') ? '' : 'none';
+            campoLinkEditar.hidden = tipo !== 'LINK';
+            campoYoutubeEditar.hidden = tipo !== 'YOUTUBE';
+            campoGoogleBooks.hidden = tipo !== 'GOOGLE_BOOKS';
+            campoArquivoEditar.hidden = tipo !== 'ARQUIVO';
         }
 
         selectTipo.value = 'LINK';
@@ -910,7 +939,7 @@ document.addEventListener('DOMContentLoaded', function () {
             // ignorar busca vazia encerra a pesquisa quando nao existe texto para consultar
             if (!termo) return;
 
-            resultadosYoutubeEditar.innerHTML = '<p class="form-text">Buscando...</p>';
+            mostrarMensagemResultado(resultadosYoutubeEditar, 'form-text', 'Buscando...');
 
             fetch('/youtube/buscar?q=' + encodeURIComponent(termo))
                 // ler videos da edicao retorna os dados recebidos ou interrompe em caso de falha
@@ -927,28 +956,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     // mostrar edicao sem videos avisa quando a busca nao encontra resultados
                     if (videos.length === 0) {
-                        resultadosYoutubeEditar.innerHTML = '<p class="form-text">Nenhum vídeo encontrado.</p>';
+                        mostrarMensagemResultado(resultadosYoutubeEditar, 'form-text', 'Nenhum vídeo encontrado.');
                         return;
                     }
 
                     // montar video para edicao mostra imagem titulo canal e duracao com escolha por clique
                     videos.forEach(function (video) {
                         const item = document.createElement('div');
-                        item.style.cssText = 'display:flex; gap:10px; align-items:center; padding:8px; border:1px solid #ddd; border-radius:8px; margin-bottom:6px; cursor:pointer;';
+                        item.classList.add('resultado-busca-item');
 
-                        item.innerHTML =
-                            '<img src="' + escaparTextoResultado(video.thumbnailUrl) + '" style="width:80px; border-radius:4px;">' +
-                            '<div>' +
-                            '<div style="font-weight:600; font-size:14px;">' + escaparTextoResultado(video.titulo) + '</div>' +
-                            '<div style="font-size:12px; color:#666;">' + escaparTextoResultado(video.canal) + ' · ' + escaparTextoResultado(video.duracao) + '</div>' +
-                            '</div>';
+                        preencherItemResultado(item, video.thumbnailUrl, 'resultado-miniatura-video',
+                            video.titulo, [video.canal, video.duracao]);
 
                         // selecionar video para edicao preenche o link e a duracao do conteudo
                         item.addEventListener('click', function () {
                             inputUrlEditar.value = 'https://www.youtube.com/watch?v=' + video.videoId;
                             // preencher duracao na edicao usa a duracao do video selecionado
                             if (inputDuracaoEditar) inputDuracaoEditar.value = video.duracao;
-                            resultadosYoutubeEditar.innerHTML = '<p class="form-text">Selecionado: ' + escaparTextoResultado(video.titulo) + '</p>';
+                            mostrarMensagemResultado(resultadosYoutubeEditar, 'form-text', 'Selecionado: ' + video.titulo);
                         });
 
                         resultadosYoutubeEditar.appendChild(item);
@@ -958,7 +983,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 .catch(function () {
                     // avisar erro de videos na edicao mostra a falha apenas para o termo atual
                     if (inputBuscaYoutubeEditar.value.trim() === termo) {
-                        resultadosYoutubeEditar.innerHTML = '<p class="erro-campo">Erro ao buscar vídeos. Tente novamente.</p>';
+                        mostrarMensagemResultado(resultadosYoutubeEditar, 'erro-campo', 'Erro ao buscar vídeos. Tente novamente.');
                     }
                 });
         }
@@ -987,7 +1012,7 @@ document.addEventListener('DOMContentLoaded', function () {
             // ignorar busca vazia encerra a pesquisa quando nao existe texto para consultar
             if (!termo) return;
 
-            resultadosBooksEditar.innerHTML = '<p class="form-text">Buscando...</p>';
+            mostrarMensagemResultado(resultadosBooksEditar, 'form-text', 'Buscando...');
 
             fetch('/googlebooks/buscar?q=' + encodeURIComponent(termo))
                 .then(lerRespostaBuscaLivros)
@@ -999,30 +1024,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     // mostrar edicao sem livros avisa quando a busca nao encontra resultados
                     if (livros.length === 0) {
-                        resultadosBooksEditar.innerHTML = '<p class="form-text">Nenhum livro encontrado.</p>';
+                        mostrarMensagemResultado(resultadosBooksEditar, 'form-text', 'Nenhum livro encontrado.');
                         return;
                     }
 
                     // montar livro para edicao mostra capa titulo autores e ano com escolha por clique
                     livros.forEach(function (livro) {
                         const item = document.createElement('div');
-                        item.style.cssText = 'display:flex; gap:10px; align-items:center; padding:8px; border:1px solid #ddd; border-radius:8px; margin-bottom:6px; cursor:pointer;';
+                        item.classList.add('resultado-busca-item');
 
-                        const capa = livro.thumbnailUrl
-                            ? '<img src="' + escaparTextoResultado(livro.thumbnailUrl) + '" style="width:50px; border-radius:4px;">'
-                            : '<div style="width:50px; height:70px; background:#eee; border-radius:4px;"></div>';
-
-                        item.innerHTML =
-                            capa +
-                            '<div>' +
-                            '<div style="font-weight:600; font-size:14px;">' + escaparTextoResultado(livro.titulo) + '</div>' +
-                            '<div style="font-size:12px; color:#666;">' + escaparTextoResultado(livro.autores) + ' · ' + escaparTextoResultado(livro.anoPublicacao) + '</div>' +
-                            '</div>';
+                        preencherItemResultado(item, livro.thumbnailUrl, 'resultado-miniatura-livro',
+                            livro.titulo, [livro.autores, livro.anoPublicacao]);
 
                         // selecionar livro para edicao preenche o link e mostra o titulo escolhido
                         item.addEventListener('click', function () {
                             inputUrlEditar.value = livro.linkGoogleBooks;
-                            resultadosBooksEditar.innerHTML = '<p class="form-text">Selecionado: ' + escaparTextoResultado(livro.titulo) + '</p>';
+                            mostrarMensagemResultado(resultadosBooksEditar, 'form-text', 'Selecionado: ' + livro.titulo);
                         });
 
                         resultadosBooksEditar.appendChild(item);
@@ -1032,10 +1049,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 .catch(function (erro) {
                     // avisar erro de livros na edicao mostra a falha apenas para o termo atual
                     if (inputBuscaBooksEditar.value.trim() === termo) {
-                        resultadosBooksEditar.innerHTML =
-                            '<p class="erro-campo">' +
-                            escaparTextoResultado(erro.message || 'Erro ao buscar livros. Tente novamente.') +
-                            '</p>';
+                        mostrarMensagemResultado(resultadosBooksEditar, 'erro-campo',
+                            erro.message || 'Erro ao buscar livros. Tente novamente.');
                     }
                 });
         }
@@ -1089,7 +1104,7 @@ document.addEventListener('DOMContentLoaded', function () {
             botaoCarregarMais.disabled = true;
             botaoCarregarMais.textContent = 'Carregando...';
         } else {
-            resultadosBooks.innerHTML = '<p class="form-text">Buscando...</p>';
+            mostrarMensagemResultado(resultadosBooks, 'form-text', 'Buscando...');
         }
 
         const parametros = new URLSearchParams({ q: termo });
@@ -1119,26 +1134,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 // mostrar busca sem livros exibe o aviso quando a primeira pagina esta vazia
                 if (!pagina.livros.length && !carregarMais) {
-                    resultadosBooks.innerHTML = '<p class="form-text">Nenhum livro encontrado.</p>';
+                    mostrarMensagemResultado(resultadosBooks, 'form-text', 'Nenhum livro encontrado.');
                     return;
                 }
 
                 // montar resultado de livro mostra capa titulo autores e ano com selecao por clique
                 pagina.livros.forEach(function (livro) {
                     const item = document.createElement('div');
-                    item.style.cssText = 'display:flex; gap:10px; align-items:center; padding:8px; border:1px solid #ddd; border-radius:8px; margin-bottom:6px; cursor:pointer;';
+                    item.classList.add('resultado-busca-item');
 
-                    const capa = livro.thumbnailUrl
-                        ? '<img src="' + escaparTextoResultado(livro.thumbnailUrl) + '" style="width:50px; border-radius:4px;">'
-                        : '<div style="width:50px; height:70px; background:#eee; border-radius:4px;"></div>';
-
-                    item.innerHTML =
-                        capa +
-                        '<div class="resultado-conteudo-textos">' +
-                        '<div class="resultado-conteudo-titulo" style="font-weight:600; font-size:14px;">' + escaparTextoResultado(livro.titulo) + '</div>' +
-                        '<div style="font-size:12px; color:#666;">' + escaparTextoResultado(livro.autores) + ' · ' + escaparTextoResultado(livro.anoPublicacao) + '</div>' +
-                        '</div>';
-                    item.querySelector('.resultado-conteudo-titulo').title = livro.titulo;
+                    preencherItemResultado(item, livro.thumbnailUrl, 'resultado-miniatura-livro',
+                        livro.titulo, [livro.autores, livro.anoPublicacao], 'resultado-conteudo-textos');
 
                     // selecionar livro para cadastro preenche link e titulo e mostra a previa do livro
                     item.addEventListener('click', function () {
@@ -1184,10 +1190,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         botaoCarregarMais.textContent = 'Tentar carregar mais livros';
                         botaoCarregarMais.title = erro.message || 'Erro ao carregar mais livros.';
                     } else {
-                        resultadosBooks.innerHTML =
-                            '<p class="erro-campo">' +
-                            escaparTextoResultado(erro.message || 'Erro ao buscar livros. Tente novamente.') +
-                            '</p>';
+                        mostrarMensagemResultado(resultadosBooks, 'erro-campo',
+                            erro.message || 'Erro ao buscar livros. Tente novamente.');
                     }
                 }
             })

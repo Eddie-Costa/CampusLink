@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static com.example.CampusLink.repository.BancoSimulado.linha;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -42,6 +43,8 @@ class UsuarioRepositoryTests {
         storage = mock(SupabaseStorageService.class);
         usuarios = new UsuarioRepository();
         ReflectionTestUtils.setField(usuarios, "dataSource", banco.dataSource());
+        // gravar logs na hora deixa o teste ler o banco logo depois, sem esperar a fila
+        ReflectionTestUtils.setField(usuarios, "gravadorDeLogs", (java.util.concurrent.Executor) Runnable::run);
         ReflectionTestUtils.setField(usuarios, "storage", storage);
     }
 
@@ -224,17 +227,16 @@ class UsuarioRepositoryTests {
     }
 
     // testar falha ao gravar log este teste confere o desfazimento quando o evento nao e gravado
+    // a falha fica na fila de logs e vai para o console, sem derrubar a requisicao que pediu o registro
     @Test
     void desfazLogQuandoEventoNaoEhGravado() {
         // preparar evento que nao e inserido
         banco.quandoAlterar("INSERT INTO public.\"LOGS_EVENTOS\"", 0);
 
         // executar registro sem sessao
-        SQLException erro = assertThrows(SQLException.class,
-                () -> usuarios.InserirLogsNoBD(null, "INFO", "Classe", "operacao", null, "mensagem", null, null));
+        assertDoesNotThrow(() -> usuarios.InserirLogsNoBD(null, "INFO", "Classe", "operacao", null, "mensagem", null, null));
 
-        // verificar mensagem e desfazimento
-        assertTrue(erro.getMessage().contains("Nenhum log"));
+        // verificar desfazimento
         assertEquals(1, banco.rollbacks());
     }
 

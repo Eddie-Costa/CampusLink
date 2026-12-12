@@ -113,20 +113,20 @@ public class ArquivoService {
         try {
 
             arquivoRepository.inserir(arquivoDTO);
-            logger.info("Arquivo salvo no Storage e no banco. conteudoId={} storagePath={} tamanhoBytes={}", idConteudo, storagePath, arquivo.getSize());
+            logger.info("Arquivo salvo no Storage e no banco. conteudoId={} storagePath={} tamanhoBytes={}", idConteudo, AuditoriaService.limpar(storagePath, 300), arquivo.getSize());
             // registro de informacoes confere se esta habilitado ao salvar arquivo completo
             if (logger.isInfoEnabled()) {
                 // gravar historico ao salvar arquivo completo tenta salvar o registro no banco e informa falhas
                 try {
                     UsuarioRepository.InserirLogsNoBD(null, "INFO", ArquivoService.class.getName(), "salvar", null,
-                            MessageFormatter.arrayFormat("Arquivo salvo no Storage e no banco. conteudoId={} storagePath={} tamanhoBytes={}", new Object[]{idConteudo, storagePath, arquivo.getSize()}).getMessage(), null, null);
+                            MessageFormatter.arrayFormat("Arquivo salvo no Storage e no banco. conteudoId={} storagePath={} tamanhoBytes={}", new Object[]{idConteudo, AuditoriaService.limpar(storagePath, 300), arquivo.getSize()}).getMessage(), null, null);
                 } catch (Exception erroLogBD) {
                     logger.error("Erro ao gravar log no banco.", erroLogBD);
                 }
             }
 
         } catch (SQLException e) {
-            logger.error("Erro ao registrar arquivo no banco após upload. conteudoId={} storagePath={}", idConteudo, storagePath, e);
+            logger.error("Erro ao registrar arquivo no banco após upload. conteudoId={} storagePath={}", idConteudo, AuditoriaService.limpar(storagePath, 300), e);
             // registro de erros confere se esta habilitado ao salvar arquivo completo
             if (logger.isErrorEnabled()) {
                 // gravar historico ao salvar arquivo completo tenta salvar o registro no banco e informa falhas
@@ -134,7 +134,7 @@ public class ArquivoService {
                     StringWriter excecaoLogBD = new StringWriter();
                     e.printStackTrace(new PrintWriter(excecaoLogBD));
                     UsuarioRepository.InserirLogsNoBD(null, "ERROR", ArquivoService.class.getName(), "salvar", null,
-                            MessageFormatter.arrayFormat("Erro ao registrar arquivo no banco após upload. conteudoId={} storagePath={}", new Object[]{idConteudo, storagePath}).getMessage(), null, excecaoLogBD.toString());
+                            MessageFormatter.arrayFormat("Erro ao registrar arquivo no banco após upload. conteudoId={} storagePath={}", new Object[]{idConteudo, AuditoriaService.limpar(storagePath, 300)}).getMessage(), null, excecaoLogBD.toString());
                 } catch (Exception erroLogBD) {
                     logger.error("Erro ao gravar log no banco.", erroLogBD);
                 }
@@ -150,19 +150,19 @@ public class ArquivoService {
                         storagePath
                 );
 
-                logger.info("Arquivo removido do Storage após falha no banco. conteudoId={} storagePath={}", idConteudo, storagePath);
+                logger.info("Arquivo removido do Storage após falha no banco. conteudoId={} storagePath={}", idConteudo, AuditoriaService.limpar(storagePath, 300));
                 // registro de informacoes confere se esta habilitado ao salvar arquivo completo
                 if (logger.isInfoEnabled()) {
                     // gravar historico ao salvar arquivo completo tenta salvar o registro no banco e informa falhas
                     try {
                         UsuarioRepository.InserirLogsNoBD(null, "INFO", ArquivoService.class.getName(), "salvar", null,
-                                MessageFormatter.arrayFormat("Arquivo removido do Storage após falha no banco. conteudoId={} storagePath={}", new Object[]{idConteudo, storagePath}).getMessage(), null, null);
+                                MessageFormatter.arrayFormat("Arquivo removido do Storage após falha no banco. conteudoId={} storagePath={}", new Object[]{idConteudo, AuditoriaService.limpar(storagePath, 300)}).getMessage(), null, null);
                     } catch (Exception erroLogBD) {
                         logger.error("Erro ao gravar log no banco.", erroLogBD);
                     }
                 }
             } catch (Exception erroRemocao) {
-                logger.error("Erro ao remover arquivo do Storage após falha no banco. conteudoId={} storagePath={}", idConteudo, storagePath, erroRemocao);
+                logger.error("Erro ao remover arquivo do Storage após falha no banco. conteudoId={} storagePath={}", idConteudo, AuditoriaService.limpar(storagePath, 300), erroRemocao);
                 // registro de erros confere se esta habilitado ao salvar arquivo completo
                 if (logger.isErrorEnabled()) {
                     // gravar historico ao salvar arquivo completo tenta salvar o registro no banco e informa falhas
@@ -170,7 +170,7 @@ public class ArquivoService {
                         StringWriter excecaoLogBD = new StringWriter();
                         erroRemocao.printStackTrace(new PrintWriter(excecaoLogBD));
                         UsuarioRepository.InserirLogsNoBD(null, "ERROR", ArquivoService.class.getName(), "salvar", null,
-                                MessageFormatter.arrayFormat("Erro ao remover arquivo do Storage após falha no banco. conteudoId={} storagePath={}", new Object[]{idConteudo, storagePath}).getMessage(), null, excecaoLogBD.toString());
+                                MessageFormatter.arrayFormat("Erro ao remover arquivo do Storage após falha no banco. conteudoId={} storagePath={}", new Object[]{idConteudo, AuditoriaService.limpar(storagePath, 300)}).getMessage(), null, excecaoLogBD.toString());
                     } catch (Exception erroLogBD) {
                         logger.error("Erro ao gravar log no banco.", erroLogBD);
                     }
@@ -469,13 +469,13 @@ public class ArquivoService {
         if (mimeType == null
                 || !TIPOS_PERMITIDOS.contains(mimeType)) {
 
-            logger.warn("Upload recusado: tipo de arquivo não permitido. mimeType={}", mimeType);
+            logger.warn("Upload recusado: tipo de arquivo não permitido. mimeType={}", AuditoriaService.limpar(mimeType, 100));
             // registro de avisos confere se esta habilitado ao validar arquivo enviado
             if (logger.isWarnEnabled()) {
                 // gravar historico ao validar arquivo enviado tenta salvar o registro no banco e informa falhas
                 try {
                     UsuarioRepository.InserirLogsNoBD(null, "WARN", ArquivoService.class.getName(), "validarArquivo", null,
-                            MessageFormatter.arrayFormat("Upload recusado: tipo de arquivo não permitido. mimeType={}", new Object[]{mimeType}).getMessage(), null, null);
+                            MessageFormatter.arrayFormat("Upload recusado: tipo de arquivo não permitido. mimeType={}", new Object[]{AuditoriaService.limpar(mimeType, 100)}).getMessage(), null, null);
                 } catch (Exception erroLogBD) {
                     logger.error("Erro ao gravar log no banco.", erroLogBD);
                 }

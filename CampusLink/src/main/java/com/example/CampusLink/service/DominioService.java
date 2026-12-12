@@ -20,6 +20,8 @@ public class DominioService {
 
 
 
+    // tamanho maximo do link colado pelo professor, bem acima de qualquer endereco real
+    private static final int TAMANHO_MAXIMO_LINK = 2048;
     private static final Pattern DOMINIO_VALIDO = Pattern.compile(
             "^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"
     );
@@ -149,6 +151,16 @@ public class DominioService {
 
 
 
+    // tirar caminho este metodo corta o texto no primeiro / ? ou # com um laco simples
+    // sem regex o tempo cresce so com o tamanho do texto, assim um link malicioso nao deixa a validacao lenta (redos)
+    private static String semCaminho(String endereco) {
+        for (int i = 0; i < endereco.length(); i++) {
+            char c = endereco.charAt(i);
+            if (c == '/' || c == '?' || c == '#') return endereco.substring(0, i);
+        }
+        return endereco;
+    }
+
     // normalizar dominio solicitado este metodo extrai o nome do site e rejeita formatos invalidos
     public static String normalizar(String entrada) {
 
@@ -156,11 +168,15 @@ public class DominioService {
         if (entrada == null || entrada.isBlank()) {
             throw new IllegalArgumentException("Informe o link ou o endereço do site.");
         }
+        // limitar tamanho recusa textos enormes antes de qualquer processamento
+        if (entrada.length() > TAMANHO_MAXIMO_LINK) {
+            throw new IllegalArgumentException("Link muito longo. Cole apenas o endereço do site.");
+        }
 
         String d = entrada.trim().toLowerCase();
 
         d = d.replaceFirst("^[a-z][a-z0-9+.-]*://", "");
-        d = d.replaceAll("[/?#].*$", "");
+        d = semCaminho(d);
 
         // validar endereco do dominio rejeita entradas com usuario ou senha
         if (d.contains("@")) {

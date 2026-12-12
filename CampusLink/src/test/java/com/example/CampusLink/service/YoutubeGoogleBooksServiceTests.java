@@ -163,6 +163,19 @@ class YoutubeGoogleBooksServiceTests {
         assertTrue(vazia.isEmpty());
     }
 
+    // testar indice fora do limite este teste confere que um startIndex enorme ou negativo vira pagina vazia sem chamar a api
+    @Test
+    void indiceForaDoLimiteNaoConsultaAApi() {
+        // executar buscas com indices vindos de uma url adulterada
+        GoogleBooksService.PaginaLivros enorme = livros.buscarLivros("java", Integer.MAX_VALUE);
+        GoogleBooksService.PaginaLivros negativo = livros.buscarLivros("java", -1);
+
+        // verificar paginas vazias, o servidor simulado falha se receber alguma chamada
+        assertTrue(enorme.livros().isEmpty());
+        assertNull(enorme.nextStartIndex());
+        assertTrue(negativo.livros().isEmpty());
+    }
+
     // testar api instavel este teste confere nova tentativa quando o google books responde erro temporario
     @Test
     void tentaDeNovoQuandoApiEstaInstavel() {

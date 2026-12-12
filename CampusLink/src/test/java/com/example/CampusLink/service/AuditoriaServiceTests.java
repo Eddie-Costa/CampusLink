@@ -341,6 +341,20 @@ class AuditoriaServiceTests {
         assertEquals("ERROR", registroGravado().nivel());
     }
 
+    // testar log injection este teste confere que um texto com quebra de linha nao consegue forjar uma linha falsa no log
+    @Test
+    void limparTiraQuebrasDeLinhaQueForjariamOutraLinhaDoLog() {
+        // preparar texto que tenta simular um segundo registro de log
+        String malicioso = "turma\r\n2026-12-12 10:00:00 [INFO] Login concluído para o usuário id 1";
+
+        // executar
+        String limpo = AuditoriaService.limpar(malicioso, 500);
+
+        // verificar
+        assertFalse(limpo.contains("\n") || limpo.contains("\r"));
+        assertTrue(limpo.startsWith("turma2026-12-12"));
+    }
+
     // testar email sem cadastro este teste confere que a tentativa com email desconhecido nao grava o email digitado
     @Test
     void eventoDeAcessoComEmailSemCadastroNaoGravaOEmail() throws Exception {

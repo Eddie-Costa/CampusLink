@@ -1,0 +1,4 @@
+^\.github/workflows/devsecops-avancado\.yml$
+^docs/execucao/README\.md$
+^CampusLink/src/test/resources/application\.properties$
+^CampusLink/src/test/java/com/example/CampusLink/service/SessaoLogServiceTests\.java$

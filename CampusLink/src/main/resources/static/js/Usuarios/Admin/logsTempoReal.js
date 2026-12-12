@@ -70,7 +70,7 @@
                 }
             });
         } catch (erro) {
-            console.warn("Não foi possível atualizar os logs em tempo real.", erro);
+            console.warn("Não foi possível atualizar os logs em tempo real.");
         }
     }
 

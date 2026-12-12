@@ -1,6 +1,7 @@
 // contas administrativas disponibiliza consulta cadastro edicao e mudancas de situacao
 package com.example.CampusLink.controller.Usuarios.Admin;
 
+import com.example.CampusLink.service.AuditoriaService;
 import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.repository.AdminUsuarioRepository;
 import com.example.CampusLink.repository.UsuarioRepository;
@@ -198,14 +199,14 @@ public class AdminUsuariosController {
                     senhaCriptografada
             );
 
-            logger.info("Usuário cadastrado pelo administrador. perfil={} email={}", usuario.getPerfil(), usuario.getEmail());
+            logger.info("Usuário cadastrado pelo administrador. perfil={}", AuditoriaService.limpar(usuario.getPerfil(), 30));
 
             // registro de informacoes confere se esta habilitado ao cadastrar usuario pela administracao
             if (logger.isInfoEnabled()) {
                 // gravar historico ao cadastrar usuario pela administracao tenta salvar o registro no banco e informa falhas
                 try {
                     UsuarioRepository.InserirLogsNoBD(null, "INFO", AdminUsuariosController.class.getName(), "salvarUsuario", null,
-                            MessageFormatter.arrayFormat("Usuário cadastrado pelo administrador. perfil={} email={}", new Object[]{usuario.getPerfil(), usuario.getEmail()}).getMessage(), null, null);
+                            MessageFormatter.arrayFormat("Usuário cadastrado pelo administrador. perfil={}", new Object[]{AuditoriaService.limpar(usuario.getPerfil(), 30)}).getMessage(), null, null);
 
                 } catch (Exception erroLogBD) {
                     logger.error("Erro ao gravar log no banco.", erroLogBD);

@@ -121,12 +121,15 @@ public class cadastrarProfessorController {
             return "redirect:/verificarProfessor";
         } else {
             session.setAttribute("verificado", "true");
-            return "redirect:/cadastrarProfessorVerificado";
+            // seguir no mesmo post mantem a protecao csrf ate a gravacao da conta
+            return "forward:/cadastrarProfessorVerificado";
         }
     }
 
     // cadastrar professor verificado este metodo confere dados repetidos e grava o cadastro confirmado
-    @GetMapping("/cadastrarProfessorVerificado")
+    // gravar a conta so por post impede que um link ou imagem de outro site conclua o cadastro (csrf)
+    @Auditoria(operacao = "ConcluirCadastroProfessor", sucesso = "Conta de professor criada", falha = "Falha ao criar conta de professor")
+    @PostMapping("/cadastrarProfessorVerificado")
     public String registrar(@Valid @ModelAttribute("professor") cadastrarProfessorDTO professor, BindingResult result, org.springframework.ui.Model model, HttpSession session) {
         // evitar novo acesso retorna ao inicio quando o usuario ja esta conectado
         if (session.getAttribute("usuarioLogado") != null) {
@@ -191,13 +194,13 @@ public class cadastrarProfessorController {
                     professor.getSenha()
             );
 
-            logger.info("Sucesso ao cadastrar novo professor com email: {}", professor.getEmail());
+            logger.info("Novo professor cadastrado com sucesso.");
             // registro de informacoes confere se esta habilitado ao cadastrar professor verificado
             if (logger.isInfoEnabled()) {
                 // gravar historico ao cadastrar professor verificado tenta salvar o registro no banco e informa falhas
                 try {
                     UsuarioRepository.InserirLogsNoBD(null, "INFO", cadastrarProfessorController.class.getName(), "registrar", null,
-                            MessageFormatter.arrayFormat("Sucesso ao cadastrar novo professor com email: {}", new Object[]{professor.getEmail()}).getMessage(), null, null);
+                            "Novo professor cadastrado com sucesso.", null, null);
                 } catch (Exception erroLogBD) {
                     logger.error("Erro ao gravar log no banco.", erroLogBD);
                 }
@@ -205,7 +208,7 @@ public class cadastrarProfessorController {
             return "redirect:/login?cadastrado";
 
         } catch (SQLException e) {
-            logger.error("Erro ao inserir professor no banco com email: {}", professor.getEmail(), e);
+            logger.error("Erro ao inserir professor no banco.", e);
             // registro de erros confere se esta habilitado ao cadastrar professor verificado
             if (logger.isErrorEnabled()) {
                 // gravar historico ao cadastrar professor verificado tenta salvar o registro no banco e informa falhas
@@ -213,7 +216,7 @@ public class cadastrarProfessorController {
                     StringWriter excecaoLogBD = new StringWriter();
                     e.printStackTrace(new PrintWriter(excecaoLogBD));
                     UsuarioRepository.InserirLogsNoBD(null, "ERROR", cadastrarProfessorController.class.getName(), "registrar", null,
-                            MessageFormatter.arrayFormat("Erro ao inserir professor no banco com email: {}", new Object[]{professor.getEmail()}).getMessage(), null, excecaoLogBD.toString());
+                            "Erro ao inserir professor no banco.", null, excecaoLogBD.toString());
                 } catch (Exception erroLogBD) {
                     logger.error("Erro ao gravar log no banco.", erroLogBD);
                 }

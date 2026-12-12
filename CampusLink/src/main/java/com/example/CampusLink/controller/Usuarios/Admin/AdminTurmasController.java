@@ -2,6 +2,7 @@
 
 package com.example.CampusLink.controller.Usuarios.Admin;
 
+import com.example.CampusLink.service.AuditoriaService;
 import com.example.CampusLink.config.Auditoria;
 import org.slf4j.helpers.MessageFormatter;
 import java.io.StringWriter;
@@ -171,13 +172,13 @@ public class AdminTurmasController {
         // salvar turma administrativa tenta cadastrar a turma e recupera as opcoes se o banco falhar
         try {
             adminTurmaRepository.cadastrarTurma(turma);
-            logger.info("Turma cadastrada pelo administrador. nome={} professorId={}", turma.getNomeTurma(), turma.getIdProprietario());
+            logger.info("Turma cadastrada pelo administrador. nome={} professorId={}", AuditoriaService.limpar(turma.getNomeTurma(), 100), turma.getIdProprietario());
             // registro de informacoes confere se esta habilitado ao cadastrar turma pela administracao
             if (logger.isInfoEnabled()) {
                 // gravar historico ao cadastrar turma pela administracao tenta salvar o registro no banco e informa falhas
                 try {
                     UsuarioRepository.InserirLogsNoBD(null, "INFO", AdminTurmasController.class.getName(), "cadastrarTurma", null,
-                            MessageFormatter.arrayFormat("Turma cadastrada pelo administrador. nome={} professorId={}", new Object[]{turma.getNomeTurma(), turma.getIdProprietario()}).getMessage(), null, null);
+                            MessageFormatter.arrayFormat("Turma cadastrada pelo administrador. nome={} professorId={}", new Object[]{AuditoriaService.limpar(turma.getNomeTurma(), 100), turma.getIdProprietario()}).getMessage(), null, null);
                 } catch (Exception erroLogBD) {
                     logger.error("Erro ao gravar log no banco.", erroLogBD);
                 }

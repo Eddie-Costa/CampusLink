@@ -121,12 +121,15 @@ public class cadastrarAlunoController {
             return "redirect:/verificarAluno";
         } else {
             session.setAttribute("verificado", "true");
-            return "redirect:/cadastrarAlunoVerificado";
+            // seguir no mesmo post mantem a protecao csrf ate a gravacao da conta
+            return "forward:/cadastrarAlunoVerificado";
         }
     }
 
     // cadastrar aluno verificado este metodo confere dados repetidos e grava o cadastro confirmado
-    @GetMapping("/cadastrarAlunoVerificado")
+    // gravar a conta so por post impede que um link ou imagem de outro site conclua o cadastro (csrf)
+    @Auditoria(operacao = "ConcluirCadastroAluno", sucesso = "Conta de aluno criada", falha = "Falha ao criar conta de aluno")
+    @PostMapping("/cadastrarAlunoVerificado")
     public String registrar(@ModelAttribute("aluno") cadastrarAlunoDTO aluno, BindingResult result, org.springframework.ui.Model model, HttpSession session) {
         // evitar novo acesso retorna ao inicio quando o usuario ja esta conectado
         if (session.getAttribute("usuarioLogado") != null) {
@@ -188,13 +191,13 @@ public class cadastrarAlunoController {
                     aluno.getSenha()
             );
 
-            logger.info("Sucesso ao cadastrar novo aluno com email: {}", aluno.getEmail());
+            logger.info("Novo aluno cadastrado com sucesso.");
             // registro de informacoes confere se esta habilitado ao cadastrar aluno verificado
             if (logger.isInfoEnabled()) {
                 // gravar historico ao cadastrar aluno verificado tenta salvar o registro no banco e informa falhas
                 try {
                     UsuarioRepository.InserirLogsNoBD(null, "INFO", cadastrarAlunoController.class.getName(), "registrar", null,
-                            MessageFormatter.arrayFormat("Sucesso ao cadastrar novo aluno com email: {}", new Object[]{aluno.getEmail()}).getMessage(), null, null);
+                            "Novo aluno cadastrado com sucesso.", null, null);
                 } catch (Exception erroLogBD) {
                     logger.error("Erro ao gravar log no banco.", erroLogBD);
                 }
@@ -202,7 +205,7 @@ public class cadastrarAlunoController {
             return "redirect:/login?cadastrado";
 
         } catch (SQLException e) {
-            logger.error("Erro ao inserir aluno no banco com email: {}", aluno.getEmail(), e);
+            logger.error("Erro ao inserir aluno no banco.", e);
             // registro de erros confere se esta habilitado ao cadastrar aluno verificado
             if (logger.isErrorEnabled()) {
                 // gravar historico ao cadastrar aluno verificado tenta salvar o registro no banco e informa falhas
@@ -210,7 +213,7 @@ public class cadastrarAlunoController {
                     StringWriter excecaoLogBD = new StringWriter();
                     e.printStackTrace(new PrintWriter(excecaoLogBD));
                     UsuarioRepository.InserirLogsNoBD(null, "ERROR", cadastrarAlunoController.class.getName(), "registrar", null,
-                            MessageFormatter.arrayFormat("Erro ao inserir aluno no banco com email: {}", new Object[]{aluno.getEmail()}).getMessage(), null, excecaoLogBD.toString());
+                            "Erro ao inserir aluno no banco.", null, excecaoLogBD.toString());
                 } catch (Exception erroLogBD) {
                     logger.error("Erro ao gravar log no banco.", erroLogBD);
                 }

@@ -101,14 +101,14 @@ public class EventoService {
             if (idsConteudos != null && !idsConteudos.isEmpty()) {
 
                 eventoConteudoRepository.associarConteudos(eventoSalvo.getId(), idsConteudos);
-                logger.info("Conteudos associados eventoId={} conteudos={}", eventoSalvo.getId(), idsConteudos);
+                logger.info("Conteudos associados eventoId={} conteudos={}", eventoSalvo.getId(), AuditoriaService.limpar(String.valueOf(idsConteudos), 300));
 
                 // registro de informacoes confere se esta habilitado ao cadastrar evento com materiais
                 if (logger.isInfoEnabled()) {
                     // gravar historico ao cadastrar evento com materiais tenta salvar o registro no banco e informa falhas
                     try {
                         UsuarioRepository.InserirLogsNoBD(null, "INFO", EventoService.class.getName(), "adicionarEvento", null,
-                                MessageFormatter.arrayFormat("Conteudos associados eventoId={} conteudos={}", new Object[]{eventoSalvo.getId(), idsConteudos}).getMessage(), null, null);
+                                MessageFormatter.arrayFormat("Conteudos associados eventoId={} conteudos={}", new Object[]{eventoSalvo.getId(), AuditoriaService.limpar(String.valueOf(idsConteudos), 300)}).getMessage(), null, null);
                     } catch (Exception erroLogBD) {
                         logger.error("Erro ao gravar log no banco.", erroLogBD);
                     }

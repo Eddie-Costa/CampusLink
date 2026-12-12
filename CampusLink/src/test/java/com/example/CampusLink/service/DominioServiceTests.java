@@ -51,6 +51,31 @@ class DominioServiceTests {
         assertEquals(esperado, dominio);
     }
 
+    // testar redos este teste confere que um texto montado para travar a regex antiga e tratado rapido
+    @Test
+    void textoMaliciosoNaoDeixaAValidacaoLenta() {
+        // preparar texto com muitas repeticoes de # e quebras de linha, no limite de tamanho aceito
+        String malicioso = "#\n".repeat(1000);
+
+        // executar limpeza
+        long inicio = System.nanoTime();
+        assertThrows(IllegalArgumentException.class, () -> DominioService.normalizar(malicioso));
+
+        // verificar tempo bem abaixo de um segundo
+        assertTrue(System.nanoTime() - inicio < 1_000_000_000L, "a validacao deve ser linear no tamanho do texto");
+    }
+
+    // testar link longo este teste confere que textos acima do limite sao recusados antes de qualquer processamento
+    @Test
+    void linkMuitoLongoERecusado() {
+        // preparar link com mais de 2048 caracteres
+        String longo = "https://site.com.br/" + "a".repeat(2100);
+
+        // executar e verificar
+        IllegalArgumentException erro = assertThrows(IllegalArgumentException.class, () -> DominioService.normalizar(longo));
+        assertTrue(erro.getMessage().startsWith("Link muito longo"));
+    }
+
     // testar endereco invalido este teste confere a recusa de endereco vazio com usuario e sem extensao
     @ParameterizedTest
     @ValueSource(strings = {" ", "usuario:senha@site.com", "localhost", "site", "-site.com", "192.168.0.1"})

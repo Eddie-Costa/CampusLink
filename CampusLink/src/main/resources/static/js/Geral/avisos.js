@@ -14,14 +14,29 @@
         return area;
     }
 
-    // icone do aviso desenha o simbolo de sucesso erro ou alerta
+    const SVG = 'http://www.w3.org/2000/svg';
+
+    // criar no svg monta uma parte do desenho com os atributos informados
+    function noSvg(tag, atributos) {
+        const no = document.createElementNS(SVG, tag);
+        Object.entries(atributos).forEach(([nome, valor]) => no.setAttribute(nome, valor));
+        return no;
+    }
+
+    // icone do aviso desenha o simbolo de sucesso erro ou alerta por dom, sem montar html em texto
     function icone(tipo) {
-        const caminhos = {
-            sucesso: '<path d="M20 6 9 17l-5-5"/>',
-            erro: '<path d="M12 8v5"/><path d="M12 16.5v.5"/><circle cx="12" cy="12" r="9"/>',
-            alerta: '<path d="M12 9v4"/><path d="M12 17v.01"/><path d="M10.3 3.9 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>'
+        const desenhos = {
+            sucesso: [['path', { d: 'M20 6 9 17l-5-5' }]],
+            erro: [['path', { d: 'M12 8v5' }], ['path', { d: 'M12 16.5v.5' }], ['circle', { cx: '12', cy: '12', r: '9' }]],
+            alerta: [['path', { d: 'M12 9v4' }], ['path', { d: 'M12 17v.01' }],
+                ['path', { d: 'M10.3 3.9 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z' }]]
         };
-        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${caminhos[tipo] || caminhos.alerta}</svg>`;
+        const svg = noSvg('svg', {
+            viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.2',
+            'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true'
+        });
+        (desenhos[tipo] || desenhos.alerta).forEach(([tag, atributos]) => svg.appendChild(noSvg(tag, atributos)));
+        return svg;
     }
 
     // mostrar aviso cria o toast com texto botao de fechar e saida automatica para sucesso
@@ -32,8 +47,20 @@
         const aviso = document.createElement('div');
         aviso.className = `aviso aviso-${tipo}`;
         aviso.setAttribute('role', tipo === 'sucesso' ? 'status' : 'alert');
-        aviso.innerHTML = `<span class="aviso-icone">${icone(tipo)}</span><p class="aviso-texto"></p><button type="button" class="aviso-fechar" aria-label="Fechar aviso">×</button>`;
-        aviso.querySelector('.aviso-texto').textContent = mensagem;
+        const areaIcone = document.createElement('span');
+        areaIcone.className = 'aviso-icone';
+        areaIcone.appendChild(icone(tipo));
+        const textoAviso = document.createElement('p');
+        textoAviso.className = 'aviso-texto';
+        textoAviso.textContent = mensagem;
+        const botaoFechar = document.createElement('button');
+        botaoFechar.type = 'button';
+        botaoFechar.className = 'aviso-fechar';
+        botaoFechar.setAttribute('aria-label', 'Fechar aviso');
+        botaoFechar.textContent = '×';
+        aviso.appendChild(areaIcone);
+        aviso.appendChild(textoAviso);
+        aviso.appendChild(botaoFechar);
 
         let temporizador = null;
         // fechar aviso anima a saida e remove o toast da pilha

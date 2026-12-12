@@ -17,6 +17,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -92,7 +93,7 @@ public class ResetPaswordController {
         try {
             emailService.enviarCodigo(email, codigo, FinalidadeCodigoEmail.REDEFINICAO_SENHA);
         } catch (MailException e) {
-            logger.error("Falha ao enviar o código de recuperação de senha para o email: {}", email, e);
+            logger.error("Falha ao enviar o código de recuperação de senha.", e);
             twoFactorService.invalidarCodigo(email);
             session.removeAttribute("email2FA");
             session.removeAttribute("redirect");
@@ -128,20 +129,14 @@ public class ResetPaswordController {
         if (email == null) {
             return "redirect:/ResetPassword_Verification";
         }
+        // exigir senha valida reapresenta o formulario quando a validacao do dto recusou a senha ou a confirmacao
+        // a decisao usa so o resultado da validacao, as regras ficam todas no redefinirSenhaDTO
+        FieldError erroSenha = result.hasFieldErrors("senha") ? result.getFieldError("senha") : result.getFieldError("senhaConfirmada");
+        if (erroSenha != null) {
+            model.addAttribute("mensagemDeErro", erroSenha.getDefaultMessage());
+            return "Geral/ResetPassword";
+        }
         String senha = usuarioDTO.getSenha();
-
-        // exigir senha forte reapresenta o formulario quando a senha nao atende as regras
-        if (result.hasFieldErrors("senha") || senha == null) {
-            model.addAttribute("mensagemDeErro", result.hasFieldErrors("senha")
-                    ? result.getFieldError("senha").getDefaultMessage() : "Informe a nova senha.");
-            return "Geral/ResetPassword";
-        }
-
-        // conferir nova senha reapresenta o formulario quando senha e confirmacao sao diferentes
-        if (!senha.equals(usuarioDTO.getConfirmarSenha())) {
-            model.addAttribute("mensagemDeErro", "As senhas não coincidem");
-            return "Geral/ResetPassword";
-        }
 
 
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(10);

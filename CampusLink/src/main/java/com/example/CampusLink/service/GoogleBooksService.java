@@ -15,6 +15,8 @@ import java.util.function.Supplier;
 public class GoogleBooksService {
 
     private static final int MAX_TENTATIVAS = 3;
+    // maior indice de pagina aceito, muito acima do que a busca de livros alcanca na pratica
+    private static final int INDICE_MAXIMO = 10_000;
     private final RestClient restClient;
     private final String apiKey;
 
@@ -34,6 +36,10 @@ public class GoogleBooksService {
 
     // buscar pagina externa de livros este metodo organiza os volumes recebidos e calcula a proxima pagina
     public PaginaLivros buscarLivros(String termo, int startIndex) {
+        // recusar indice fora do limite evita estouro na soma da proxima pagina com um valor vindo da url
+        if (startIndex < 0 || startIndex > INDICE_MAXIMO) {
+            return new PaginaLivros(List.of(), null);
+        }
         VolumesResponse resposta = buscarVolumes(termo, startIndex);
 
         // buscar livros retorna uma pagina vazia quando a resposta nao possui itens

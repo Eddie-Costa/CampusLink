@@ -20,6 +20,9 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.OffsetDateTime;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -100,6 +103,24 @@ class SecurityConfigTests {
                 TermosService.calcularHash(texto), OffsetDateTime.now()));
 
         mvc.perform(get("/termos")).andExpect(status().isOk());
+    }
+
+    // testar politica de conteudo este teste confere que o cabecalho csp bloqueia codigo embutido no html
+    @Test
+    void politicaDeConteudoNaoAceitaCodigoEmbutido() throws Exception {
+        String texto = "Termos";
+        when(termos.versaoAtual()).thenReturn(new TermoVersaoDTO(1L, "1.0", texto,
+                TermosService.calcularHash(texto), OffsetDateTime.now()));
+
+        String politica = mvc.perform(get("/termos")).andReturn()
+                .getResponse().getHeader("Content-Security-Policy");
+
+        assertNotNull(politica);
+        assertTrue(politica.contains("script-src 'self' https://cdn.jsdelivr.net"));
+        assertTrue(politica.contains("style-src 'self' https://cdn.jsdelivr.net"));
+        assertTrue(politica.contains("frame-ancestors 'self'"));
+        assertFalse(politica.contains("unsafe-inline"));
+        assertFalse(politica.contains("unsafe-eval"));
     }
 
     // preparar sessao de aluno este metodo simula um aluno com login completo

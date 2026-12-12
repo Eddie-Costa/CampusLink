@@ -1,6 +1,7 @@
 // agenda academica recebe pedidos de eventos e disponibilidade de estudo
 package com.example.CampusLink.controller.Geral;
 
+import com.example.CampusLink.service.AuditoriaService;
 import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.repository.AlunoRepository;
 import com.example.CampusLink.repository.ProfessorRepository;
@@ -251,13 +252,13 @@ public class EventosController {
             // recusar material de outra turma interrompe o cadastro se algum conteudo nao pertence a turma
             if (conteudoInvalido) {
 
-                logger.warn("Cadastro de evento recusado: conteúdo não pertence à turma. professorId={} turmaId={} conteudoIds={}", idProfessor, turmaId, conteudoIds);
+                logger.warn("Cadastro de evento recusado: conteúdo não pertence à turma. professorId={} turmaId={} conteudoIds={}", idProfessor, turmaId, AuditoriaService.limpar(String.valueOf(conteudoIds), 300));
                 // registro de avisos confere se esta habilitado ao cadastrar evento pelo professor
                 if (logger.isWarnEnabled()) {
                     // gravar historico ao cadastrar evento pelo professor tenta salvar o registro no banco e informa falhas
                     try {
                         UsuarioRepository.InserirLogsNoBD(null, "WARN", EventosController.class.getName(), "cadastrarEvento", null,
-                                MessageFormatter.arrayFormat("Cadastro de evento recusado: conteúdo não pertence à turma. professorId={} turmaId={} conteudoIds={}", new Object[]{idProfessor, turmaId, conteudoIds}).getMessage(), null, null);
+                                MessageFormatter.arrayFormat("Cadastro de evento recusado: conteúdo não pertence à turma. professorId={} turmaId={} conteudoIds={}", new Object[]{idProfessor, turmaId, AuditoriaService.limpar(String.valueOf(conteudoIds), 300)}).getMessage(), null, null);
                     } catch (Exception erroLogBD) {
                         logger.error("Erro ao gravar log no banco.", erroLogBD);
                     }

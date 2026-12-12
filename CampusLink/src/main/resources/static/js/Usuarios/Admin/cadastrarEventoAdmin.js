@@ -155,7 +155,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            console.error("Erro ao carregar professores:", erro);
+            console.error("Erro ao carregar professores.");
             mostrarMensagem(professorEvento, "Não foi possível carregar os professores");
             professorEvento.disabled = true;
         }
@@ -213,7 +213,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            console.error("Erro ao carregar conteúdos:", erro);
+            console.error("Erro ao carregar conteúdos.");
             mostrarMensagem(conteudosRelacionados, "Não foi possível carregar os conteúdos");
 
             conteudosRelacionados.disabled = true;

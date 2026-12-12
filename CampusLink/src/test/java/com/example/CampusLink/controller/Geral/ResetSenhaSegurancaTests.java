@@ -28,6 +28,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 
 // testes do esqueci a senha esta classe simula tentativas de trocar a senha de outra conta
@@ -121,6 +122,26 @@ class ResetSenhaSegurancaTests {
     void recusaSenhaFraca() throws Exception {
         mvc.perform(post("/reset").session(liberada("eu@teste.com")).with(csrf())
                 .param("senha", "123").param("confirmarSenha", "123"));
+
+        verify(usuarios, never()).UpdateSenhaUsuario(any(), any());
+    }
+
+    // testar confirmacao diferente este teste confere que a validacao do formulario barra a troca e mostra o motivo
+    @Test
+    void recusaConfirmacaoDiferente() throws Exception {
+        mvc.perform(post("/reset").session(liberada("eu@teste.com")).with(csrf())
+                        .param("senha", SENHA_FORTE).param("confirmarSenha", SENHA_FORTE + "x"))
+                .andExpect(model().attribute("mensagemDeErro", "As senhas não coincidem"));
+
+        verify(usuarios, never()).UpdateSenhaUsuario(any(), any());
+        verify(tentativas, never()).loginSucesso(any());
+    }
+
+    // testar senha vazia este teste confere que a troca sem senha e recusada com a orientacao certa
+    @Test
+    void recusaSenhaVazia() throws Exception {
+        mvc.perform(post("/reset").session(liberada("eu@teste.com")).with(csrf()))
+                .andExpect(model().attribute("mensagemDeErro", "Informe a nova senha."));
 
         verify(usuarios, never()).UpdateSenhaUsuario(any(), any());
     }

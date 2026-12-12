@@ -327,13 +327,14 @@ public class VerificarController {
                 // concluir verificacao do aluno marca o email confirmado e segue para salvar o cadastro
                 if (session.getAttribute("tipoUsuario").equals("aluno")) {
                     session.setAttribute("verificado", "true");
-                    return "redirect:/cadastrarAlunoVerificado";
+                    // seguir no mesmo post mantem a protecao csrf ate a gravacao da conta
+                    return "forward:/cadastrarAlunoVerificado";
 
                 }
                 // concluir verificacao do professor marca o email confirmado e segue para salvar o cadastro
                 else if (session.getAttribute("tipoUsuario").equals("professor")) {
                     session.setAttribute("verificado", "true");
-                    return "redirect:/cadastrarProfessorVerificado";
+                    return "forward:/cadastrarProfessorVerificado";
                 }
             }
         }

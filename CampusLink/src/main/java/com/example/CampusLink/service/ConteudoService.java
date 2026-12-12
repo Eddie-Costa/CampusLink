@@ -487,7 +487,7 @@ public class ConteudoService {
         // gravar turmas converte falhas do banco em erro da aplicacao
         try {
             conteudoRepository.trocarTurmas(idConteudo, idsTurmas);
-            logger.info("Turmas do conteúdo atualizadas. conteudoId={} turmas={}", idConteudo, idsTurmas);
+            logger.info("Turmas do conteúdo atualizadas. conteudoId={} turmas={}", idConteudo, AuditoriaService.limpar(String.valueOf(idsTurmas), 300));
         } catch (SQLException e) {
             logger.error("Erro ao atualizar as turmas do conteúdo. conteudoId={}", idConteudo, e);
             throw new RuntimeException("Não foi possível atualizar as turmas do conteúdo.", e);

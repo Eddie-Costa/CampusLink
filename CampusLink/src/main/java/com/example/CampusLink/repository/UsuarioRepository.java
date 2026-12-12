@@ -11,6 +11,7 @@ import com.example.CampusLink.dto.Professor.loginProfessorDTO;
 import com.example.CampusLink.dto.DadosUsuarioDTO;
 import com.example.CampusLink.service.MascaraEmail;
 import com.example.CampusLink.service.SupabaseStorageService;
+import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -32,6 +33,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
 
 // persistencia de contas esta classe grava perfis senhas sessoes e exclusoes com seus vinculos
 @Repository
@@ -216,6 +222,8 @@ public class UsuarioRepository {
     }
 
     private static final Logger logger = LoggerFactory.getLogger(UsuarioRepository.class);
+    // fila de logs: uma thread so grava os eventos no banco em ordem, fora da requisicao
+    private Executor gravadorDeLogs = Executors.newSingleThreadExecutor(Thread.ofPlatform().name("gravador-logs").daemon(true).factory());
 
     @Autowired
     private DataSource dataSource;
@@ -577,19 +585,49 @@ public class UsuarioRepository {
         if ("INFO".equals(nivel) && ContextoRequisicao.rotaComAuditoria()) return;
         // usar pedido atual preenche ip rota navegador perfil e o id de correlacao dos eventos gravados durante uma requisicao
         UUID idDoPedido = ContextoRequisicao.id();
-        gravarEventoLog(sessaoLogId, nivel, classe, operacao, idDoPedido != null ? idDoPedido : operacaoId, mensagem,
+        enfileirarEventoLog(sessaoLogId, nivel, classe, operacao, idDoPedido != null ? idDoPedido : operacaoId, mensagem,
                 detalhes, excecao, ContextoRequisicao.atual());
     }
 
     // gravar evento de acesso este metodo salva login 2fa logout e troca de senha, que ficam no lugar da linha da auditoria
-    public void inserirEventoDeAcesso(String nivel, String classe, String operacao, String mensagem, String detalhes) throws SQLException {
-        gravarEventoLog(null, nivel, classe, operacao, ContextoRequisicao.id(), mensagem, detalhes, null, ContextoRequisicao.atual());
+    public void inserirEventoDeAcesso(String nivel, String classe, String operacao, String mensagem, String detalhes) {
+        enfileirarEventoLog(null, nivel, classe, operacao, ContextoRequisicao.id(), mensagem, detalhes, null, ContextoRequisicao.atual());
     }
 
     // gravar auditoria este metodo salva a acao de quem esta logado com os dados do pedido em colunas e o id de correlacao
-    public void inserirAuditoria(UUID sessaoLogId, AuditoriaLogDTO registro) throws SQLException {
-        gravarEventoLog(sessaoLogId, registro.nivel(), registro.classe(), registro.operacao(), ContextoRequisicao.id(),
+    public void inserirAuditoria(UUID sessaoLogId, AuditoriaLogDTO registro) {
+        enfileirarEventoLog(sessaoLogId, registro.nivel(), registro.classe(), registro.operacao(), ContextoRequisicao.id(),
                 registro.mensagem(), registro.detalhes(), registro.excecao(), registro.requisicao());
+    }
+
+    // enfileirar evento este metodo le a sessao do pedido agora e deixa a gravacao no banco para a fila de logs
+    // a tela nao espera o banco e nenhuma rota get chega a gravar dados durante a requisicao (csrf por tipo de requisicao)
+    private void enfileirarEventoLog(UUID sessaoLogId, String nivel, String classe, String operacao, UUID operacaoId,
+                                     String mensagem, String detalhes, String excecao, RequisicaoLogDTO requisicao) {
+        UUID sessao = sessaoLogId != null ? sessaoLogId
+                : MDC.get("sessaoLogId") != null ? UUID.fromString(MDC.get("sessaoLogId")) : null;
+        try {
+            gravadorDeLogs.execute(() -> {
+                // gravar na fila registra a falha no console, porque ja nao existe requisicao para avisar
+                try {
+                    gravarEventoLog(sessao, nivel, classe, operacao, operacaoId, mensagem, detalhes, excecao, requisicao);
+                } catch (Exception e) {
+                    logger.error("Erro ao gravar evento de log no banco. operacao={}", operacao, e);
+                }
+            });
+        } catch (RejectedExecutionException filaFechada) {
+            // fila fechada no desligamento deixa o evento so no console, sem gravar dentro da requisicao
+            logger.warn("Evento de log descartado no desligamento. operacao={} mensagem={}", operacao, mensagem);
+        }
+    }
+
+    // esvaziar fila de logs este metodo espera os eventos pendentes serem gravados antes de a aplicacao parar
+    @PreDestroy
+    public void esvaziarFilaDeLogs() throws InterruptedException {
+        if (gravadorDeLogs instanceof ExecutorService fila) {
+            fila.shutdown();
+            if (!fila.awaitTermination(10, TimeUnit.SECONDS)) logger.warn("Fila de logs nao terminou de gravar no desligamento.");
+        }
     }
 
     // gravar evento este metodo guarda o evento e refaz o historico quando a sessao ja estava encerrada

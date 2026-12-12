@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Turmas</title>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
     <link rel="stylesheet" th:href="@{/css/Geral/turmasStyle.css}">
     <link rel="stylesheet" th:href="@{/css/Geral/turmas-resumo.css(v=20261112-2)}">
 </head>
@@ -116,7 +116,7 @@
                               percentual=${total > 0 ? (feitos * 100 / total) : 0}">
                     <div class="turma-progresso-barra" role="progressbar" th:attr="aria-valuenow=${percentual},aria-label=${'Progresso em ' + turma.nomeTurma}"
                          aria-valuemin="0" aria-valuemax="100">
-                        <span th:style="${'width:' + percentual + '%'}"></span>
+                        <span th:attr="data-largura=${percentual + '%'}"></span>
                     </div>
                     <span class="turma-progresso-texto"
                           th:text="${total == 0 ? 'Nenhum conteúdo ainda' : feitos + ' de ' + total + (total == 1 ? ' conteúdo concluído' : ' conteúdos concluídos')}"></span>

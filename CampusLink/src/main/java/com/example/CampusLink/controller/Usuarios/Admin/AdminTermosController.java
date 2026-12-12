@@ -1,6 +1,7 @@
 // gestao dos termos de uso lgpd permite ao administrador master publicar novas versoes e ver o historico de aceites
 package com.example.CampusLink.controller.Usuarios.Admin;
 
+import com.example.CampusLink.service.AuditoriaService;
 import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.dto.Admin.loginAdminDTO;
 import com.example.CampusLink.dto.Admin.usuarioAdminDTO;
@@ -83,15 +84,14 @@ public class AdminTermosController {
         // gravar nova versao publica o texto e devolve o formulario preenchido quando a validacao falha
         try {
             String hash = termosService.publicarNovaVersao(versao, conteudo);
-            String email = (String) session.getAttribute("email2FA");
 
-            logger.info("Nova versão dos termos publicada. versao={} hash={} admin={}", versao.strip(), hash, email);
+            logger.info("Nova versão dos termos publicada. versao={} hash={}", AuditoriaService.limpar(versao.strip(), 50), hash);
             // registro de informacoes confere se esta habilitado ao publicar os termos
             if (logger.isInfoEnabled()) {
                 // gravar historico da publicacao tenta salvar o registro no banco e informa falhas
                 try {
                     UsuarioRepository.InserirLogsNoBD(null, "INFO", AdminTermosController.class.getName(), "publicar", null,
-                            MessageFormatter.arrayFormat("Nova versão dos termos publicada. versao={} hash={} admin={}", new Object[]{versao.strip(), hash, email}).getMessage(), null, null);
+                            MessageFormatter.arrayFormat("Nova versão dos termos publicada. versao={} hash={}", new Object[]{AuditoriaService.limpar(versao.strip(), 50), hash}).getMessage(), null, null);
                 } catch (Exception erroLogBD) {
                     logger.error("Erro ao gravar log no banco.", erroLogBD);
                 }
