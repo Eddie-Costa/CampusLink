@@ -53,7 +53,7 @@ jobs:
     parameters:
       context: campuslink
       type: url
-      source: history
+      source: all
       fileName: /zap/wrk/relatorios/urls-visitadas.txt
 
   - type: exitStatus

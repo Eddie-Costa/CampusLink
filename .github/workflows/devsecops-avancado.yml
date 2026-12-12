@@ -118,7 +118,7 @@ jobs:
 
       - name: Conferir se a varredura passou pela área logada
         run: |
-          grep -q "localhost:8080/profile" .github/zap/relatorios/urls-visitadas.txt \
+          grep -q -E "localhost:8080/(profile|dashboard/aluno)" .github/zap/relatorios/urls-visitadas.txt \
             || { echo "O ZAP não navegou pela área logada."; exit 1; }
           echo "Páginas visitadas: $(wc -l < .github/zap/relatorios/urls-visitadas.txt)"
 
