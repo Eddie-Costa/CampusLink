@@ -3,6 +3,12 @@ env:
     - name: campuslink
       urls:
         - http://localhost:8080
+        - http://localhost:8080/home
+        - http://localhost:8080/dashboard
+        - http://localhost:8080/turmas
+        - http://localhost:8080/eventos
+        - http://localhost:8080/score
+        - http://localhost:8080/meus-chamados
       includePaths:
         - "http://localhost:8080.*"
       excludePaths:
@@ -15,16 +21,6 @@ env:
     progressToStdout: true
 
 jobs:
-  - type: replacer
-    parameters:
-      deleteAllRules: true
-    rules:
-      - description: sessao-aluno-teste
-        matchType: req_header
-        matchString: Cookie
-        matchRegex: false
-        replacementString: "JSESSIONID=${ZAP_SESSION}"
-
   - type: spider
     parameters:
       context: campuslink
@@ -52,6 +48,13 @@ jobs:
       template: traditional-json
       reportDir: /zap/wrk/relatorios
       reportFile: relatorio-zap
+
+  - type: export
+    parameters:
+      context: campuslink
+      type: url
+      source: sitestree
+      fileName: /zap/wrk/relatorios/urls-visitadas.txt
 
   - type: exitStatus
     parameters:

@@ -105,9 +105,22 @@ jobs:
         run: |
           mkdir -p .github/zap/relatorios
           chmod -R 777 .github/zap
-          docker run --rm --network host -e ZAP_SESSION \
+          docker run --rm --network host \
             -v "$PWD/.github/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
-            zap.sh -cmd -port 8090 -autorun /zap/wrk/plano.yaml
+            zap.sh -cmd -port 8090 \
+            -config "replacer.full_list(0).description=sessao-aluno-teste" \
+            -config "replacer.full_list(0).enabled=true" \
+            -config "replacer.full_list(0).matchtype=REQ_HEADER" \
+            -config "replacer.full_list(0).matchstr=Cookie" \
+            -config "replacer.full_list(0).regex=false" \
+            -config "replacer.full_list(0).replacement=JSESSIONID=$ZAP_SESSION" \
+            -autorun /zap/wrk/plano.yaml
+
+      - name: Conferir se a varredura passou pela área logada
+        run: |
+          grep -q "localhost:8080/profile" .github/zap/relatorios/urls-visitadas.txt \
+            || { echo "O ZAP não navegou pela área logada."; exit 1; }
+          echo "Páginas visitadas: $(wc -l < .github/zap/relatorios/urls-visitadas.txt)"
 
       - name: Publicar relatório
         if: always()
