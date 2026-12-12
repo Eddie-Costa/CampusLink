@@ -11,8 +11,35 @@ permissions:
   contents: read
 
 jobs:
+  imagem:
+    name: Compilar imagem da aplicação
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v6
+
+      - name: Preparar Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Compilar imagem com cache
+        uses: docker/build-push-action@v6
+        with:
+          context: CampusLink
+          tags: campuslink:ci
+          outputs: type=docker,dest=campuslink.tar
+          cache-from: type=gha,scope=campuslink
+          cache-to: type=gha,scope=campuslink,mode=max
+
+      - name: Guardar imagem para os outros jobs
+        uses: actions/upload-artifact@v6
+        with:
+          name: imagem-campuslink
+          path: campuslink.tar
+          retention-days: 1
+
   dast:
     name: DAST (OWASP ZAP)
+    needs: imagem
     runs-on: ubuntu-latest
     timeout-minutes: 60
     services:
@@ -23,7 +50,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U postgres"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -34,13 +61,18 @@ jobs:
       - name: Baixar código
         uses: actions/checkout@v6
 
+      - name: Baixar imagem da aplicação
+        uses: actions/download-artifact@v7
+        with:
+          name: imagem-campuslink
+
+      - name: Carregar imagem
+        run: docker load -i campuslink.tar
+
       - name: Criar banco temporário
         run: |
           docker exec -i ${{ job.services.postgres.id }} psql -U postgres -v ON_ERROR_STOP=1 -q < banco-de-dados/00_estrutura.sql
           docker exec -i ${{ job.services.postgres.id }} psql -U postgres -v ON_ERROR_STOP=1 -q < .github/zap/dados-teste.sql
-
-      - name: Compilar imagem da aplicação
-        run: docker build -t campuslink:ci CampusLink
 
       - name: Subir aplicação
         run: |
@@ -75,7 +107,7 @@ jobs:
           chmod -R 777 .github/zap
           docker run --rm --network host -e ZAP_SESSION \
             -v "$PWD/.github/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
-            zap.sh -cmd -autorun /zap/wrk/plano.yaml
+            zap.sh -cmd -port 8090 -autorun /zap/wrk/plano.yaml
 
       - name: Publicar relatório
         if: always()
@@ -119,18 +151,18 @@ jobs:
 
   sbom:
     name: SBOM (Trivy CycloneDX)
+    needs: imagem
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar código
-        uses: actions/checkout@v6
-
-      - name: Compilar imagem da aplicação
-        run: docker build -t campuslink:ci CampusLink
+      - name: Baixar imagem da aplicação
+        uses: actions/download-artifact@v7
+        with:
+          name: imagem-campuslink
 
       - name: Gerar SBOM da imagem
         run: >
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/out"
-          aquasec/trivy:0.76.1 image --format cyclonedx --output /out/sbom.json campuslink:ci
+          docker run --rm -v "$PWD:/src" aquasec/trivy:0.76.1
+          image --input /src/campuslink.tar --format cyclonedx --output /src/sbom.json
 
       - name: Publicar SBOM
         uses: actions/upload-artifact@v6
