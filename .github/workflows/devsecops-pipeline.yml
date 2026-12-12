@@ -74,12 +74,38 @@ jobs:
       - name: Baixar código
         uses: actions/checkout@v6
 
+      - name: Preparar Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: CampusLink/pom.xml
+
+      - name: Usar espelho do Maven Central
+        run: |
+          mkdir -p ~/.m2
+          cat > ~/.m2/settings.xml <<'EOF'
+          <settings>
+            <mirrors>
+              <mirror>
+                <id>google-maven-central</id>
+                <mirrorOf>central</mirrorOf>
+                <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+              </mirror>
+            </mirrors>
+          </settings>
+          EOF
+
       - name: Preparar CodeQL
         uses: github/codeql-action/init@v4
         with:
           languages: java-kotlin
-          build-mode: none
+          build-mode: manual
           queries: security-extended
+
+      - name: Compilar projeto
+        run: mvn -B -q -f CampusLink/pom.xml -DskipTests compile
 
       - name: Analisar código
         uses: github/codeql-action/analyze@v4
