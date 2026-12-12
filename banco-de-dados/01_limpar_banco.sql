@@ -6,7 +6,9 @@
 --   DOMINIOS            apenas os sites ja liberados (aprovados), sem professor vinculado
 --
 -- apaga todo o resto: alunos, professores, turmas, conteudos, eventos, progresso, disponibilidades,
--- denuncias, chamados, consentimentos, logs de sessao e registros de arquivos
+-- denuncias, chamados, consentimentos, logs de sessao, logs de acessos sem login e registros de arquivos
+--
+-- precisa dos scripts 06 e 07 ja aplicados (tabela LOGS_SEM_LOGIN e colunas de auditoria)
 --
 -- os arquivos enviados ficam no storage do supabase e nao sao apagados por sql:
 -- depois de rodar, apague-os em Storage > bucket dos arquivos > selecionar todos > delete
@@ -30,6 +32,7 @@ UPDATE public."DOMINIOS" SET id_professor = NULL;
 
 -- tabelas sem nada a manter sao esvaziadas juntas e os contadores de id voltam ao inicio
 TRUNCATE TABLE
+    public."LOGS_SEM_LOGIN",
     public."LOGS_EVENTOS",
     public."LOGS_SESSOES",
     public."CHAMADO_RESPOSTAS",
@@ -71,4 +74,5 @@ UNION ALL SELECT 'TURMAS', count(*) FROM public."TURMAS"
 UNION ALL SELECT 'CONTEUDOS', count(*) FROM public."CONTEUDOS"
 UNION ALL SELECT 'EVENTOS', count(*) FROM public."EVENTOS"
 UNION ALL SELECT 'CHAMADOS', count(*) FROM public."CHAMADOS"
-UNION ALL SELECT 'LOGS_SESSOES', count(*) FROM public."LOGS_SESSOES";
+UNION ALL SELECT 'LOGS_SESSOES', count(*) FROM public."LOGS_SESSOES"
+UNION ALL SELECT 'LOGS_SEM_LOGIN', count(*) FROM public."LOGS_SEM_LOGIN";
