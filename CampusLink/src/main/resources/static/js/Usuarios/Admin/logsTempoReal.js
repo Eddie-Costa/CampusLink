@@ -1,5 +1,5 @@
 // acompanhamento em tempo real busca os dados em json e monta os blocos marcados da tela de logs a cada 10 segundos
-// a montagem usa somente createElement e textContent, para nenhuma resposta do servidor virar html
+// a montagem usa somente tags literais, textContent e append, para nenhuma resposta do servidor virar html
 // a atualizacao pausa apos 15 minutos sem o administrador mexer na pagina, para a sessao dele poder expirar normalmente
 (() => {
     const INTERVALO_MS = 10000;
@@ -36,15 +36,13 @@
             return;
         }
 
-        aviso = criar("p", "Atualização automática pausada por inatividade. Mexa na página para retomar.", "alert alert-secondary");
+        aviso = definir(document.createElement("p"), "Atualização automática pausada por inatividade. Mexa na página para retomar.", "alert alert-secondary");
         aviso.setAttribute("role", "status");
         primeiro.before(aviso);
     }
 
-    // criar monta um elemento com texto puro e classes sem interpretar html
-    function criar(tag, texto, classe) {
-        const no = document.createElement(tag);
-
+    // definir preenche um elemento ja criado com texto puro e classes, sem interpretar html
+    function definir(no, texto, classe) {
         if (texto !== undefined && texto !== null) {
             no.textContent = texto;
         }
@@ -54,89 +52,95 @@
         return no;
     }
 
+    // trocar conteudo esvazia o bloco e coloca os novos nos no lugar dos antigos
+    function trocarConteudo(bloco, ...nos) {
+        bloco.textContent = "";
+        bloco.append(...nos);
+    }
+
     // campo monta o par de rotulo e valor da lista de dados do detalhe
     function campo(rotulo, valor, colunas, classeValor) {
-        const item = criar("div", null, colunas);
-        item.append(criar("dt", rotulo), criar("dd", valor, classeValor));
+        const item = definir(document.createElement("div"), null, colunas);
+        item.append(definir(document.createElement("dt"), rotulo), definir(document.createElement("dd"), valor, classeValor));
         return item;
     }
 
     // desenhar ativas monta o cabecalho e a tabela das sessoes em andamento ou a mensagem de lista vazia
     function desenharAtivas(bloco, dados) {
-        const titulo = criar("h2", "Sessões ativas agora", "h5 mb-0");
-        const cabecalho = criar("div", null, "d-flex flex-wrap justify-content-between gap-2 mb-3");
+        const titulo = definir(document.createElement("h2"), "Sessões ativas agora", "h5 mb-0");
+        const cabecalho = definir(document.createElement("div"), null, "d-flex flex-wrap justify-content-between gap-2 mb-3");
         titulo.id = "tituloAtivas";
-        cabecalho.append(titulo, criar("span", dados.resumo));
+        cabecalho.append(titulo, definir(document.createElement("span"), dados.resumo));
 
         if (dados.sessoes.length === 0) {
-            bloco.replaceChildren(cabecalho, criar("p", "Nenhuma sessão ativa no momento.", "text-secondary mb-0"));
+            trocarConteudo(bloco, cabecalho, definir(document.createElement("p"), "Nenhuma sessão ativa no momento.", "text-secondary mb-0"));
             return;
         }
 
-        const tabela = criar("table", null, "table table-hover align-middle logs-tabela");
-        const cabecalhoTabela = criar("thead");
-        const linhaCabecalho = criar("tr");
-        const corpo = criar("tbody");
+        const tabela = definir(document.createElement("table"), null, "table table-hover align-middle logs-tabela");
+        const cabecalhoTabela = document.createElement("thead");
+        const linhaCabecalho = document.createElement("tr");
+        const corpo = document.createElement("tbody");
 
         ["ID da sessão", "ID do usuário", "Nome", "Início", "Última atividade", "Ação"].forEach((rotulo) => {
-            const celula = criar("th", rotulo);
+            const celula = definir(document.createElement("th"), rotulo);
             celula.setAttribute("scope", "col");
             linhaCabecalho.append(celula);
         });
         cabecalhoTabela.append(linhaCabecalho);
-        tabela.append(criar("caption", "Sessões ativas", "visually-hidden"), cabecalhoTabela, corpo);
+        tabela.append(definir(document.createElement("caption"), "Sessões ativas", "visually-hidden"), cabecalhoTabela, corpo);
 
         dados.sessoes.forEach((sessao) => {
-            const link = criar("a", "Visualizar logs", "btn btn-sm btn-outline-primary");
-            const acao = criar("td");
-            const linha = criar("tr");
+            const link = definir(document.createElement("a"), "Visualizar logs", "btn btn-sm btn-outline-primary");
+            const acao = document.createElement("td");
+            const linha = document.createElement("tr");
 
             link.href = "/admin/logs-sessoes/" + encodeURIComponent(sessao.sessaoLogId);
             acao.append(link);
             linha.append(
-                criar("td", sessao.sessaoLogId, "logs-id"),
-                criar("td", sessao.usuarioId),
-                criar("td", sessao.nome),
-                criar("td", sessao.inicio),
-                criar("td", sessao.ultimaAtividade),
+                definir(document.createElement("td"), sessao.sessaoLogId, "logs-id"),
+                definir(document.createElement("td"), sessao.usuarioId),
+                definir(document.createElement("td"), sessao.nome),
+                definir(document.createElement("td"), sessao.inicio),
+                definir(document.createElement("td"), sessao.ultimaAtividade),
                 acao
             );
             corpo.append(linha);
         });
 
-        const envoltorio = criar("div", null, "table-responsive");
+        const envoltorio = definir(document.createElement("div"), null, "table-responsive");
         envoltorio.append(tabela);
-        bloco.replaceChildren(cabecalho, envoltorio);
+        trocarConteudo(bloco, cabecalho, envoltorio);
     }
 
     // desenhar evento monta o cartao de uma ocorrencia do log com a ocultacao e os detalhes ja decididos pelo servidor
     function desenharEvento(evento) {
-        const item = criar("li", null, "logs-evento logs-evento-" + evento.nivelClasse + (evento.oculto ? " logs-evento-oculto" : ""));
-        const topo = criar("div", null, "logs-evento-topo");
+        const item = definir(document.createElement("li"), null, "logs-evento logs-evento-" + evento.nivelClasse + (evento.oculto ? " logs-evento-oculto" : ""));
+        const topo = definir(document.createElement("div"), null, "logs-evento-topo");
         const detalhes = Object.entries(evento.detalhes || {});
 
-        topo.append(criar("span", evento.nivelRotulo, "badge text-bg-" + evento.nivelClasse));
+        topo.append(definir(document.createElement("span"), evento.nivelRotulo, "badge text-bg-" + evento.nivelClasse));
         if (evento.horario) {
-            topo.append(criar("time", evento.horario));
+            topo.append(definir(document.createElement("time"), evento.horario));
         }
         if (evento.origem) {
-            topo.append(criar("span", evento.origem, "logs-evento-origem"));
+            topo.append(definir(document.createElement("span"), evento.origem, "logs-evento-origem"));
         }
-        item.append(topo, criar("p", evento.mensagem, "logs-evento-mensagem"));
+        item.append(topo, definir(document.createElement("p"), evento.mensagem, "logs-evento-mensagem"));
 
         if (detalhes.length > 0) {
-            const lista = criar("dl", null, "logs-evento-detalhes");
+            const lista = definir(document.createElement("dl"), null, "logs-evento-detalhes");
             detalhes.forEach(([rotulo, valor]) => {
-                const par = criar("div", null, rotulo === "Navegador" ? "logs-detalhe-largo" : null);
-                par.append(criar("dt", rotulo), criar("dd", valor));
+                const par = definir(document.createElement("div"), null, rotulo === "Navegador" ? "logs-detalhe-largo" : null);
+                par.append(definir(document.createElement("dt"), rotulo), definir(document.createElement("dd"), valor));
                 lista.append(par);
             });
             item.append(lista);
         }
 
         if (evento.excecao) {
-            const excecao = criar("details", null, "logs-evento-excecao");
-            excecao.append(criar("summary", "Ver erro técnico"), criar("pre", evento.excecao));
+            const excecao = definir(document.createElement("details"), null, "logs-evento-excecao");
+            excecao.append(definir(document.createElement("summary"), "Ver erro técnico"), definir(document.createElement("pre"), evento.excecao));
             item.append(excecao);
         }
         return item;
@@ -144,12 +148,12 @@
 
     // desenhar detalhe monta os dados da sessao, os eventos e o texto original
     function desenharDetalhe(bloco, dados) {
-        const titulo = criar("h2", "Detalhes da sessão", "h5 mb-3");
-        const dl = criar("dl", null, "row logs-dados");
-        const tituloEventos = criar("h2", "Eventos da sessão ", "h5");
+        const titulo = definir(document.createElement("h2"), "Detalhes da sessão", "h5 mb-3");
+        const dl = definir(document.createElement("dl"), null, "row logs-dados");
+        const tituloEventos = definir(document.createElement("h2"), "Eventos da sessão ", "h5");
         const partes = [titulo, dl, tituloEventos];
-        const texto = criar("details", null, "mt-3");
-        const pre = criar("pre", dados.logCompleto, "logs-texto mt-2");
+        const texto = definir(document.createElement("details"), null, "mt-3");
+        const pre = definir(document.createElement("pre"), dados.logCompleto, "logs-texto mt-2");
 
         titulo.id = "tituloDetalhes";
         dl.append(
@@ -160,22 +164,22 @@
             campo("Duração", dados.duracao, "col-md-4"),
             campo("Motivo do encerramento", dados.motivo, "col-md-4")
         );
-        tituloEventos.append(criar("span", String(dados.eventos.length), "badge text-bg-secondary"));
-        partes.push(criar("p", "Do mais antigo para o mais recente, em horário de Brasília. Ocorrências com possíveis dados de autenticação são ocultadas por segurança.", "text-secondary"));
+        tituloEventos.append(definir(document.createElement("span"), String(dados.eventos.length), "badge text-bg-secondary"));
+        partes.push(definir(document.createElement("p"), "Do mais antigo para o mais recente, em horário de Brasília. Ocorrências com possíveis dados de autenticação são ocultadas por segurança.", "text-secondary"));
 
         if (dados.eventos.length === 0) {
-            partes.push(criar("p", "Nenhum log disponível nesta sessão.", "text-secondary"));
+            partes.push(definir(document.createElement("p"), "Nenhum log disponível nesta sessão.", "text-secondary"));
         } else {
-            const lista = criar("ol", null, "logs-eventos");
+            const lista = definir(document.createElement("ol"), null, "logs-eventos");
             dados.eventos.forEach((evento) => lista.append(desenharEvento(evento)));
             partes.push(lista);
         }
 
         pre.tabIndex = 0;
         pre.setAttribute("aria-label", "Logs consolidados da sessão");
-        texto.append(criar("summary", "Ver texto original"), pre);
+        texto.append(definir(document.createElement("summary"), "Ver texto original"), pre);
         partes.push(texto);
-        bloco.replaceChildren(...partes);
+        trocarConteudo(bloco, ...partes);
     }
 
     // atualizar blocos busca o json de cada bloco marcado e monta a versao nova no lugar da anterior
