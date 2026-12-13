@@ -87,6 +87,25 @@ class AcessosSemLoginServiceTests {
         assertFalse(acessos.bloqueado("10.0.0.1"));
     }
 
+    // testar bloqueio manual este teste confere que o bloqueio vale sem limite de pedidos e some ao desbloquear
+    @Test
+    void bloqueioManualValeAteDesbloquearExcetoLocalhost() {
+        // executar
+        acessos.bloquearManualmente("10.0.0.5");
+
+        // verificar
+        assertTrue(acessos.bloqueado("10.0.0.5"));
+        assertTrue(acessos.ipsBloqueadosManualmente().contains("10.0.0.5"));
+        assertThrows(IllegalArgumentException.class, () -> acessos.bloquearManualmente("127.0.0.1"));
+
+        // executar
+        acessos.desbloquearManualmente("10.0.0.5");
+
+        // verificar
+        assertFalse(acessos.bloqueado("10.0.0.5"));
+        assertTrue(acessos.ipsBloqueadosManualmente().isEmpty());
+    }
+
     // testar novo minuto este teste confere que depois de gravar a contagem recomeca do zero
     @Test
     void contagemRecomecaAposGravarOMinuto() throws Exception {

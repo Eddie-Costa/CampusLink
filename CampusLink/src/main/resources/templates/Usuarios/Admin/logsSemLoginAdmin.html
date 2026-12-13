@@ -53,11 +53,13 @@
         </form>
 
         <div th:if="${mensagemErro != null}" class="alert alert-danger" role="alert" th:text="${mensagemErro}"></div>
+        <div th:if="${mensagemSucesso != null}" class="alert alert-success" role="status" th:text="${mensagemSucesso}"></div>
         <section class="admin-card" aria-labelledby="tituloIps" th:if="${mensagemErro == null}">
             <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
                 <h2 id="tituloIps" class="h5 mb-0">IPs</h2>
                 <span th:text="${acessos.totalElements + ' IP(s) · suspeitos e mais acessos primeiro · contagem gravada a cada minuto'}"></span>
             </div>
+            <p class="form-text">Bloqueio manual recusa os pedidos de quem não está logado nesse IP. Ele vale até a aplicação reiniciar.</p>
             <th:block th:if="${acessos.empty}"><div th:replace="~{fragments/vazio :: vazio('usuario', 'Nenhum acesso sem login encontrado', 'Os acessos aparecem aqui até um minuto depois de acontecerem. Se houver filtros, tente ajustá-los.', null, null)}"></div></th:block>
             <div class="table-responsive" th:unless="${acessos.empty}">
                 <table class="table table-hover align-middle logs-tabela">
@@ -76,6 +78,7 @@
                             <span th:if="${acesso.suspeito}" class="badge text-bg-danger"
                                   th:text="${'Suspeito · ' + acesso.minutosSuspeitos + ' min'}"></span>
                             <span th:unless="${acesso.suspeito}" class="badge text-bg-secondary">Normal</span>
+                            <span th:if="${bloqueados.contains(acesso.ip)}" class="badge text-bg-dark">Bloqueado</span>
                         </td>
                         <td th:text="${acesso.requisicoes}"></td>
                         <td th:text="${acesso.erros}"></td>
@@ -84,7 +87,16 @@
                         <td th:text="${#temporals.format(acesso.ultimo, 'dd/MM/yyyy HH:mm')}"></td>
                         <td class="logs-navegador" th:text="${acesso.navegador != null ? acesso.navegador : 'Não informado'}"></td>
                         <td><a class="btn btn-sm btn-outline-primary"
-                               th:href="@{/admin/logs-sem-login/ip(ip=${acesso.ip},dataInicial=${dataInicial},dataFinal=${dataFinal})}">Ver registros</a></td>
+                               th:href="@{/admin/logs-sem-login/ip(ip=${acesso.ip},dataInicial=${dataInicial},dataFinal=${dataFinal})}">Ver registros</a>
+                            <form th:unless="${bloqueados.contains(acesso.ip)}" th:action="@{/admin/logs-sem-login/ip/bloquear}" method="post" class="d-inline">
+                                <input type="hidden" name="ip" th:value="${acesso.ip}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Bloquear IP</button>
+                            </form>
+                            <form th:if="${bloqueados.contains(acesso.ip)}" th:action="@{/admin/logs-sem-login/ip/desbloquear}" method="post" class="d-inline">
+                                <input type="hidden" name="ip" th:value="${acesso.ip}">
+                                <button type="submit" class="btn btn-sm btn-outline-success">Desbloquear IP</button>
+                            </form>
+                        </td>
                     </tr>
                     </tbody>
                 </table>

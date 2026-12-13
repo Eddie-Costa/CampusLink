@@ -46,6 +46,8 @@ public class AcessosSemLoginService {
 
     private final LogsSemLoginRepository logs;
     private final AtomicReference<Janela> janela = new AtomicReference<>(new Janela());
+    // ips bloqueados pelo administrador ficam ate a aplicacao reiniciar, sem depender do limite do minuto
+    private final Set<String> bloqueadosManualmente = ConcurrentHashMap.newKeySet();
 
     // contadores de um minuto
     private static final class Janela {
@@ -82,8 +84,25 @@ public class AcessosSemLoginService {
     // bloquear ip recusa o pedido de quem passou do limite no minuto atual, menos o proprio computador
     public boolean bloqueado(String ip) {
         if (LOCAIS.contains(ip) || OUTROS_IPS.equals(ip)) return false;
+        if (bloqueadosManualmente.contains(ip)) return true;
         Contador contador = janela.get().ips.get(ip);
         return contador != null && contador.requisicoes.get() >= LIMITE_SUSPEITO;
+    }
+
+    // bloquear manualmente recusa os pedidos sem login do ip escolhido pelo administrador
+    public void bloquearManualmente(String ip) {
+        if (LOCAIS.contains(ip)) throw new IllegalArgumentException("Não é possível bloquear o próprio computador.");
+        bloqueadosManualmente.add(ip);
+    }
+
+    // desbloquear manualmente remove o bloqueio feito pelo administrador sem mexer na contagem do minuto
+    public void desbloquearManualmente(String ip) {
+        bloqueadosManualmente.remove(ip);
+    }
+
+    // listar bloqueios manuais devolve uma copia para a tela marcar os ips bloqueados
+    public Set<String> ipsBloqueadosManualmente() {
+        return Set.copyOf(bloqueadosManualmente);
     }
 
     // registrar evento este metodo grava um evento de seguranca respeitando o limite por ip a cada minuto

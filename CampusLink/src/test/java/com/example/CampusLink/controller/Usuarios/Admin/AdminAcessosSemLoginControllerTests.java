@@ -25,9 +25,13 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.hamcrest.Matchers.*;
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 // testes da tela de acessos sem login esta classe usa o servico real com o repositorio simulado
@@ -35,6 +39,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({SecurityConfig.class, AcessosSemLoginService.class})
 class AdminAcessosSemLoginControllerTests {
     @Autowired MockMvc mvc;
+    @Autowired AcessosSemLoginService acessos;
     @MockitoBean AuditoriaService auditoria;
     @MockitoBean LogsSemLoginRepository logs;
     @MockitoBean UsuarioRepository usuarios;
@@ -118,6 +123,52 @@ class AdminAcessosSemLoginControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Não foi possível carregar os acessos")))
                 .andExpect(content().string(not(containsString("falha simulada"))));
+    }
+
+    // testar bloqueio manual este teste confere que o post bloqueia e desbloqueia o ip e a lista mostra o botao certo
+    @Test
+    void bloqueioManualPorPostBloqueiaEDesbloqueiaOIp() throws Exception {
+        // executar e verificar o bloqueio
+        mvc.perform(post("/admin/logs-sem-login/ip/bloquear").with(csrf()).session(admin()).param("ip", "10.0.0.9"))
+                .andExpect(redirectedUrl("/admin/logs-sem-login"))
+                .andExpect(flash().attribute("mensagemSucesso", "IP bloqueado: 10.0.0.9"));
+        assertTrue(acessos.bloqueado("10.0.0.9"));
+        AcessoSemLoginDTO linha = new AcessoSemLoginDTO();
+        linha.setIp("10.0.0.9");
+        linha.setPrimeiro(LocalDateTime.of(2026, 12, 12, 10, 0));
+        linha.setUltimo(LocalDateTime.of(2026, 12, 12, 10, 0));
+        when(logs.contarIps("10.0.0.9", null, null, false)).thenReturn(1L);
+        when(logs.listarPorIp(0, "10.0.0.9", null, null, false)).thenReturn(List.of(linha));
+        mvc.perform(get("/admin/logs-sem-login").session(admin()).param("ip", "10.0.0.9"))
+                .andExpect(content().string(containsString("Desbloquear IP")))
+                .andExpect(content().string(containsString("Bloqueado")));
+
+        // executar e verificar o desbloqueio
+        mvc.perform(post("/admin/logs-sem-login/ip/desbloquear").with(csrf()).session(admin()).param("ip", "10.0.0.9"))
+                .andExpect(redirectedUrl("/admin/logs-sem-login"));
+        assertFalse(acessos.bloqueado("10.0.0.9"));
+    }
+
+    // testar validacao este teste confere que endereco invalido ou do proprio computador nao e bloqueado
+    @Test
+    void bloqueioRecusaEnderecoInvalidoOuLocal() throws Exception {
+        mvc.perform(post("/admin/logs-sem-login/ip/bloquear").with(csrf()).session(admin()).param("ip", "<script>"))
+                .andExpect(flash().attribute("mensagemErro", "Endereço IP inválido."));
+        mvc.perform(post("/admin/logs-sem-login/ip/bloquear").with(csrf()).session(admin()).param("ip", "127.0.0.1"))
+                .andExpect(flash().attribute("mensagemErro", "Não é possível bloquear o próprio computador."));
+        assertFalse(acessos.ipsBloqueadosManualmente().contains("<script>"));
+    }
+
+    // testar permissao do bloqueio este teste confere que aluno nao consegue bloquear nem sem token csrf
+    @Test
+    void alunoNaoBloqueiaIp() throws Exception {
+        loginAlunoDTO aluno = new loginAlunoDTO();
+        aluno.setEmail("aluno@teste.com");
+        mvc.perform(post("/admin/logs-sem-login/ip/bloquear").with(csrf()).session(sessao(aluno, "aluno")).param("ip", "10.0.0.7"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/logs-sem-login/ip/bloquear").session(admin()).param("ip", "10.0.0.7"))
+                .andExpect(status().isForbidden());
+        assertFalse(acessos.bloqueado("10.0.0.7"));
     }
 
     // montar administrador este metodo cria a sessao de um administrador logado
