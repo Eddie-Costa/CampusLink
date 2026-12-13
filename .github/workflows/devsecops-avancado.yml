@@ -38,10 +38,18 @@ jobs:
           retention-days: 1
 
   dast:
-    name: DAST (OWASP ZAP)
+    name: DAST (OWASP ZAP) - ${{ matrix.perfil }}
     needs: imagem
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # uma varredura por perfil, cada uma com seu proprio banco temporario
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { perfil: aluno, login: /login, destino: /home, area: /score }
+          - { perfil: professor, login: /login, destino: /home, area: /meus-conteudos }
+          - { perfil: admin, login: /admin/login, destino: /admin/painel, area: /admin/usuarios }
     services:
       postgres:
         image: postgres:17
@@ -55,8 +63,9 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      ZAP_EMAIL: zap.aluno@campuslink.test
+      ZAP_EMAIL: zap.${{ matrix.perfil }}@campuslink.test
       ZAP_SENHA: "ZapTeste#2026"
+      ZAP_AREA: http://localhost:8080${{ matrix.area }}
     steps:
       - name: Baixar código
         uses: actions/checkout@v6
@@ -90,25 +99,25 @@ jobs:
           docker logs campuslink
           exit 1
 
-      - name: Entrar com o aluno de teste
+      - name: Entrar com o usuário de teste
         run: |
-          curl -s -c cookies.txt -b cookies.txt http://localhost:8080/login -o login.html
+          curl -s -c cookies.txt -b cookies.txt http://localhost:8080${{ matrix.login }} -o login.html
           CSRF=$(sed -n 's/.*name="_csrf" value="\([^"]*\)".*/\1/p' login.html | head -1)
           DESTINO=$(curl -s -c cookies.txt -b cookies.txt -o /dev/null -w '%{redirect_url}' \
             --data-urlencode "email=$ZAP_EMAIL" --data-urlencode "senha=$ZAP_SENHA" --data-urlencode "_csrf=$CSRF" \
-            http://localhost:8080/login)
+            http://localhost:8080${{ matrix.login }})
           echo "Redirecionado para: $DESTINO"
-          case "$DESTINO" in */home) ;; *) docker logs campuslink | tail -50; exit 1 ;; esac
+          case "$DESTINO" in *${{ matrix.destino }}) ;; *) docker logs campuslink | tail -50; exit 1 ;; esac
           echo "ZAP_SESSION=$(awk '$6 == "JSESSIONID" {print $7}' cookies.txt)" >> "$GITHUB_ENV"
 
       - name: Executar varredura do OWASP ZAP
         run: |
           mkdir -p .github/zap/relatorios
           chmod -R 777 .github/zap
-          docker run --rm --network host \
+          docker run --rm --network host -e ZAP_AREA \
             -v "$PWD/.github/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
             zap.sh -cmd -port 8090 \
-            -config "replacer.full_list(0).description=sessao-aluno-teste" \
+            -config "replacer.full_list(0).description=sessao-teste" \
             -config "replacer.full_list(0).enabled=true" \
             -config "replacer.full_list(0).matchtype=REQ_HEADER" \
             -config "replacer.full_list(0).matchstr=Cookie" \
@@ -118,15 +127,18 @@ jobs:
 
       - name: Conferir se a varredura passou pela área logada
         run: |
-          grep -q -E "localhost:8080/(profile|dashboard/aluno)" .github/zap/relatorios/urls-visitadas.txt \
+          grep -q -F "$ZAP_AREA" .github/zap/relatorios/urls-visitadas.txt \
             || { echo "O ZAP não navegou pela área logada."; exit 1; }
+          # sessao derrubada no meio da varredura deixaria o resto do teste sem login
+          [ "$(curl -s -o /dev/null -w '%{http_code}' -H "Cookie: JSESSIONID=$ZAP_SESSION" "$ZAP_AREA")" = 200 ] \
+            || { echo "A sessão de teste caiu durante a varredura."; exit 1; }
           echo "Páginas visitadas: $(wc -l < .github/zap/relatorios/urls-visitadas.txt)"
 
       - name: Publicar relatório
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: relatorio-zap
+          name: relatorio-zap-${{ matrix.perfil }}
           path: .github/zap/relatorios
 
       - name: Mostrar log da aplicação
