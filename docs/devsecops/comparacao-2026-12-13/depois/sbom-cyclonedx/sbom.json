@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:a915fb33-5fd1-4470-8a06-9687f36e1061",
+  "serialNumber": "urn:uuid:4fe33adf-e47a-4bb3-9b4a-b7303223b18b",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-13T18:22:00+00:00",
+    "timestamp": "2026-12-13T18:34:27+00:00",
     "tools": {
       "components": [
         {
@@ -20,7 +20,7 @@
       ]
     },
     "component": {
-      "bom-ref": "37b5b573-9958-41ac-9b02-d85cdf3453a6",
+      "bom-ref": "30077093-0140-4ce5-a204-18e0e7106c0a",
       "type": "container",
       "name": "/src/campuslink.tar",
       "properties": [
@@ -77,7 +77,7 @@
   },
   "components": [
     {
-      "bom-ref": "3994c4bb-3d00-4a40-b2aa-149f86f3e3bc",
+      "bom-ref": "81fc4d0f-79f0-48fd-87a4-e64ab193468b",
       "type": "operating-system",
       "name": "alpine",
       "version": "3.24.4",
@@ -6502,9 +6502,9 @@
   ],
   "dependencies": [
     {
-      "ref": "37b5b573-9958-41ac-9b02-d85cdf3453a6",
+      "ref": "30077093-0140-4ce5-a204-18e0e7106c0a",
       "dependsOn": [
-        "3994c4bb-3d00-4a40-b2aa-149f86f3e3bc",
+        "81fc4d0f-79f0-48fd-87a4-e64ab193468b",
         "pkg:maven/ch.qos.logback/logback-classic@1.5.38",
         "pkg:maven/ch.qos.logback/logback-core@1.5.38",
         "pkg:maven/com.example/CampusLink@0.0.1-SNAPSHOT",
@@ -6616,7 +6616,7 @@
       ]
     },
     {
-      "ref": "3994c4bb-3d00-4a40-b2aa-149f86f3e3bc",
+      "ref": "81fc4d0f-79f0-48fd-87a4-e64ab193468b",
       "dependsOn": [
         "pkg:apk/alpine/alpine-baselayout@3.7.2-r1?arch=x86_64&distro=3.24.4",
         "pkg:apk/alpine/alpine-release@3.24.4-r0?arch=x86_64&distro=3.24.4",

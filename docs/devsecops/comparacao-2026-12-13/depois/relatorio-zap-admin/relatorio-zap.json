@@ -1,8 +1,8 @@
 {
 	"@programName": "ZAP",
 	"@version": "2.17.1",
-	"@generated": "Sun, 13 Dec 2026 18:28:36",
-	"created": "2026-12-13T18:28:36.181671847Z",
+	"@generated": "Sun, 13 Dec 2026 18:42:08",
+	"created": "2026-12-13T18:42:08.750409035Z",
 	"insights":[
 		{
 			"level": "Low",
@@ -106,7 +106,7 @@
 			"site": "http://localhost:8080",
 			"key": "insight.response.slow",
 			"description": "Percentage of slow responses",
-			"statistic": "1"
+			"statistic": "2"
 		}
 	],
 	"site":[ 
@@ -127,9 +127,9 @@
 					"desc": "<p>Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks. Including (but not limited to) Cross Site Scripting (XSS), and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page \u2014 covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.</p>",
 					"instances":[ 
 						{
-							"id": "5",
-							"uri": "http://localhost:8080/admin/usuarios",
-							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios",
+							"id": "1",
+							"uri": "http://localhost:8080",
+							"nodeName": "http:\/\/localhost:8080",
 							"method": "GET",
 							"param": "Content-Security-Policy",
 							"attack": "",
@@ -137,7 +137,7 @@
 							"otherinfo": "The following directives either allow wildcard sources (or ancestors), are not defined, or are overly broadly defined:\nimg-src"
 						},
 						{
-							"id": "1",
+							"id": "4",
 							"uri": "http://localhost:8080/home",
 							"nodeName": "http:\/\/localhost:8080\/home",
 							"method": "GET",
@@ -154,7 +154,7 @@
 					"reference": "<p>https://www.w3.org/TR/CSP/</p><p>https://caniuse.com/#search=content+security+policy</p><p>https://content-security-policy.com/</p><p>https://github.com/HtmlUnit/htmlunit-csp</p><p>https://web.dev/articles/csp#resource-options</p>",
 					"cweid": "693",
 					"wascid": "15",
-					"sourceid": "18"
+					"sourceid": "1"
 				},
 				{
 					"pluginid": "10058",
@@ -173,67 +173,67 @@
 							"method": "GET",
 							"param": "",
 							"attack": "",
-							"evidence": "GET http://localhost:8080/admin/login?_csrf=4PDUAbBLC3unuBC4H97e0M9Bqda1nbLByPJ47W0w7xrPGgPYhcHiN9Z7OUOK3CSLLfPq4vpwhLSC_ILs-JNI3FoC3iOrfjbv&email=zaproxy@example.com&senha=ZAP HTTP/1.1",
+							"evidence": "GET http://localhost:8080/admin/login?_csrf=nWS2kKpvHHwL5lqLTIWFXDCkAHzZiNMq0oFywNPbyVkPUrdaq1yGpssKfUgm1WnpKqixOlOTLUW7uuIH6rUX8rfq-jg2Z9Jj&email=zaproxy@example.com&senha=ZAP HTTP/1.1",
 							"otherinfo": ""
 						},
 						{
-							"id": "113",
+							"id": "114",
 							"uri": "http://localhost:8080/admin/turmas/1/editar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/turmas\/1\/editar (_csrf,descricao,idProprietario,nomeTurma)",
 							"method": "GET",
 							"param": "",
 							"attack": "",
-							"evidence": "GET http://localhost:8080/admin/turmas/1/editar?_csrf=nWBkP-cBaEjTFu77279OGRFp0iq8nwWJJmu4IjYAz9OuZ6Kf-FFSCYExWnD-ctrI6ZJ6KyRY_0iL_jWkFgqIEwEy_urKA5eo&descricao=Turma%20de%20teste.&idProprietario=&nomeTurma=Turma%20ZAP HTTP/1.1",
+							"evidence": "GET http://localhost:8080/admin/turmas/1/editar?_csrf=BLaXeGhM0NRXnVaQTSgNl3MREIVUYL-Jd3DJHi32GXp3aBqOMo6nTgkpseB6rmXyKwU58RAmPbw2Uo6kT0SsLEnHKhtOXX-3&descricao=Turma%20de%20teste.&idProprietario=&nomeTurma=Turma%20ZAP HTTP/1.1",
 							"otherinfo": ""
 						},
 						{
-							"id": "112",
+							"id": "113",
 							"uri": "http://localhost:8080/admin/turmas/cadastrar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/turmas\/cadastrar (_csrf,descricao,idProprietario,nomeTurma)",
 							"method": "GET",
 							"param": "",
 							"attack": "",
-							"evidence": "GET http://localhost:8080/admin/turmas/cadastrar?_csrf=bijaZo7pEcFzCh200_WeaaZEGgOw8MWCnsk26qWV4YJyg2XECxnsUOjZI_lebimH4diqW5N1N2GHkfWvrqgG25Kn0LsW51Dz&descricao=&idProprietario=&nomeTurma=ZAP HTTP/1.1",
+							"evidence": "GET http://localhost:8080/admin/turmas/cadastrar?_csrf=U6pUtZC4afmdcnParssHNWcPhXW49Q8YQyXwANiWLV2Tvnl2ZZJkg_HdCM2wQUC4yOYzUwQ4qEzaxz41exGVMrynHjyqixxP&descricao=&idProprietario=&nomeTurma=ZAP HTTP/1.1",
 							"otherinfo": ""
 						},
 						{
-							"id": "117",
+							"id": "112",
 							"uri": "http://localhost:8080/admin/usuarios/1/editar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/1\/editar (_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
 							"method": "GET",
 							"param": "",
 							"attack": "",
-							"evidence": "GET http://localhost:8080/admin/usuarios/1/editar?_csrf=zxp2Gwy6PZw0ESHQYyjvZjJN7J-haaRHnM1UGj_GlY5YhSoTqitALWqKD6QZdRXjUQXbVAd8wf2WCJRqrKxkKwj0pLc84R8k&dataNasc=2000-01-01&email=zaproxy@example.com&idPerfil=1&idUsuario=1&identificador=00000000&nome=Aluno%20ZAP&perfil=Aluno HTTP/1.1",
+							"evidence": "GET http://localhost:8080/admin/usuarios/1/editar?_csrf=r8GDxqtE9J9SqeiPNvBLPmMgOZdVIXwKziiNSymNh_85e_4Imfmz8Mohlat_mtvtUN1_WAAXFK43E00n9hzoeU28tJ4ATpsx&dataNasc=2000-01-01&email=zaproxy@example.com&idPerfil=1&idUsuario=1&identificador=00000000&nome=Aluno%20ZAP&perfil=Aluno HTTP/1.1",
 							"otherinfo": ""
 						},
 						{
-							"id": "116",
+							"id": "117",
 							"uri": "http://localhost:8080/admin/usuarios/2/editar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/2\/editar (_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
 							"method": "GET",
 							"param": "",
 							"attack": "",
-							"evidence": "GET http://localhost:8080/admin/usuarios/2/editar?_csrf=WVpeO7MvmaIY_61vJyNs0w_-9adBWJTKLUE9CJb5cM0kjlNSPGtoDdUfq5o1m5lcFQ5Y4TrP2MV2OaTnHSANOaHLQfRA6mZl&dataNasc=1980-01-01&email=zaproxy@example.com&idPerfil=1&idUsuario=2&identificador=00000000&nome=Professor%20ZAP&perfil=Professor HTTP/1.1",
+							"evidence": "GET http://localhost:8080/admin/usuarios/2/editar?_csrf=-8B4dTP34LLoHPSYahfXz7xOORZZzCM-IHnPLK6PtvIE7yfhzfhIQ1KSgYbFL8f6DDrjqd95FC87_hITGE2qHsq-hZM92kLY&dataNasc=1980-01-01&email=zaproxy@example.com&idPerfil=1&idUsuario=2&identificador=00000000&nome=Professor%20ZAP&perfil=Professor HTTP/1.1",
 							"otherinfo": ""
 						},
 						{
-							"id": "114",
+							"id": "115",
 							"uri": "http://localhost:8080/admin/usuarios/cadastrar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/cadastrar (_csrf,confirmarSenha,dataNasc,email,identificador,nome,perfil,senha)",
 							"method": "GET",
 							"param": "",
 							"attack": "",
-							"evidence": "GET http://localhost:8080/admin/usuarios/cadastrar?_csrf=fZ_xxrIrfDb-QVNHiQ1CBIu05EwXsSAeIg1hkZUz3M77oB4LGK7H8NQbTg7TJWd0uyB2Nr6FyS4g0BAzEmxRoKIB7fefxCs8&confirmarSenha=ZAP&dataNasc=2026-12-13&email=zaproxy@example.com&identificador=ZAP&nome=ZAP&perfil=Aluno&senha=ZAP HTTP/1.1",
+							"evidence": "GET http://localhost:8080/admin/usuarios/cadastrar?_csrf=s76MY-Kjf7UbWVq9UndmJiSKNSSqR_dWFJoqVwYdJtvCrACwhYa8VYPGHoE2amnfNFpSQEe9GB3IdcZ7LK5PZWIsFbr7mWWJ&confirmarSenha=ZAP&dataNasc=2026-12-13&email=zaproxy@example.com&identificador=ZAP&nome=ZAP&perfil=Aluno&senha=ZAP HTTP/1.1",
 							"otherinfo": ""
 						},
 						{
-							"id": "115",
+							"id": "116",
 							"uri": "http://localhost:8080/ajuda",
 							"nodeName": "http:\/\/localhost:8080\/ajuda (_csrf,assunto,descricao)",
 							"method": "GET",
 							"param": "",
 							"attack": "",
-							"evidence": "GET http://localhost:8080/ajuda?_csrf=QxQjzbLJtcZzrGrajDY5S5txDNddpyAvSMLdUuPhdELh1zx7JiUV-9T5h_5eyF7pvhsNea5AIbVqxhACeKPtY9TTRXuFswlM&assunto=ZAP&descricao= HTTP/1.1",
+							"evidence": "GET http://localhost:8080/ajuda?_csrf=_MJq7r8nQ4w7a0-JuC8a95pbDQXbiRpKFjHGefIHuMcaLzvtyvpa2N5CIrgWWHzr3gIukflsIDy5uytnLgWjS5Y2i6YjGl7U&assunto=ZAP&descricao= HTTP/1.1",
 							"otherinfo": ""
 						}
 					],
@@ -257,7 +257,7 @@
 					"desc": "<p>The request appeared to contain sensitive information leaked in the URL. This can violate PCI and most organizational compliance policies. You can configure the list of strings for this check to add or remove values specific to your environment.</p>",
 					"instances":[ 
 						{
-							"id": "40",
+							"id": "33",
 							"uri": "http://localhost:8080/admin/usuarios?busca&email=zaproxy%40example.com",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios (busca,email)",
 							"method": "GET",
@@ -274,7 +274,7 @@
 					"reference": "",
 					"cweid": "598",
 					"wascid": "13",
-					"sourceid": "196"
+					"sourceid": "189"
 				},
 				{
 					"pluginid": "10027",
@@ -287,7 +287,7 @@
 					"desc": "<p>The response appears to contain suspicious comments which may help an attacker.</p>",
 					"instances":[ 
 						{
-							"id": "31",
+							"id": "24",
 							"uri": "http://localhost:8080/admin/termos",
 							"nodeName": "http:\/\/localhost:8080\/admin\/termos",
 							"method": "GET",
@@ -297,7 +297,7 @@
 							"otherinfo": "The following pattern was used: \\bADMIN\\b and was detected in likely comment: \"<!-- gestao dos termos de uso mostra o historico de versoes com aceites e o formulario de nova versao do admin master -->\", see evidence field for the suspicious comment/snippet."
 						},
 						{
-							"id": "26",
+							"id": "19",
 							"uri": "http://localhost:8080/js/Geral/tema.js?v=e5",
 							"nodeName": "http:\/\/localhost:8080\/js\/Geral\/tema.js (v)",
 							"method": "GET",
@@ -314,7 +314,7 @@
 					"reference": "",
 					"cweid": "615",
 					"wascid": "13",
-					"sourceid": "186"
+					"sourceid": "162"
 				},
 				{
 					"pluginid": "10104",
@@ -327,9 +327,9 @@
 					"desc": "<p>Check for differences in response based on fuzzed User Agent (eg. mobile sites, access as a Search Engine Crawler). Compares the response statuscode and the hashcode of the response body with the original response.</p>",
 					"instances":[ 
 						{
-							"id": "122",
-							"uri": "http://localhost:8080/admin/chamados/356ee833-a305-47d1-bb95-d286b5515e54/concluir",
-							"nodeName": "http:\/\/localhost:8080\/admin\/chamados\/356ee833-a305-47d1-bb95-d286b5515e54\/concluir ()(_csrf)",
+							"id": "121",
+							"uri": "http://localhost:8080/admin/chamados/1ce06ecf-35c6-42ec-a802-40ff4c68c4cf/concluir",
+							"nodeName": "http:\/\/localhost:8080\/admin\/chamados\/1ce06ecf-35c6-42ec-a802-40ff4c68c4cf\/concluir ()(_csrf)",
 							"method": "POST",
 							"param": "Header User-Agent",
 							"attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
@@ -338,8 +338,8 @@
 						},
 						{
 							"id": "119",
-							"uri": "http://localhost:8080/admin/chamados/356ee833-a305-47d1-bb95-d286b5515e54/responder",
-							"nodeName": "http:\/\/localhost:8080\/admin\/chamados\/356ee833-a305-47d1-bb95-d286b5515e54\/responder ()(_csrf,resposta)",
+							"uri": "http://localhost:8080/admin/chamados/7ab6ec85-d82c-48b1-835e-130caa6aa841/responder",
+							"nodeName": "http:\/\/localhost:8080\/admin\/chamados\/7ab6ec85-d82c-48b1-835e-130caa6aa841\/responder ()(_csrf,resposta)",
 							"method": "POST",
 							"param": "Header User-Agent",
 							"attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
@@ -348,8 +348,8 @@
 						},
 						{
 							"id": "118",
-							"uri": "http://localhost:8080/admin/dominios/1/aprovar",
-							"nodeName": "http:\/\/localhost:8080\/admin\/dominios\/1\/aprovar ()(_csrf)",
+							"uri": "http://localhost:8080/admin/dominios/1/rejeitar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/dominios\/1\/rejeitar ()(_csrf,comentarioAdmin)",
 							"method": "POST",
 							"param": "Header User-Agent",
 							"attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
@@ -364,7 +364,7 @@
 					"reference": "<p>https://owasp.org/www-project-web-security-testing-guide/</p>",
 					"cweid": "0",
 					"wascid": "0",
-					"sourceid": "343"
+					"sourceid": "342"
 				},
 				{
 					"pluginid": "10031",
@@ -377,7 +377,7 @@
 					"desc": "<p>This check looks at user-supplied input in query string parameters and POST data to identify where certain HTML attribute values might be controlled. This provides hot-spot detection for XSS (cross-site scripting) that will require further review by a security analyst to determine exploitability.</p>",
 					"instances":[ 
 						{
-							"id": "33",
+							"id": "38",
 							"uri": "http://localhost:8080/admin/chamados?status=aberto",
 							"nodeName": "http:\/\/localhost:8080\/admin\/chamados (status)",
 							"method": "GET",
@@ -387,7 +387,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/chamados?status=aberto\n\nappears to include user input in:\na(n) [option] tag [value] attribute\n\nThe user input found was:\nstatus=aberto\n\nThe user-controlled value was:\naberto"
 						},
 						{
-							"id": "24",
+							"id": "28",
 							"uri": "http://localhost:8080/admin/conteudos?busca=Conteudo%20ZAP",
 							"nodeName": "http:\/\/localhost:8080\/admin\/conteudos (busca)",
 							"method": "GET",
@@ -397,7 +397,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/conteudos?busca=Conteudo%20ZAP\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nbusca=Conteudo ZAP\n\nThe user-controlled value was:\nconteudo zap"
 						},
 						{
-							"id": "46",
+							"id": "52",
 							"uri": "http://localhost:8080/admin/logs-sem-login?dataFinal=2026-12-13&dataInicial=2026-12-13&ip&suspeitos=true",
 							"nodeName": "http:\/\/localhost:8080\/admin\/logs-sem-login (dataFinal,dataInicial,ip,suspeitos)",
 							"method": "GET",
@@ -407,7 +407,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/logs-sem-login?dataFinal=2026-12-13&dataInicial=2026-12-13&ip&suspeitos=true\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\ndataFinal=2026-12-13\n\nThe user-controlled value was:\n2026-12-13"
 						},
 						{
-							"id": "47",
+							"id": "53",
 							"uri": "http://localhost:8080/admin/logs-sem-login?dataFinal=2026-12-13&dataInicial=2026-12-13&ip&suspeitos=true",
 							"nodeName": "http:\/\/localhost:8080\/admin\/logs-sem-login (dataFinal,dataInicial,ip,suspeitos)",
 							"method": "GET",
@@ -417,7 +417,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/logs-sem-login?dataFinal=2026-12-13&dataInicial=2026-12-13&ip&suspeitos=true\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\ndataInicial=2026-12-13\n\nThe user-controlled value was:\n2026-12-13"
 						},
 						{
-							"id": "39",
+							"id": "46",
 							"uri": "http://localhost:8080/admin/logs-sem-login?dataFinal=2026-12-13&dataInicial=2026-12-13&ip&suspeitos=true",
 							"nodeName": "http:\/\/localhost:8080\/admin\/logs-sem-login (dataFinal,dataInicial,ip,suspeitos)",
 							"method": "GET",
@@ -427,7 +427,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/logs-sem-login?dataFinal=2026-12-13&dataInicial=2026-12-13&ip&suspeitos=true\n\nappears to include user input in:\na(n) [svg] tag [aria-hidden] attribute\n\nThe user input found was:\nsuspeitos=true\n\nThe user-controlled value was:\ntrue"
 						},
 						{
-							"id": "56",
+							"id": "40",
 							"uri": "http://localhost:8080/admin/logs-sessoes?busca&dataFinal=2026-12-13&dataInicial=2026-12-13&duracaoMax=0&duracaoMin=0&usuarioId=1",
 							"nodeName": "http:\/\/localhost:8080\/admin\/logs-sessoes (busca,dataFinal,dataInicial,duracaoMax,duracaoMin,usuarioId)",
 							"method": "GET",
@@ -437,7 +437,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/logs-sessoes?busca&dataFinal=2026-12-13&dataInicial=2026-12-13&duracaoMax=0&duracaoMin=0&usuarioId=1\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\ndataFinal=2026-12-13\n\nThe user-controlled value was:\n2026-12-13"
 						},
 						{
-							"id": "57",
+							"id": "41",
 							"uri": "http://localhost:8080/admin/logs-sessoes?busca&dataFinal=2026-12-13&dataInicial=2026-12-13&duracaoMax=0&duracaoMin=0&usuarioId=1",
 							"nodeName": "http:\/\/localhost:8080\/admin\/logs-sessoes (busca,dataFinal,dataInicial,duracaoMax,duracaoMin,usuarioId)",
 							"method": "GET",
@@ -447,7 +447,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/logs-sessoes?busca&dataFinal=2026-12-13&dataInicial=2026-12-13&duracaoMax=0&duracaoMin=0&usuarioId=1\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\ndataInicial=2026-12-13\n\nThe user-controlled value was:\n2026-12-13"
 						},
 						{
-							"id": "48",
+							"id": "34",
 							"uri": "http://localhost:8080/admin/usuarios?busca&email=zaproxy%40example.com",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios (busca,email)",
 							"method": "GET",
@@ -457,7 +457,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios?busca&email=zaproxy%40example.com\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nemail=zaproxy@example.com\n\nThe user-controlled value was:\nzaproxy@example.com"
 						},
 						{
-							"id": "84",
+							"id": "77",
 							"uri": "http://localhost:8080/dashboard/admin?perfil=ALUNOS&periodo=todos",
 							"nodeName": "http:\/\/localhost:8080\/dashboard\/admin (perfil,periodo)",
 							"method": "GET",
@@ -467,7 +467,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/dashboard/admin?perfil=ALUNOS&periodo=todos\n\nappears to include user input in:\na(n) [option] tag [value] attribute\n\nThe user input found was:\nperfil=ALUNOS\n\nThe user-controlled value was:\nalunos"
 						},
 						{
-							"id": "76",
+							"id": "71",
 							"uri": "http://localhost:8080/dashboard/admin?perfil=ALUNOS&periodo=todos",
 							"nodeName": "http:\/\/localhost:8080\/dashboard\/admin (perfil,periodo)",
 							"method": "GET",
@@ -487,7 +487,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/turmas/1/editar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nnomeTurma=Turma ZAP\n\nThe user-controlled value was:\nturma zap"
 						},
 						{
-							"id": "105",
+							"id": "103",
 							"uri": "http://localhost:8080/admin/turmas/cadastrar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/turmas\/cadastrar ()(_csrf,descricao,idProprietario,nomeTurma)",
 							"method": "POST",
@@ -497,7 +497,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/turmas/cadastrar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nnomeTurma=ZAP\n\nThe user-controlled value was:\nzap"
 						},
 						{
-							"id": "68",
+							"id": "80",
 							"uri": "http://localhost:8080/admin/usuarios/1/editar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/1\/editar ()(_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
 							"method": "POST",
@@ -507,7 +507,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/1/editar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\ndataNasc=2000-01-01\n\nThe user-controlled value was:\n2000-01-01"
 						},
 						{
-							"id": "67",
+							"id": "79",
 							"uri": "http://localhost:8080/admin/usuarios/1/editar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/1\/editar ()(_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
 							"method": "POST",
@@ -517,7 +517,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/1/editar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nidentificador=00000000\n\nThe user-controlled value was:\n00000000"
 						},
 						{
-							"id": "65",
+							"id": "72",
 							"uri": "http://localhost:8080/admin/usuarios/1/editar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/1\/editar ()(_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
 							"method": "POST",
@@ -527,7 +527,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/1/editar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nnome=Aluno ZAP\n\nThe user-controlled value was:\naluno zap"
 						},
 						{
-							"id": "63",
+							"id": "69",
 							"uri": "http://localhost:8080/admin/usuarios/1/editar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/1\/editar ()(_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
 							"method": "POST",
@@ -537,7 +537,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/1/editar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nperfil=Aluno\n\nThe user-controlled value was:\naluno"
 						},
 						{
-							"id": "79",
+							"id": "66",
 							"uri": "http://localhost:8080/admin/usuarios/2/editar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/2\/editar ()(_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
 							"method": "POST",
@@ -547,7 +547,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/2/editar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\ndataNasc=1980-01-01\n\nThe user-controlled value was:\n1980-01-01"
 						},
 						{
-							"id": "78",
+							"id": "65",
 							"uri": "http://localhost:8080/admin/usuarios/2/editar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/2\/editar ()(_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
 							"method": "POST",
@@ -557,7 +557,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/2/editar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nidentificador=00000000\n\nThe user-controlled value was:\n00000000"
 						},
 						{
-							"id": "72",
+							"id": "63",
 							"uri": "http://localhost:8080/admin/usuarios/2/editar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/2\/editar ()(_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
 							"method": "POST",
@@ -567,7 +567,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/2/editar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nnome=Professor ZAP\n\nThe user-controlled value was:\nprofessor zap"
 						},
 						{
-							"id": "70",
+							"id": "60",
 							"uri": "http://localhost:8080/admin/usuarios/2/editar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/2\/editar ()(_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
 							"method": "POST",
@@ -587,7 +587,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/cadastrar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nconfirmarSenha=ZAP\n\nThe user-controlled value was:\nzap"
 						},
 						{
-							"id": "93",
+							"id": "92",
 							"uri": "http://localhost:8080/admin/usuarios/cadastrar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/cadastrar ()(_csrf,confirmarSenha,dataNasc,email,identificador,nome,perfil,senha)",
 							"method": "POST",
@@ -597,7 +597,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/cadastrar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\ndataNasc=2026-12-13\n\nThe user-controlled value was:\n2026-12-13"
 						},
 						{
-							"id": "89",
+							"id": "88",
 							"uri": "http://localhost:8080/admin/usuarios/cadastrar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/cadastrar ()(_csrf,confirmarSenha,dataNasc,email,identificador,nome,perfil,senha)",
 							"method": "POST",
@@ -617,7 +617,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/cadastrar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nidentificador=ZAP\n\nThe user-controlled value was:\nzap"
 						},
 						{
-							"id": "75",
+							"id": "78",
 							"uri": "http://localhost:8080/admin/usuarios/cadastrar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/cadastrar ()(_csrf,confirmarSenha,dataNasc,email,identificador,nome,perfil,senha)",
 							"method": "POST",
@@ -627,7 +627,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/cadastrar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nnome=ZAP\n\nThe user-controlled value was:\nzap"
 						},
 						{
-							"id": "71",
+							"id": "70",
 							"uri": "http://localhost:8080/admin/usuarios/cadastrar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/cadastrar ()(_csrf,confirmarSenha,dataNasc,email,identificador,nome,perfil,senha)",
 							"method": "POST",
@@ -637,7 +637,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/cadastrar\n\nappears to include user input in:\na(n) [option] tag [value] attribute\n\nThe user input found was:\nperfil=Aluno\n\nThe user-controlled value was:\naluno"
 						},
 						{
-							"id": "81",
+							"id": "82",
 							"uri": "http://localhost:8080/admin/usuarios/cadastrar",
 							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/cadastrar ()(_csrf,confirmarSenha,dataNasc,email,identificador,nome,perfil,senha)",
 							"method": "POST",
@@ -647,7 +647,7 @@
 							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/cadastrar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nsenha=ZAP\n\nThe user-controlled value was:\nzap"
 						},
 						{
-							"id": "35",
+							"id": "36",
 							"uri": "http://localhost:8080/ajuda",
 							"nodeName": "http:\/\/localhost:8080\/ajuda ()(_csrf,assunto,descricao)",
 							"method": "POST",
@@ -664,7 +664,7 @@
 					"reference": "<p>https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html</p>",
 					"cweid": "20",
 					"wascid": "20",
-					"sourceid": "190"
+					"sourceid": "195"
 				}
 			]
 		}
