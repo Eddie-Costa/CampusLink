@@ -72,7 +72,7 @@ DECLARE
     -- eventos
     e_lista bigint; e_estatistica bigint; e_requisitos bigint; e_p1 bigint; e_web bigint; e_calc bigint; e_redes bigint;
     -- chamados
-    ch bigint;
+    ch uuid;
 BEGIN
     -- exigir email real garante que os codigos do 2fa cheguem durante a apresentacao
     IF v_email_base = 'TROQUE_AQUI' THEN
