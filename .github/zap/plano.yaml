@@ -5,16 +5,17 @@ env:
         - http://localhost:8080
         - http://localhost:8080/home
         - http://localhost:8080/dashboard
-        - http://localhost:8080/turmas
-        - http://localhost:8080/eventos
-        - http://localhost:8080/score
-        - http://localhost:8080/meus-chamados
+        - ${ZAP_AREA}
       includePaths:
         - "http://localhost:8080.*"
       excludePaths:
         - "http://localhost:8080/logout.*"
         - "http://localhost:8080/termos/revogar.*"
         - "http://localhost:8080/profile/excluir.*"
+        # o admin de teste e o usuario 3: mexer na propria conta derruba a sessao
+        - "http://localhost:8080/admin/usuarios/3/.*"
+        # sem a turma de teste as telas do professor ficam vazias
+        - "http://localhost:8080/(excluirTurma|removerPessoas).*"
   parameters:
     failOnError: true
     failOnWarning: false
