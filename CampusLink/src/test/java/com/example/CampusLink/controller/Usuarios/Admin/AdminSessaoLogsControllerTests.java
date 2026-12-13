@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import com.example.CampusLink.service.AuditoriaService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -100,6 +101,49 @@ class AdminSessaoLogsControllerTests {
     void sessaoAtivaOuInexistenteNaoTemDetalhe() throws Exception {
         mvc.perform(get("/admin/logs-sessoes/" + UUID.randomUUID()).session(admin())).andExpect(status().isNotFound());
         mvc.perform(get("/admin/logs-sessoes/id-invalido").session(admin())).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void jsonDoDetalheFormataTextosEOcultaSegredos() throws Exception {
+        SessaoLogDTO registro = registro();
+        registro.setLogCompleto("2026-11-12 10:00:00+00 [INFO] <script>alert(1)</script>\n"
+                + "2026-11-12 10:01:00+00 [DEBUG] token=SEGREDO_NAO_EXIBIR\n");
+        when(usuarios.buscarSessaoEncerrada(registro.getSessaoLogId())).thenReturn(registro);
+        mvc.perform(get("/admin/logs-sessoes/" + registro.getSessaoLogId() + "/dados").session(admin()))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.ativa").value(false))
+                .andExpect(jsonPath("$.usuarioNome").value("Maria"))
+                .andExpect(jsonPath("$.inicio").value("12/11/2026 09:00:00"))
+                .andExpect(jsonPath("$.duracao").value("0h 30min 00s"))
+                .andExpect(jsonPath("$.eventos[0].nivelRotulo").value("Info"))
+                .andExpect(jsonPath("$.eventos[1].oculto").value(true))
+                .andExpect(content().string(not(containsString("SEGREDO_NAO_EXIBIR"))))
+                .andExpect(header().string("Cache-Control", containsString("no-store")));
+    }
+
+    @Test
+    void jsonDasSessoesAtivasUsaTextosDeReserva() throws Exception {
+        SessaoLogDTO ativa = registro();
+        ativa.setFim(null);
+        ativa.setNomeUsuario(null);
+        ativa.setUltimaAtividade(LocalDateTime.of(2026, 11, 12, 9, 20));
+        when(usuarios.listarSessoesAtivas()).thenReturn(List.of(ativa));
+        mvc.perform(get("/admin/logs-sessoes/ativas/dados").session(admin()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.resumo").value("1 sessão(ões) · atividade nos últimos 15 minutos · atualiza a cada 10 s"))
+                .andExpect(jsonPath("$.sessoes[0].nome").value("Visitante"))
+                .andExpect(jsonPath("$.sessoes[0].ultimaAtividade").value("12/11/2026 09:20:00"))
+                .andExpect(header().string("Cache-Control", containsString("no-store")));
+    }
+
+    @Test
+    void jsonDeSessoesExigeAdminEInexistenteRetornaNaoEncontrado() throws Exception {
+        loginAlunoDTO aluno = new loginAlunoDTO();
+        aluno.setEmail("aluno@teste.com");
+        mvc.perform(get("/admin/logs-sessoes/ativas/dados").session(sessao(aluno, "aluno"))).andExpect(status().isForbidden());
+        mvc.perform(get("/admin/logs-sessoes/" + UUID.randomUUID() + "/dados").session(sessao(aluno, "aluno"))).andExpect(status().isForbidden());
+        mvc.perform(get("/admin/logs-sessoes/" + UUID.randomUUID() + "/dados").session(admin())).andExpect(status().isNotFound());
     }
 
     @Test
