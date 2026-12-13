@@ -2,6 +2,7 @@
 package com.example.CampusLink.controller.Usuarios.Admin;
 
 import com.example.CampusLink.service.AcessosSemLoginService;
+import com.example.CampusLink.service.AuditoriaService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -97,7 +98,7 @@ public class AdminAcessosSemLoginController {
             if (!IP_VALIDO.matcher(endereco).matches()) throw new IllegalArgumentException("Endereço IP inválido.");
             if (bloquear) acessos.bloquearManualmente(endereco);
             else acessos.desbloquearManualmente(endereco);
-            logger.info("IP {} {} manualmente pelo administrador.", endereco, bloquear ? "bloqueado" : "desbloqueado");
+            logger.info("IP {} {} manualmente pelo administrador.", AuditoriaService.limpar(endereco, 45), bloquear ? "bloqueado" : "desbloqueado");
             redirect.addFlashAttribute("mensagemSucesso", (bloquear ? "IP bloqueado: " : "IP desbloqueado: ") + endereco);
         } catch (IllegalArgumentException e) {
             redirect.addFlashAttribute("mensagemErro", e.getMessage());
