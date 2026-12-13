@@ -2753,3 +2753,34 @@ html[data-tema="escuro"] .aceite-texto {
     background: #1c2446;
     color: #e6e9f2;
 }
+
+/* chat do chamado usa fundo escuro na area de mensagens, nas bolhas recebidas e nos avisos de situacao */
+html[data-tema="escuro"] .chat-mensagens {
+    background-color: #0f1530;
+}
+
+html[data-tema="escuro"] .chat-recebida .chat-balao,
+html[data-tema="escuro"] .chat-texto {
+    color: #e6e9f2;
+}
+
+html[data-tema="escuro"] .chat-equipe {
+    background: #13325a;
+    color: #a5dbff;
+}
+
+html[data-tema="escuro"] .chat-aviso {
+    background-color: #2b2410;
+    color: #fcd34d;
+}
+
+html[data-tema="escuro"] .chat-encerrado {
+    background-color: #13271e;
+    color: #9ee6b8;
+}
+
+html[data-tema="escuro"] .chat-resumo h2,
+html[data-tema="escuro"] .chat-resumo h3,
+html[data-tema="escuro"] .chat-resumo dd {
+    color: #e6e9f2;
+}

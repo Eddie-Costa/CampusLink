@@ -458,23 +458,30 @@ class TurmasControllerTests {
         verify(turmas, never()).revomerPessoaTurma(PROFESSOR, "1");
     }
 
+    // testar auto remocao este teste confere a mensagem e o destino quando o professor sai da propria turma
+    @Test
+    void professorQueSaiDaTurmaVoltaParaListaDeTurmas() throws SQLException {
+        // preparar remocao aceita do proprio colega
+        when(turmas.revomerPessoaTurma("colega@teste.com", "1")).thenReturn(true);
+
+        // executar a propria remocao
+        String destino = controlador.removerPessoas(remocao(1L, 50L), sessao("colega@teste.com", "professor"), redirecionamento);
+
+        // verificar mensagem e redirecionamento para a lista de turmas
+        assertEquals("Você saiu da turma.", redirecionamento.getFlashAttributes().get("mensagemSucesso"));
+        assertEquals("redirect:/turmas", destino);
+    }
+
     // testar exclusao da turma e arquivo grande este teste confere a exclusao pelo professor e o aviso de limite do arquivo
     @Test
-    void excluiTurmaEAvisaArquivoGrande() throws SQLException {
-        // preparar pedido de exclusao e envio grande
-        MockHttpServletRequest envio = new MockHttpServletRequest("POST", "/turmas/1/conteudos");
-
-        // executar exclusao recusa do aluno e tratamento do arquivo grande
+    void excluiTurmaRecusaAluno() throws SQLException {
+        // executar exclusao aceita do professor e recusa do aluno
         String excluida = controlador.excluirTurma(pedido(1L, null), sessao(PROFESSOR, "professor"), modelo, redirecionamento);
         String aluno = controlador.excluirTurma(pedido(1L, null), sessao(ALUNO, "aluno"), modelo, redirecionamento);
-        String grande = controlador.tratarArquivoMuitoGrande(envio, redirecionamento);
-
         // verificar exclusao e mensagens
         assertEquals("redirect:/turmas", excluida);
         verify(turmas).excluirTurma("1", "4");
         assertEquals("Geral/home", aluno);
-        assertEquals("redirect:/turmas/1", grande);
-        assertTrue(redirecionamento.getFlashAttributes().get("mensagemErro").toString().contains("50 MB"));
     }
 
     // montar sessao este metodo cria a sessao logada com email e perfil

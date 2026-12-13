@@ -1,6 +1,7 @@
 // atendimento administrativo recebe as acoes da equipe sobre os chamados
 package com.example.CampusLink.controller.Usuarios.Admin;
 
+import java.util.UUID;
 import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.dto.ChamadoDTO;
 import com.example.CampusLink.dto.ChamadoRespostaDTO;
@@ -66,7 +67,7 @@ public class AdminChamadosController {
 
     // abrir chamado administrativo este metodo carrega os detalhes e prepara o formulario de resposta
     @GetMapping("/admin/chamados/{id}")
-    public String detalhes(@PathVariable Long id, HttpSession session, Model model) {
+    public String detalhes(@PathVariable UUID id, HttpSession session, Model model) {
         DadosUsuarioDTO admin = administrador(session);
         // exigir administrador identificado retorna ao login administrativo quando a conta nao foi reconhecida
         if (admin == null) return "redirect:/admin/login";
@@ -78,7 +79,7 @@ public class AdminChamadosController {
     // responder chamado pela administracao este metodo valida e salva a resposta do formulario
     @Auditoria(operacao = "ResponderChamado", sucesso = "Chamado {id} respondido pelo administrador id {usuario}", falha = "Falha ao responder o chamado {id}")
     @PostMapping("/admin/chamados/{id}/responder")
-    public String responder(@PathVariable Long id, @Valid @ModelAttribute("resposta") ChamadoRespostaDTO formulario,
+    public String responder(@PathVariable UUID id, @Valid @ModelAttribute("resposta") ChamadoRespostaDTO formulario,
                             BindingResult erros, HttpSession session, Model model, RedirectAttributes redirectAttributes) {
         DadosUsuarioDTO admin = administrador(session);
         // exigir administrador identificado retorna ao login administrativo quando a conta nao foi reconhecida
@@ -103,7 +104,7 @@ public class AdminChamadosController {
     // concluir chamado pela administracao este metodo encerra o atendimento e avisa o usuario por email
     @Auditoria(operacao = "ConcluirChamado", sucesso = "Chamado {id} concluído pelo administrador id {usuario}", falha = "Falha ao concluir o chamado {id}")
     @PostMapping("/admin/chamados/{id}/concluir")
-    public String concluir(@PathVariable Long id, HttpSession session, RedirectAttributes redirectAttributes) {
+    public String concluir(@PathVariable UUID id, HttpSession session, RedirectAttributes redirectAttributes) {
         DadosUsuarioDTO admin = administrador(session);
         // exigir administrador identificado retorna ao login administrativo quando a conta nao foi reconhecida
         if (admin == null) return "redirect:/admin/login";
@@ -130,7 +131,7 @@ public class AdminChamadosController {
     // consultar conversa administrativa este metodo devolve os dados atuais do atendimento
     @GetMapping("/admin/chamados/{id}/conversa")
     @ResponseBody
-    public ResponseEntity<ChamadoDTO> conversa(@PathVariable Long id, HttpSession session) {
+    public ResponseEntity<ChamadoDTO> conversa(@PathVariable UUID id, HttpSession session) {
         DadosUsuarioDTO admin = administrador(session);
         // proteger conversa administrativa recusa a consulta sem administrador identificado
         if (admin == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
@@ -141,7 +142,7 @@ public class AdminChamadosController {
     @Auditoria(operacao = "EnviarMensagemChamado", sucesso = "Mensagem enviada no chamado {id} pelo administrador id {usuario}", falha = "Falha ao enviar mensagem no chamado {id}")
     @PostMapping("/admin/chamados/{id}/mensagens")
     @ResponseBody
-    public ResponseEntity<ChamadoDTO> enviarMensagem(@PathVariable Long id, @RequestParam String resposta, HttpSession session) {
+    public ResponseEntity<ChamadoDTO> enviarMensagem(@PathVariable UUID id, @RequestParam String resposta, HttpSession session) {
         DadosUsuarioDTO admin = administrador(session);
         // proteger mensagem administrativa recusa o envio sem administrador identificado
         if (admin == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
@@ -160,7 +161,7 @@ public class AdminChamadosController {
     }
 
     // carregar detalhes administrativos este metodo prepara o chamado e habilita as acoes de administracao
-    private void carregarDetalhes(Long id, DadosUsuarioDTO admin, Model model) {
+    private void carregarDetalhes(UUID id, DadosUsuarioDTO admin, Model model) {
         model.addAttribute("chamado", chamadoService.buscarParaAdmin(id, admin));
         model.addAttribute("administrador", true);
     }

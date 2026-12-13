@@ -114,12 +114,12 @@
                         Nenhuma denúncia encontrada.
                     </p>
 
-                    <div th:each="denuncia : ${denunciasPorConteudo[conteudo.id]}" class="admin-denuncia">
+                    <div th:each="denuncia, situacao : ${denunciasPorConteudo[conteudo.id]}" class="admin-denuncia">
 
                         <div class="admin-denuncia-topo">
 
-                            <strong th:text="${denuncia.nomeAluno != null ? denuncia.nomeAluno : 'Aluno não encontrado'}">
-                                Aluno
+                            <strong th:text="${'Denúncia ' + situacao.count}">
+                                Denúncia 1
                             </strong>
 
                             <span th:text="${denuncia.status}">

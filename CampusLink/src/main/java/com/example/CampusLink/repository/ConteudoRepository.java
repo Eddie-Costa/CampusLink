@@ -846,6 +846,7 @@ public class ConteudoRepository {
                         SELECT 1 FROM public."CONTEUDOS" c
                         JOIN public."TURMAS" t ON t."id" = ANY(c."id_turma")
                         WHERE c."id" = ? AND ? = ANY(t."id_alunos")
+                        AND c."status" = 'ativo'
                     )
                     """;
             parametros = new Object[]{idConteudo, idUsuario};
@@ -920,28 +921,46 @@ public class ConteudoRepository {
         }
     }
 
-    // reabrir conteudo no banco este metodo registra a reabertura feita pelo autor ou responsavel da turma
-    public boolean reabrir(Long idConteudo, Long idProfessor, Long idTurma) throws SQLException {
+    // reabrir conteudo no banco registra a reabertura por turma so nas turmas com prazo encerrado
+    // com turma informada reabre so ela; sem turma reabre todas as encerradas, e so o autor pode nesse caso
+    public boolean reabrir(Long idConteudo, Long idProfessor, Long idTurma, LocalDateTime referencia) throws SQLException {
         String sql = """
-                UPDATE public."CONTEUDOS" c
-                SET "reaberto_em" = now()
-                WHERE c."id" = ?
-                AND c."status" = 'ativo'
+                WITH fechados AS (
+                    SELECT ec."id_conteudo", e."id_turma",
+                           max(e."data_hora") FILTER (WHERE e."data_hora" < ?) AS ultimo_prazo,
+                           bool_or(e."data_hora" >= ?) AS tem_evento_futuro
+                    FROM public."EVENTO_CONTEUDO" ec
+                    INNER JOIN public."EVENTOS" e ON e."id" = ec."id_evento" AND upper(e."status") = 'ATIVO'
+                    WHERE ec."id_conteudo" = ?
+                    AND (CAST(? AS bigint) IS NULL OR e."id_turma" = CAST(? AS bigint))
+                    GROUP BY ec."id_conteudo", e."id_turma"
+                )
+                INSERT INTO public."CONTEUDO_REABERTURA" ("id_conteudo", "id_turma", "reaberto_em")
+                SELECT f."id_conteudo", f."id_turma", now()
+                FROM fechados f
+                INNER JOIN public."CONTEUDOS" c ON c."id" = f."id_conteudo" AND c."status" = 'ativo'
+                LEFT JOIN public."CONTEUDO_REABERTURA" r ON r."id_conteudo" = f."id_conteudo" AND r."id_turma" = f."id_turma"
+                WHERE f.ultimo_prazo IS NOT NULL AND NOT f.tem_evento_futuro
+                AND (r."reaberto_em" IS NULL OR r."reaberto_em" AT TIME ZONE 'America/Sao_Paulo' <= f.ultimo_prazo)
                 AND (c."id_professor" = ?
                      OR EXISTS (SELECT 1 FROM public."TURMAS" t
-                                WHERE t."id" = ?
-                                AND t."id_proprietario" = ?
-                                AND t."id" = ANY(c."id_turma")))
+                                WHERE t."id" = f."id_turma"
+                                AND t."id_proprietario" = ?))
+                ON CONFLICT ("id_conteudo", "id_turma") DO UPDATE SET "reaberto_em" = EXCLUDED."reaberto_em"
                 """;
 
-        // gravar reabertura do conteudo aplica as restricoes de autor e turma e converte falhas
+        // gravar reabertura do conteudo aplica as restricoes de prazo autor e turma e converte falhas
         try {
             return jdbcTemplate.execute(sql, (PreparedStatementCallback<Boolean>) stmt -> {
 
-                stmt.setLong(1, idConteudo);
-                stmt.setLong(2, idProfessor);
-                stmt.setObject(3, idTurma, Types.BIGINT);
-                stmt.setLong(4, idProfessor);
+                Timestamp agora = Timestamp.valueOf(referencia);
+                stmt.setTimestamp(1, agora);
+                stmt.setTimestamp(2, agora);
+                stmt.setLong(3, idConteudo);
+                stmt.setObject(4, idTurma, Types.BIGINT);
+                stmt.setObject(5, idTurma, Types.BIGINT);
+                stmt.setLong(6, idProfessor);
+                stmt.setLong(7, idProfessor);
 
                 return stmt.executeUpdate() > 0;
             });
@@ -1166,6 +1185,11 @@ public class ConteudoRepository {
 
     // buscar prazos encerrados este metodo encontra materiais sem evento futuro nem reabertura apos o ultimo prazo
     public Map<Long, LocalDateTime> listarPrazosEncerrados(List<Long> idsConteudos, LocalDateTime referencia) throws SQLException {
+        return listarPrazosEncerrados(idsConteudos, referencia, null);
+    }
+
+    // buscar prazos de uma turma este metodo confere o prazo so nas turmas informadas, ou em qualquer turma quando for nulo
+    public Map<Long, LocalDateTime> listarPrazosEncerrados(List<Long> idsConteudos, LocalDateTime referencia, Long idTurma) throws SQLException {
         Map<Long, LocalDateTime> prazoPorConteudo = new HashMap<>();
 
         // evitar busca sem materiais devolve os prazos vazios quando nao existem conteudos
@@ -1173,16 +1197,18 @@ public class ConteudoRepository {
             return prazoPorConteudo;
         }
 
+        // agrupar por turma faz cada turma ter o seu prazo e a sua reabertura
         String sql = """
-                SELECT c."id",
+                SELECT ec."id_conteudo" AS "id",
                        max(e."data_hora") FILTER (WHERE e."data_hora" < ?) AS "ultimo_prazo",
                        bool_or(e."data_hora" >= ?) AS "tem_evento_futuro",
-                       c."reaberto_em" AT TIME ZONE 'America/Sao_Paulo' AS "reaberto_em"
-                FROM public."CONTEUDOS" c
-                INNER JOIN public."EVENTO_CONTEUDO" ec ON ec."id_conteudo" = c."id"
+                       r."reaberto_em" AT TIME ZONE 'America/Sao_Paulo' AS "reaberto_em"
+                FROM public."EVENTO_CONTEUDO" ec
                 INNER JOIN public."EVENTOS" e ON e."id" = ec."id_evento" AND e."status" = 'ATIVO'
-                WHERE c."id" = ANY(?)
-                GROUP BY c."id", c."reaberto_em"
+                LEFT JOIN public."CONTEUDO_REABERTURA" r ON r."id_conteudo" = ec."id_conteudo" AND r."id_turma" = e."id_turma"
+                WHERE ec."id_conteudo" = ANY(?)
+                AND (CAST(? AS bigint) IS NULL OR e."id_turma" = CAST(? AS bigint))
+                GROUP BY ec."id_conteudo", e."id_turma", r."reaberto_em"
                 """;
 
         // consultar prazos encerrados usa a data de referencia e os conteudos e converte falhas
@@ -1192,6 +1218,8 @@ public class ConteudoRepository {
                 stmt.setTimestamp(1, Timestamp.valueOf(referencia));
                 stmt.setTimestamp(2, Timestamp.valueOf(referencia));
                 stmt.setArray(3, stmt.getConnection().createArrayOf("bigint", idsConteudos.toArray()));
+                stmt.setObject(4, idTurma, Types.BIGINT);
+                stmt.setObject(5, idTurma, Types.BIGINT);
 
                 // ler prazos dos materiais filtra os resultados e fecha a consulta ao terminar
                 try (ResultSet rs = stmt.executeQuery()) {
@@ -1204,7 +1232,9 @@ public class ConteudoRepository {
                                 || (reabertoEm != null && reabertoEm.after(ultimoPrazo))) {
                             continue;
                         }
-                        prazoPorConteudo.put(rs.getLong("id"), ultimoPrazo.toLocalDateTime());
+                        // varias turmas do mesmo material guardam o maior prazo encerrado
+                        prazoPorConteudo.merge(rs.getLong("id"), ultimoPrazo.toLocalDateTime(),
+                                (atual, novo) -> atual.isAfter(novo) ? atual : novo);
                     }
                 }
                 return null;

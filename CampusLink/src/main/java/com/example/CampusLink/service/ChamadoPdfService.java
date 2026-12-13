@@ -1,6 +1,7 @@
 // documento de atendimento gera o historico exportado dos chamados concluidos
 package com.example.CampusLink.service;
 
+import java.util.UUID;
 import com.example.CampusLink.dto.ChamadoDTO;
 import com.example.CampusLink.dto.ChamadoRespostaDTO;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -108,7 +109,7 @@ public class ChamadoPdfService {
     }
 
     // numerar paginas do historico este metodo inclui rodapes com chamado e total de paginas
-    private void adicionarRodapes(PDDocument documento, Long idChamado, PDFont fonte) throws IOException {
+    private void adicionarRodapes(PDDocument documento, UUID idChamado, PDFont fonte) throws IOException {
         for (int i = 0; i < documento.getNumberOfPages(); i++) {
             // adicionar rodape do pdf escreve o numero do chamado e a numeracao da pagina
             try (PDPageContentStream rodape = new PDPageContentStream(documento, documento.getPage(i), PDPageContentStream.AppendMode.APPEND, true, true)) {
@@ -138,14 +139,14 @@ public class ChamadoPdfService {
         private final PDFont normal;
         private final PDFont negrito;
         private final PDImageXObject logo;
-        private final Long idChamado;
+        private final UUID idChamado;
         private PDPageContentStream fluxo;
         private float y;
         private String continuacao;
         private boolean caracteresRepresentados;
 
         // preparar pagina do historico este construtor carrega fontes e logo e cria a primeira folha
-        Pagina(PDDocument documento, Long idChamado) throws IOException {
+        Pagina(PDDocument documento, UUID idChamado) throws IOException {
             this.documento = documento;
             this.idChamado = idChamado;
             normal = new PDType1Font(Standard14Fonts.FontName.HELVETICA);

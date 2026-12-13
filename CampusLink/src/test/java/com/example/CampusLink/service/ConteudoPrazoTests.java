@@ -37,13 +37,27 @@ class ConteudoPrazoTests {
         conteudos = new ConteudoService(repositorio, mock(ArquivoService.class));
         ReflectionTestUtils.setField(conteudos, "UsuarioRepository", mock(UsuarioRepository.class));
         when(repositorio.conteudoPertenceTurma(CONTEUDO, TURMA)).thenReturn(true);
+        when(repositorio.buscarStatus(CONTEUDO)).thenReturn("ativo");
+    }
+
+    // testar conteudo suspenso este teste confere que o aluno nao marca como concluido um material suspenso
+    @Test
+    void bloqueiaConclusaoDeConteudoSuspenso() throws Exception {
+        // preparar conteudo suspenso pela denuncia
+        when(repositorio.buscarStatus(CONTEUDO)).thenReturn("suspenso_denuncia");
+
+        // executar tentativa de concluir o conteudo
+        assertThrows(IllegalArgumentException.class, () -> conteudos.alterarConclusao(ALUNO, TURMA, CONTEUDO, true));
+
+        // verificar que nenhuma conclusao foi gravada
+        verify(repositorio, never()).marcarConcluido(anyLong(), anyLong());
     }
 
     // testar conclusao apos o prazo este teste confere que o aluno nao conclui conteudo cujo evento ja comecou
     @Test
     void bloqueiaConclusaoDepoisDoPrazoDoEvento() throws Exception {
         // preparar prazo encerrado no dia 05/11
-        when(repositorio.listarPrazosEncerrados(anyList(), any(LocalDateTime.class)))
+        when(repositorio.listarPrazosEncerrados(anyList(), any(LocalDateTime.class), any()))
                 .thenReturn(Map.of(CONTEUDO, LocalDateTime.of(2026, 11, 5, 19, 0)));
 
         // executar tentativa de concluir o conteudo
@@ -59,7 +73,7 @@ class ConteudoPrazoTests {
     @Test
     void permiteDesfazerConclusaoMesmoDepoisDoPrazo() throws Exception {
         // preparar prazo encerrado para o conteudo
-        when(repositorio.listarPrazosEncerrados(anyList(), any(LocalDateTime.class)))
+        when(repositorio.listarPrazosEncerrados(anyList(), any(LocalDateTime.class), any()))
                 .thenReturn(Map.of(CONTEUDO, LocalDateTime.of(2026, 11, 5, 19, 0)));
 
         // executar pedido para desmarcar o conteudo
@@ -67,7 +81,7 @@ class ConteudoPrazoTests {
 
         // verificar que a conclusao foi desfeita sem consultar o prazo
         verify(repositorio).desmarcarConcluido(ALUNO, CONTEUDO);
-        verify(repositorio, never()).listarPrazosEncerrados(anyList(), any(LocalDateTime.class));
+        verify(repositorio, never()).listarPrazosEncerrados(anyList(), any(LocalDateTime.class), any());
     }
 
     // testar conteudo de outra turma este teste confere que nao se conclui conteudo usando o id de uma turma diferente

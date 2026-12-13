@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${turma.nomeTurma}">Ambiente da turma</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link rel="stylesheet" th:href="@{/css/Geral/ambienteTurmaStyle.css(v=20261212-1)}">
+    <link rel="stylesheet" th:href="@{/css/Geral/ambienteTurmaStyle.css(v=20261212-2)}">
 </head>
 
 <body th:with="abrirModalConteudo=${abrirModalAdicionarConteudo != null and abrirModalAdicionarConteudo}">
@@ -309,10 +309,11 @@
                 </div>
 
             <div class="conteudo-card" th:each="conteudo : ${conteudos}"
-                 th:with="concluido=${session.tipoUsuario == 'aluno' and conteudosConcluidos != null and conteudosConcluidos.contains(conteudo.id)}"
+                 th:with="concluido=${session.tipoUsuario == 'aluno' and conteudosConcluidos != null and conteudosConcluidos.contains(conteudo.id)},
+                          liberado=${session.tipoUsuario != 'aluno' or conteudo.status == 'ativo'}"
                  th:classappend="${(conteudo.status == 'suspenso_denuncia' ? 'conteudo-suspenso' : '') + (concluido ? ' conteudo-concluido' : '')}"
                  th:if="${session.tipoUsuario == 'professor' or conteudo.status != 'removido'}"
-                 th:attr="data-id=${conteudo.id}, data-titulo=${conteudo.titulo}, data-url=${conteudo.url}, data-duracao=${conteudo.duracaoEstimada}">
+                 th:attr="data-id=${conteudo.id}, data-titulo=${conteudo.titulo}, data-url=${liberado ? conteudo.url : ''}, data-duracao=${conteudo.duracaoEstimada}">
 
                 <div class="conteudo-linha-principal">
                     <span class="conteudo-nome"
@@ -322,17 +323,17 @@
                         <span th:if="${conteudo.duracaoEstimada != null and !conteudo.duracaoEstimada.isBlank()}"
                               th:text="${(conteudo.duracaoEstimada matches '[0-9]+' ? conteudo.duracaoEstimada + ' min' : conteudo.duracaoEstimada)}">Tempo</span>
 
-                        <a th:if="${conteudo.url != null and !conteudo.url.isBlank()}"
+                        <a th:if="${liberado and conteudo.url != null and !conteudo.url.isBlank()}"
                            th:href="${conteudo.url}"
                            target="_blank"
                            rel="noopener noreferrer"
                            class="conteudo-link">Abrir Link</a>
 
-                        <a th:if="${arquivosPorConteudo.get(conteudo.id) != null}"
+                        <a th:if="${liberado and arquivosPorConteudo.get(conteudo.id) != null}"
                            th:href="@{/arquivos/{id}/download(id=${arquivosPorConteudo.get(conteudo.id).id})}"
                            class="conteudo-link">Baixar arquivo</a>
 
-                        <span th:if="${session.tipoUsuario == 'aluno' and conteudo.status == 'suspenso_denuncia'}"
+                        <span th:if="${conteudo.status == 'suspenso_denuncia'}"
                               class="status-conteudo status-suspenso">
                         Suspenso para análise
                     </span>
@@ -444,9 +445,9 @@
                        th:text="${conteudo.descricao}">Descrição do conteúdo</p>
 
                     <div class="conteudo-midia"
-                         th:if="${miniaturasPorConteudo.get(conteudo.id) != null}"
+                         th:if="${liberado and miniaturasPorConteudo.get(conteudo.id) != null}"
                          th:attr="data-video-id=${videoIdsPorConteudo.get(conteudo.id)}, data-book-id=${livroIdsPorConteudo.get(conteudo.id)}, data-fallback-thumbnail=${miniaturasPorConteudo.get(conteudo.id)}">
-                        <a th:href="${conteudo.url}"
+                        <a th:href="${liberado ? conteudo.url : null}"
                            target="_blank"
                            rel="noopener noreferrer"
                            class="conteudo-midia-link"
@@ -478,7 +479,11 @@
                     </div>
                 </div>
 
-                <div class="conteudo-concluido-cobertura" th:if="${concluido}">
+                <div class="conteudo-suspenso-cobertura" th:if="${conteudo.status == 'suspenso_denuncia'}">
+                    <span>Conteúdo suspenso para análise</span>
+                </div>
+
+                <div class="conteudo-concluido-cobertura" th:if="${concluido and conteudo.status != 'suspenso_denuncia'}">
                     <span class="conteudo-concluido-icone">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                              fill="none" stroke="currentColor" stroke-width="3"

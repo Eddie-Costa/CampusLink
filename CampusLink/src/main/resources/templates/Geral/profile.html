@@ -97,8 +97,6 @@
                    th:text="${'Você aceitou a versão ' + aceiteTermos.versao() + ' em ' + #temporals.format(aceiteTermos.aceitoEm(), 'dd/MM/yyyy') + ' às ' + #temporals.format(aceiteTermos.aceitoEm(), 'HH:mm') + '.'}">
                     Você aceitou a versão 1.0 em 04/11/2026 às 20:00.
                 </p>
-                <p class="profile-note" th:if="${aceiteTermos != null}"
-                   th:text="${'Código de integridade do termo aceito (SHA-256): ' + aceiteTermos.hashSha256()}">SHA-256</p>
                 <p class="profile-description">
                     Você pode revogar seu aceite a qualquer momento. Sua conta e seus dados <strong>não</strong> serão
                     excluídos, mas não será possível usar o CampusLink até aceitar os termos novamente.

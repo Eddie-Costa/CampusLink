@@ -393,50 +393,73 @@ public class TurmaRepository {
         return sugestoes;
     }
 
-    // delete turma no banco este metodo confere o proprietario e apaga os vinculos de participantes antes da turma
+    // delete turma no banco este metodo confere o proprietario e apaga eventos, vinculos e a turma numa unica transacao
     public void excluirTurma(String idTurma, String idProfessor) throws SQLException {
         String sqlVerificarProprietario = "SELECT 1 FROM public.\"TURMAS\" WHERE id = ? AND id_proprietario = ?";
         String sqlDeleteAlunoTurma = "DELETE FROM public.\"ALUNO_TURMA\" WHERE id_turma = ?";
         String sqlDeleteProfessorTurma = "DELETE FROM public.\"PROFESSOR_TURMA\" WHERE id_turma = ?";
+        // apagar materiais dos eventos antes dos eventos porque o banco nao remove esses vinculos sozinho
+        String sqlDeleteEventoConteudo = "DELETE FROM public.\"EVENTO_CONTEUDO\" WHERE id_evento IN (SELECT id FROM public.\"EVENTOS\" WHERE id_turma = ?)";
+        String sqlDeleteEventos = "DELETE FROM public.\"EVENTOS\" WHERE id_turma = ?";
         String sqlDeleteTurma = "DELETE FROM public.\"TURMAS\" WHERE id = ?";
 
-        // delete turma tenta conferir o proprietario e apagar os vinculos e a turma
+        // delete turma tenta conferir o proprietario e apagar eventos, vinculos e a turma; falha em qualquer passo desfaz tudo
         try (Connection conn = dataSource.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
 
-            // conferir proprietario da turma consulta a turma pelo codigo do professor
-            try (PreparedStatement stmtVerificar = conn.prepareStatement(sqlVerificarProprietario)) {
-                stmtVerificar.setLong(1, Long.parseLong(idTurma));
-                stmtVerificar.setLong(2, Long.parseLong(idProfessor));
+                // conferir proprietario da turma consulta a turma pelo codigo do professor
+                try (PreparedStatement stmtVerificar = conn.prepareStatement(sqlVerificarProprietario)) {
+                    stmtVerificar.setLong(1, Long.parseLong(idTurma));
+                    stmtVerificar.setLong(2, Long.parseLong(idProfessor));
 
-                // ler permissao para delete turma abre o resultado da consulta do proprietario
-                try (ResultSet rs = stmtVerificar.executeQuery()) {
-                    // bloquear delete turma avisa quando a turma nao pertence ao professor
-                    if (!rs.next()) {
-                        throw new SQLException("Você não é o proprietário desta turma.");
+                    // ler permissao para delete turma abre o resultado da consulta do proprietario
+                    try (ResultSet rs = stmtVerificar.executeQuery()) {
+                        // bloquear delete turma avisa quando a turma nao pertence ao professor
+                        if (!rs.next()) {
+                            throw new SQLException("Você não é o proprietário desta turma.");
+                        }
                     }
                 }
-            }
 
-            // delete alunos da turma apaga os vinculos dos alunos com a turma
-            try (PreparedStatement stmtAlunoTurma = conn.prepareStatement(sqlDeleteAlunoTurma)) {
-                stmtAlunoTurma.setLong(1, Long.parseLong(idTurma));
-                stmtAlunoTurma.executeUpdate();
-            }
-
-            // delete professores da turma apaga os vinculos dos professores com a turma
-            try (PreparedStatement stmtProfessorTurma = conn.prepareStatement(sqlDeleteProfessorTurma)) {
-                stmtProfessorTurma.setLong(1, Long.parseLong(idTurma));
-                stmtProfessorTurma.executeUpdate();
-            }
-
-            // delete cadastro da turma executa a exclusao pelo codigo informado
-            try (PreparedStatement stmtTurma = conn.prepareStatement(sqlDeleteTurma)) {
-                stmtTurma.setLong(1, Long.parseLong(idTurma));
-
-                // conferir delete turma avisa quando nenhuma turma foi apagada
-                if (stmtTurma.executeUpdate() == 0) {
-                    throw new SQLException("Nenhuma turma foi removida.");
+                // delete alunos da turma apaga os vinculos dos alunos com a turma
+                try (PreparedStatement stmtAlunoTurma = conn.prepareStatement(sqlDeleteAlunoTurma)) {
+                    stmtAlunoTurma.setLong(1, Long.parseLong(idTurma));
+                    stmtAlunoTurma.executeUpdate();
                 }
+
+                // delete professores da turma apaga os vinculos dos professores com a turma
+                try (PreparedStatement stmtProfessorTurma = conn.prepareStatement(sqlDeleteProfessorTurma)) {
+                    stmtProfessorTurma.setLong(1, Long.parseLong(idTurma));
+                    stmtProfessorTurma.executeUpdate();
+                }
+
+                // delete eventos da turma apaga os materiais e depois os eventos cadastrados para ela
+                try (PreparedStatement stmtEventoConteudo = conn.prepareStatement(sqlDeleteEventoConteudo)) {
+                    stmtEventoConteudo.setLong(1, Long.parseLong(idTurma));
+                    stmtEventoConteudo.executeUpdate();
+                }
+                try (PreparedStatement stmtEventos = conn.prepareStatement(sqlDeleteEventos)) {
+                    stmtEventos.setLong(1, Long.parseLong(idTurma));
+                    stmtEventos.executeUpdate();
+                }
+
+                // delete cadastro da turma executa a exclusao pelo codigo informado
+                try (PreparedStatement stmtTurma = conn.prepareStatement(sqlDeleteTurma)) {
+                    stmtTurma.setLong(1, Long.parseLong(idTurma));
+
+                    // conferir delete turma avisa quando nenhuma turma foi apagada
+                    if (stmtTurma.executeUpdate() == 0) {
+                        throw new SQLException("Nenhuma turma foi removida.");
+                    }
+                }
+
+                conn.commit();
+            } catch (SQLException | RuntimeException e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                conn.setAutoCommit(true);
             }
         }
     }

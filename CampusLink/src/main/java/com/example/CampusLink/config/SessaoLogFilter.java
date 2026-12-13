@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpSession;
 import org.slf4j.MDC;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -75,6 +76,14 @@ public class SessaoLogFilter extends OncePerRequestFilter {
                         && ("aluno".equals(perfil) || "professor".equals(perfil) || "admin".equals(perfil))) {
                     MDC.put(perfil, email);
                 }
+            }
+
+            // recusar ip suspeito devolve 429 a quem nao esta logado e passou do limite de pedidos no minuto
+            if (usuarioId == null && auditoria.ipBloqueado(request.getRemoteAddr())) {
+                response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+                response.setContentType("text/plain;charset=UTF-8");
+                response.getWriter().write("Muitas requisições deste endereço. Tente novamente em instantes.");
+                return;
             }
 
             // guardar contexto deixa ip rota e perfil disponiveis para os eventos de negocio gravados durante o pedido

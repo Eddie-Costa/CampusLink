@@ -7,7 +7,6 @@ import com.example.CampusLink.repository.TurmaRepository;
 import com.example.CampusLink.repository.UsuarioRepository;
 import com.example.CampusLink.dto.ConteudoDTO;
 import com.example.CampusLink.service.ConteudoService;
-import com.example.CampusLink.service.DenunciaService;
 import jakarta.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,13 +48,11 @@ public class MeusConteudosController {
     private static final Logger logger = LoggerFactory.getLogger(MeusConteudosController.class);
 
     private final ConteudoService conteudoService;
-    private final DenunciaService denunciaService;
     private final ProfessorRepository professorRepository;
 
-    // preparar meus conteudos este construtor recebe as consultas de materiais denuncias e professor
-    public MeusConteudosController(ConteudoService conteudoService, DenunciaService denunciaService, ProfessorRepository professorRepository) {
+    // preparar meus conteudos este construtor recebe as consultas de materiais e professor
+    public MeusConteudosController(ConteudoService conteudoService, ProfessorRepository professorRepository) {
         this.conteudoService = conteudoService;
-        this.denunciaService = denunciaService;
         this.professorRepository = professorRepository;
     }
 
@@ -105,12 +102,6 @@ public class MeusConteudosController {
             Long idProfessor = Long.parseLong(idProfessorTexto);
             List<ConteudoDTO> conteudos = conteudoService.listarPorProfessorPaginado(idProfessor, pagina, busca, status);
             int totalFiltrados = conteudoService.contarFiltradosPorProfessor(idProfessor, busca, status);
-
-
-            for (ConteudoDTO conteudo : conteudos) {
-                List<String> alunosDenunciaram = denunciaService.listarNomesAlunos(conteudo.getId());
-                conteudo.setAlunosDenunciaram(alunosDenunciaram);
-            }
 
             model.addAttribute("conteudos", conteudos);
             // listar turmas do professor permite escolher em quais turmas cada conteudo aparece

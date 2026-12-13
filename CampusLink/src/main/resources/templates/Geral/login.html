@@ -46,7 +46,7 @@
                 Sua conta foi excluída e suas sessões foram encerradas.
             </div>
             <div th:if="${mensagemDeErro != null}" class="acesso-aviso acesso-aviso-erro" role="alert" th:text="${mensagemDeErro}">
-                E-mail ou senha inválidos.
+                E-mail ou senha inválidos, ou conta desativada.
             </div>
 
             <form th:action="@{/login}" th:object="${login}" method="post" class="acesso-form" novalidate data-submit-once>

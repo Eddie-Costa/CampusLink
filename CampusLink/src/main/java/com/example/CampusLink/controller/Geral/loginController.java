@@ -31,7 +31,8 @@ import java.util.Map;
 public class loginController {
 
     private static final String TELA_LOGIN = "Geral/login";
-    private static final String CREDENCIAIS_INVALIDAS = "E-mail ou senha inválidos.";
+    // conta desativada cai nesta mensagem de proposito: nao revela se o e-mail existe
+    private static final String CREDENCIAIS_INVALIDAS = "E-mail ou senha inválidos, ou conta desativada.";
 
     @Value("${campuslink.twofa.enabled:true}")
     private boolean twoFactorEnabled;

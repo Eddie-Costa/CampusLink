@@ -600,7 +600,8 @@ function preencherItemResultado(item, miniaturaUrl, classeMiniatura, titulo, det
     if (miniaturaUrl) {
         miniatura = document.createElement('img');
         miniatura.className = classeMiniatura;
-        miniatura.src = miniaturaUrl;
+        // mesmo motivo da previa: http e bloqueado pela politica de conteudo numa pagina https
+        miniatura.src = miniaturaUrl.replace(/^http:/i, 'https:');
         miniatura.alt = '';
     } else {
         miniatura = document.createElement('div');
@@ -636,7 +637,8 @@ function mostrarPreviaConteudo(container, titulo, detalhes, thumbnailUrl, tipo) 
         const thumbnail = document.createElement('img');
         thumbnail.className = 'conteudo-selecionado-thumbnail' +
             (tipo === 'livro' ? ' conteudo-selecionado-thumbnail-livro' : '');
-        thumbnail.src = thumbnailUrl;
+        // a api do Google Books devolve http, que o navegador bloqueia numa pagina https
+        thumbnail.src = thumbnailUrl.replace(/^http:/i, 'https:');
         thumbnail.alt = '';
         previa.appendChild(thumbnail);
     }
@@ -747,6 +749,16 @@ document.addEventListener('DOMContentLoaded', function () {
         selectTipo.value = 'LINK';
         selectTipo.addEventListener('change', atualizarCamposVisiveis);
         atualizarCamposVisiveis();
+
+        // abrir o cadastro sempre comeca limpo, sem a ultima busca, arquivo ou tipo anterior
+        document.getElementById('adicionarConteudoModal')?.addEventListener('show.bs.modal', function () {
+            this.querySelector('form').reset();
+            document.getElementById('resultadosYoutube').innerHTML = '';
+            document.getElementById('resultadosGoogleBooks').innerHTML = '';
+            selectTipo.value = 'LINK';
+            atualizarCamposVisiveis();
+            document.getElementById('descricao').dispatchEvent(new Event('input'));
+        });
     }
 
 

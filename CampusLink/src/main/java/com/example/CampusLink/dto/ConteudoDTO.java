@@ -60,6 +60,4 @@ public class ConteudoDTO {
     private boolean revisaoSolicitada;
 
     private OffsetDateTime revisaoSolicitadaEm;
-
-    private List<String> alunosDenunciaram = new ArrayList<>();
 }

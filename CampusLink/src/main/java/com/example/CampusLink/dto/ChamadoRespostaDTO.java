@@ -1,6 +1,7 @@
 // dados de resposta organiza as mensagens do atendimento
 package com.example.CampusLink.dto;
 
+import java.util.UUID;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -14,7 +15,7 @@ import java.time.OffsetDateTime;
 public class ChamadoRespostaDTO {
 
     private Long id;
-    private Long idChamado;
+    private UUID idChamado;
     private Long idAdminUsuario;
     private Long idUsuario;
     private String tipoAutor;

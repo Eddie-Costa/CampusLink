@@ -1,6 +1,7 @@
 // banco de chamados centraliza pedidos e mensagens de atendimento
 package com.example.CampusLink.repository;
 
+import java.util.UUID;
 import com.example.CampusLink.dto.ChamadoDTO;
 import com.example.CampusLink.dto.ChamadoRespostaDTO;
 import com.example.CampusLink.dto.DadosUsuarioDTO;
@@ -60,11 +61,11 @@ public class ChamadoRepository {
     }
 
     // cadastrar chamado no banco este metodo grava assunto descricao e usuario e retorna o identificador
-    public Long inserir(Long idUsuario, String assunto, String descricao) {
+    public UUID inserir(Long idUsuario, String assunto, String descricao) {
         return jdbcTemplate.queryForObject("""
                 INSERT INTO public."CHAMADOS" (id_usuario, assunto, descricao)
                 VALUES (?, ?, ?) RETURNING id
-                """, Long.class, idUsuario, assunto, descricao);
+                """, UUID.class, idUsuario, assunto, descricao);
     }
 
     // listar chamados do titular no banco este metodo consulta os pedidos do usuario do mais recente ao mais antigo
@@ -93,12 +94,12 @@ public class ChamadoRepository {
     public static final int CHAMADOS_POR_PAGINA = 20;
 
     // buscar chamado do titular este metodo consulta o pedido sem reservar o registro para alteracao
-    public ChamadoDTO buscarDoUsuario(Long id, Long idUsuario) {
+    public ChamadoDTO buscarDoUsuario(UUID id, Long idUsuario) {
         return buscarDoUsuario(id, idUsuario, false);
     }
 
     // buscar chamado do titular com reserva este metodo confere a autoria e pode proteger o registro durante a gravacao
-    public ChamadoDTO buscarDoUsuario(Long id, Long idUsuario, boolean bloquear) {
+    public ChamadoDTO buscarDoUsuario(UUID id, Long idUsuario, boolean bloquear) {
         String sql = SQL_CHAMADOS + " WHERE c.id = ? AND c.id_usuario = ?";
         // reservar chamado do usuario bloqueia alteracoes concorrentes quando a operacao exige exclusividade
         if (bloquear) sql += " FOR UPDATE OF c";
@@ -108,7 +109,7 @@ public class ChamadoRepository {
     }
 
     // buscar chamado por identificador este metodo consulta o pedido e pode reserva lo para alteracao
-    public ChamadoDTO buscarPorId(Long id, boolean bloquear) {
+    public ChamadoDTO buscarPorId(UUID id, boolean bloquear) {
         String sql = SQL_CHAMADOS + " WHERE c.id = ?";
         // reservar chamado pelo codigo bloqueia alteracoes concorrentes quando solicitado
         if (bloquear) sql += " FOR UPDATE OF c";
@@ -117,7 +118,7 @@ public class ChamadoRepository {
     }
 
     // listar respostas do chamado este metodo consulta as mensagens em ordem de envio com os nomes dos autores
-    public List<ChamadoRespostaDTO> listarRespostas(Long idChamado) {
+    public List<ChamadoRespostaDTO> listarRespostas(UUID idChamado) {
         return jdbcTemplate.query("""
                 SELECT r.*, COALESCE(u.nome, CASE WHEN r.tipo_autor = 'admin'
                     THEN 'Administrador removido' ELSE 'Usuário removido' END) AS nome_autor
@@ -127,7 +128,7 @@ public class ChamadoRepository {
                 """, (rs, linha) -> {
             ChamadoRespostaDTO resposta = new ChamadoRespostaDTO();
             resposta.setId(rs.getLong("id"));
-            resposta.setIdChamado(rs.getLong("id_chamado"));
+            resposta.setIdChamado(rs.getObject("id_chamado", UUID.class));
             resposta.setIdAdminUsuario(rs.getObject("id_admin_usuario", Long.class));
             resposta.setIdUsuario(rs.getObject("id_usuario", Long.class));
             resposta.setTipoAutor(rs.getString("tipo_autor"));
@@ -139,7 +140,7 @@ public class ChamadoRepository {
     }
 
     // gravar resposta administrativa este metodo salva a mensagem e marca o chamado como respondido
-    public void inserirResposta(Long idChamado, Long idAdmin, String resposta) {
+    public void inserirResposta(UUID idChamado, Long idAdmin, String resposta) {
         jdbcTemplate.update("""
                 INSERT INTO public."CHAMADO_RESPOSTAS" (id_chamado, id_admin_usuario, resposta, tipo_autor, created_at)
                 VALUES (?, ?, ?, 'admin', clock_timestamp())
@@ -148,7 +149,7 @@ public class ChamadoRepository {
     }
 
     // gravar mensagem do titular este metodo salva a mensagem e marca o chamado como aberto
-    public void inserirMensagemUsuario(Long idChamado, Long idUsuario, String mensagem) {
+    public void inserirMensagemUsuario(UUID idChamado, Long idUsuario, String mensagem) {
         jdbcTemplate.update("""
                 INSERT INTO public."CHAMADO_RESPOSTAS" (id_chamado, id_usuario, resposta, tipo_autor, created_at)
                 VALUES (?, ?, ?, 'usuario', clock_timestamp())
@@ -157,7 +158,7 @@ public class ChamadoRepository {
     }
 
     // concluir chamado no banco este metodo grava a situacao a data e o administrador responsavel
-    public void concluir(Long idChamado, Long idAdmin) {
+    public void concluir(UUID idChamado, Long idAdmin) {
         jdbcTemplate.update("""
                 UPDATE public."CHAMADOS"
                 SET status = 'concluido', concluido_em = clock_timestamp(), id_admin_conclusao = ?
@@ -168,7 +169,7 @@ public class ChamadoRepository {
     // montar dados do chamado este metodo organiza o pedido consultado com os dados do titular
     private ChamadoDTO montarChamado(ResultSet rs) throws SQLException {
         ChamadoDTO chamado = new ChamadoDTO();
-        chamado.setId(rs.getLong("id"));
+        chamado.setId(rs.getObject("id", UUID.class));
         chamado.setIdUsuario(rs.getLong("id_usuario"));
         chamado.setAssunto(rs.getString("assunto"));
         chamado.setDescricao(rs.getString("descricao"));

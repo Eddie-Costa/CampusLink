@@ -84,20 +84,17 @@ class DenunciaRepositoryTests {
         assertEquals(0, alunos);
     }
 
-    // testar detalhes das denuncias este teste confere nomes dos alunos lista e atualizacao das pendentes
+    // testar detalhes das denuncias este teste confere motivo lista e atualizacao das pendentes sem expor o aluno
     @Test
     void listaEAtualizaDenunciasDoConteudo() throws SQLException {
-        // preparar denuncia com aluno
-        banco.quandoConsultar("SELECT DISTINCT u.\"nome\"", linha("nome", "Ana"));
-        banco.quandoConsultar("AS nome_aluno", linha("id", 3L, "motivo", "Ofensivo", "nome_aluno", "Ana", "created_at", LocalDateTime.now()));
+        // preparar denuncia do conteudo
+        banco.quandoConsultar("SELECT d.*", linha("id", 3L, "motivo", "Ofensivo", "created_at", LocalDateTime.now()));
 
-        // executar consultas e atualizacao
-        List<String> nomes = denuncias.listarNomesAlunosPorConteudo(10L);
+        // executar consulta e atualizacao
         List<DenunciaDTO> lista = denuncias.listarPorConteudo(10L);
         denuncias.atualizarStatusPorConteudo(10L, "aceita");
 
         // verificar dados e atualizacao apenas das pendentes
-        assertEquals(List.of("Ana"), nomes);
         assertEquals("Ofensivo", lista.get(0).getMotivo());
         assertEquals(List.of("aceita", 10L), banco.ultimo("UPDATE public.\"DENUNCIAS\"").valores());
     }
@@ -107,8 +104,8 @@ class DenunciaRepositoryTests {
     void listaDenunciasDeVariosConteudosDeUmaVez() throws SQLException {
         // preparar duas denuncias de conteudos diferentes
         banco.quandoConsultar("ANY(?)",
-                linha("id", 3L, "id_conteudo", 10L, "motivo", "Ofensivo", "nome_aluno", "Ana"),
-                linha("id", 4L, "id_conteudo", 11L, "motivo", "Link quebrado", "nome_aluno", "Bia"));
+                linha("id", 3L, "id_conteudo", 10L, "motivo", "Ofensivo"),
+                linha("id", 4L, "id_conteudo", 11L, "motivo", "Link quebrado"));
 
         // executar consulta da pagina e consulta vazia
         Map<Long, List<DenunciaDTO>> porConteudo = denuncias.listarPorConteudos(List.of(10L, 11L));
@@ -116,7 +113,7 @@ class DenunciaRepositoryTests {
 
         // verificar agrupamento e que a lista vazia nao consulta o banco
         assertEquals("Ofensivo", porConteudo.get(10L).get(0).getMotivo());
-        assertEquals("Bia", porConteudo.get(11L).get(0).getNomeAluno());
+        assertEquals("Link quebrado", porConteudo.get(11L).get(0).getMotivo());
         assertTrue(vazio.isEmpty());
         assertEquals(1, banco.comandos().stream().filter(c -> c.sql().contains("ANY(?)")).count());
     }

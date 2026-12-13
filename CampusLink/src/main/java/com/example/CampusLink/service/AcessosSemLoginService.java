@@ -22,6 +22,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -38,6 +39,8 @@ public class AcessosSemLoginService {
     static final int MAXIMO_EVENTOS_POR_IP = 20;
     static final int MAXIMO_ROTAS = 20;
     static final String OUTROS_IPS = "outros";
+    // enderecos do proprio computador nunca sao bloqueados, para o desenvolvedor nao se trancar fora
+    private static final Set<String> LOCAIS = Set.of("127.0.0.1", "0:0:0:0:0:0:0:1", "::1");
     private static final String OUTRAS_ROTAS = "outras rotas";
     private static final Logger logger = LoggerFactory.getLogger(AcessosSemLoginService.class);
 
@@ -74,6 +77,13 @@ public class AcessosSemLoginService {
         // limitar rotas junta as rotas alem do limite para um robo nao encher a memoria com enderecos aleatorios
         String chave = contador.rotas.containsKey(rota) || contador.rotas.size() < MAXIMO_ROTAS ? rota : OUTRAS_ROTAS;
         contador.rotas.computeIfAbsent(chave, r -> new AtomicInteger()).incrementAndGet();
+    }
+
+    // bloquear ip recusa o pedido de quem passou do limite no minuto atual, menos o proprio computador
+    public boolean bloqueado(String ip) {
+        if (LOCAIS.contains(ip) || OUTROS_IPS.equals(ip)) return false;
+        Contador contador = janela.get().ips.get(ip);
+        return contador != null && contador.requisicoes.get() >= LIMITE_SUSPEITO;
     }
 
     // registrar evento este metodo grava um evento de seguranca respeitando o limite por ip a cada minuto

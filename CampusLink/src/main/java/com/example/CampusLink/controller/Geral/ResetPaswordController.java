@@ -79,6 +79,8 @@ public class ResetPaswordController {
         // esconder contas inexistentes mostra a mesma tela do codigo sem enviar email para quem nao tem cadastro
         if (UsuarioRepository.buscarPorTipoUsuario(email) == null) {
             logger.info("Pedido de reset de senha para email sem cadastro");
+            // iniciar a espera sem enviar email deixa a tela igual a de conta cadastrada
+            TwoFactorService.gerarCodigoSeLiberado(email);
             return "redirect:/verificar";
         }
 

@@ -22,5 +22,4 @@ public class DenunciaDTO {
     private String motivo;
     private String status;
     private OffsetDateTime createdAt;
-    private String nomeAluno;
 }

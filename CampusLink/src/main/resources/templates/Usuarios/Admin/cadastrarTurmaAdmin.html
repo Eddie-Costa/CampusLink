@@ -39,7 +39,8 @@
 
         <section class="cadastrar-turma-admin-card">
 
-            <form th:action="@{/admin/turmas/cadastrar}" th:object="${turma}" method="post">
+            <!-- novalidate deixa o servidor mostrar o erro do campo, em vez do balao nativo do navegador -->
+            <form th:action="@{/admin/turmas/cadastrar}" th:object="${turma}" method="post" novalidate>
 
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 

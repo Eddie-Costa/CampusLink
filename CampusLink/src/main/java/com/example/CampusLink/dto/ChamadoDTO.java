@@ -1,6 +1,7 @@
 // dados de chamado organiza o pedido de ajuda e sua conversa
 package com.example.CampusLink.dto;
 
+import java.util.UUID;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -15,7 +16,7 @@ import java.util.List;
 @Setter
 public class ChamadoDTO {
 
-    private Long id;
+    private UUID id;
     private Long idUsuario;
 
     @NotBlank(message = "O assunto é obrigatório")

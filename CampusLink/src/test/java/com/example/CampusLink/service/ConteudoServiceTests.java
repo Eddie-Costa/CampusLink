@@ -15,6 +15,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -159,7 +160,7 @@ class ConteudoServiceTests {
         boolean removeu = conteudos.removerConteudoProfessor(10L, 4L);
         boolean reabriu = conteudos.reabrir(10L, 4L, 1L);
         boolean pediu = conteudos.solicitarRevisao(10L, 4L);
-        when(repositorio.reabrir(10L, 4L, 1L)).thenReturn(true);
+        when(repositorio.reabrir(eq(10L), eq(4L), eq(1L), any(LocalDateTime.class))).thenReturn(true);
         when(repositorio.solicitarRevisao(10L, 4L)).thenReturn(true);
 
         // verificar respostas e nova tentativa aceita
@@ -177,7 +178,8 @@ class ConteudoServiceTests {
         ConteudoDTO editado = conteudo("1h");
         editado.setUrl("https://site.com");
         when(repositorio.conteudoPertenceTurma(10L, 1L)).thenReturn(true);
-        when(repositorio.listarPrazosEncerrados(any(), any())).thenReturn(Map.of());
+        when(repositorio.buscarStatus(10L)).thenReturn("ativo");
+        when(repositorio.listarPrazosEncerrados(any(), any(), any())).thenReturn(Map.of());
 
         // executar edicao e conclusao
         conteudos.atualizar(editado);

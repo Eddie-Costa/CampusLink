@@ -164,56 +164,14 @@ public class DenunciaRepository {
         }
     }
 
-    // listar autores das denuncias este metodo consulta os nomes dos alunos sem repeticao
-    public List<String> listarNomesAlunosPorConteudo(Long idConteudo) throws SQLException {
-
-        List<String> alunos = new ArrayList<>();
-
-        String sql = """
-                SELECT DISTINCT u."nome"
-                FROM public."DENUNCIAS" d
-                INNER JOIN public."ALUNOS" a
-                    ON a."id" = d."id_aluno"
-                INNER JOIN public."USUARIOS" u
-                    ON u."id" = a."id_usuario"
-                WHERE d."id_conteudo" = ?
-                ORDER BY u."nome"
-                """;
-
-        // consultar autores das denuncias busca os nomes pelo conteudo e converte falhas
-        try {
-            jdbcTemplate.execute(sql, (PreparedStatementCallback<Void>) stmt -> {
-
-                stmt.setLong(1, idConteudo);
-
-                // ler nomes dos denunciantes preenche a lista de alunos e fecha a consulta
-                try (ResultSet rs = stmt.executeQuery()) {
-
-                    while (rs.next()) {
-                        alunos.add(rs.getString("nome"));
-                    }
-                }
-                return null;
-            });
-        } catch (DataAccessException e) {
-            throw converterErro(e);
-        }
-
-        return alunos;
-    }
-
     // listar denuncias do material este metodo consulta motivos situacoes e nomes dos alunos
     public List<DenunciaDTO> listarPorConteudo(Long idConteudo) throws SQLException {
 
         List<DenunciaDTO> denuncias = new ArrayList<>();
 
         String sql = """
-                SELECT d.*, u."nome" AS nome_aluno
+                SELECT d.*
                 FROM public."DENUNCIAS" d
-                LEFT JOIN public."ALUNOS" a
-                    ON a."id" = d."id_aluno"
-                LEFT JOIN public."USUARIOS" u
-                    ON u."id" = a."id_usuario"
                 WHERE d."id_conteudo" = ?
                 ORDER BY d."created_at" DESC
                 """;
@@ -250,12 +208,8 @@ public class DenunciaRepository {
         }
 
         String sql = """
-                SELECT d.*, u."nome" AS nome_aluno
+                SELECT d.*
                 FROM public."DENUNCIAS" d
-                LEFT JOIN public."ALUNOS" a
-                    ON a."id" = d."id_aluno"
-                LEFT JOIN public."USUARIOS" u
-                    ON u."id" = a."id_usuario"
                 WHERE d."id_conteudo" = ANY(?)
                 ORDER BY d."id_conteudo", d."created_at" DESC
                 """;
@@ -282,7 +236,6 @@ public class DenunciaRepository {
         denuncia.setIdProfessor(rs.getLong("id_professor"));
         denuncia.setMotivo(rs.getString("motivo"));
         denuncia.setStatus(rs.getString("status"));
-        denuncia.setNomeAluno(rs.getString("nome_aluno"));
         Timestamp createdAt = rs.getTimestamp("created_at");
 
         // preencher data do relato inclui a data de criacao quando ela existe

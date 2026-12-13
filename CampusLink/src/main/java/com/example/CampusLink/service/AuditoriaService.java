@@ -106,6 +106,11 @@ public class AuditoriaService {
         registrar(request, response, sessaoLogId, perfil, usuarioId, null);
     }
 
+    // ip bloqueado informa se o endereco passou do limite de pedidos sem login neste minuto
+    public boolean ipBloqueado(String ip) {
+        return semLogin.bloqueado(ip);
+    }
+
     // registrar requisicao este metodo separa quem esta logado de quem nao esta e descreve a acao em portugues
     // logado: escritas erros e tentativas sem login vao para o historico da sessao com o controller e a operacao que atenderam
     // sem login: todo pedido entra na contagem por ip e os eventos de seguranca vao para a tabela de acessos sem login

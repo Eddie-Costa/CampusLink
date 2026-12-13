@@ -71,6 +71,22 @@ class AcessosSemLoginServiceTests {
         assertFalse(porIp.get("10.0.0.1").suspeito());
     }
 
+    // testar bloqueio este teste confere que o ip do limite fica bloqueado, menos o localhost
+    @Test
+    void ipNoLimiteFicaBloqueadoExcetoLocalhost() {
+        // preparar
+        for (int i = 0; i < AcessosSemLoginService.LIMITE_SUSPEITO; i++) {
+            acessos.contar("10.0.0.9", "robo", "/login", 200);
+            acessos.contar("127.0.0.1", "dev", "/login", 200);
+        }
+
+        // verificar
+        assertTrue(acessos.bloqueado("10.0.0.9"));
+        assertFalse(acessos.bloqueado("127.0.0.1"));
+        assertFalse(acessos.bloqueado("::1"));
+        assertFalse(acessos.bloqueado("10.0.0.1"));
+    }
+
     // testar novo minuto este teste confere que depois de gravar a contagem recomeca do zero
     @Test
     void contagemRecomecaAposGravarOMinuto() throws Exception {

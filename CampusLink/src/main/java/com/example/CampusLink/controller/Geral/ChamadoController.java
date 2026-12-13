@@ -2,6 +2,7 @@
 
 package com.example.CampusLink.controller.Geral;
 
+import java.util.UUID;
 import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.dto.ChamadoDTO;
 import com.example.CampusLink.dto.ChamadoRespostaDTO;
@@ -99,7 +100,7 @@ public class ChamadoController {
 
     // buscar detalhes do chamado este metodo abre o pedido do usuario com o campo de resposta
     @GetMapping("/meus-chamados/{id}")
-    public String detalhes(@PathVariable Long id, HttpSession session, Model model) {
+    public String detalhes(@PathVariable UUID id, HttpSession session, Model model) {
         DadosUsuarioDTO usuario = acessoService.usuarioDaSessao(session);
         // proteger detalhes de chamado exige login para abrir a conversa
         if (usuario == null) return "redirect:/login";
@@ -112,7 +113,7 @@ public class ChamadoController {
     // responder chamado pelo formulario este metodo valida e salva a mensagem do usuario
     @Auditoria(operacao = "ResponderChamado", sucesso = "Chamado {id} respondido pelo usuário id {usuario}", falha = "Falha ao responder o chamado {id}")
     @PostMapping("/meus-chamados/{id}/responder")
-    public String responder(@PathVariable Long id, @Valid @ModelAttribute("resposta") ChamadoRespostaDTO formulario,
+    public String responder(@PathVariable UUID id, @Valid @ModelAttribute("resposta") ChamadoRespostaDTO formulario,
                             BindingResult erros, HttpSession session, Model model) {
         DadosUsuarioDTO usuario = acessoService.usuarioDaSessao(session);
         // proteger resposta de chamado exige login antes de responder
@@ -135,7 +136,7 @@ public class ChamadoController {
     // consultar conversa do usuario este metodo devolve o chamado atualizado sem guardar copia no navegador
     @GetMapping("/meus-chamados/{id}/conversa")
     @ResponseBody
-    public ResponseEntity<ChamadoDTO> conversa(@PathVariable Long id, HttpSession session) {
+    public ResponseEntity<ChamadoDTO> conversa(@PathVariable UUID id, HttpSession session) {
         DadosUsuarioDTO usuario = acessoService.usuarioDaSessao(session);
         // proteger consulta da conversa recusa o acesso sem usuario autenticado
         if (usuario == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
@@ -146,7 +147,7 @@ public class ChamadoController {
     @Auditoria(operacao = "EnviarMensagemChamado", sucesso = "Mensagem enviada no chamado {id} pelo usuário id {usuario}", falha = "Falha ao enviar mensagem no chamado {id}")
     @PostMapping("/meus-chamados/{id}/mensagens")
     @ResponseBody
-    public ResponseEntity<ChamadoDTO> enviarMensagem(@PathVariable Long id, @RequestParam String resposta, HttpSession session) {
+    public ResponseEntity<ChamadoDTO> enviarMensagem(@PathVariable UUID id, @RequestParam String resposta, HttpSession session) {
         DadosUsuarioDTO usuario = acessoService.usuarioDaSessao(session);
         // proteger envio da conversa recusa mensagens de uma sessao sem usuario reconhecido
         if (usuario == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);

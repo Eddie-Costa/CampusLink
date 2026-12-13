@@ -25,7 +25,6 @@
             <p class="aceite-meta" th:text="${'Versão ' + termo.versao() + ' · publicada em ' + #temporals.format(termo.publicadoEm(), 'dd/MM/yyyy')}">
                 Versão 1.0 · publicada em 28/09/2026
             </p>
-            <p class="aceite-meta" th:text="${'Código de integridade (SHA-256): ' + termo.hashSha256()}">SHA-256</p>
         </div>
     </div>
 

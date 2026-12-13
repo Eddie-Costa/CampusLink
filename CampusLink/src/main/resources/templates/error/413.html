@@ -1,0 +1,29 @@
+<!-- arquivo grande informa o limite de envio e oferece volta para as turmas -->
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arquivo muito grande | CampusLink</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/Geral/chamados.css(v=20261112-1)}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: nav}"></div>
+<main class="chamados-page chamados-form-page">
+    <!-- o tamanho e marcado pelo LimiteUploadFilter antes da recusa -->
+    <section class="chamados-card" role="alert" th:with="bytes=${tamanhoEnvio}">
+        <h1>O arquivo enviado é muito grande</h1>
+        <p th:if="${bytes != null and bytes > 0}">
+            O envio tem <span th:text="${#numbers.formatDecimal(bytes / 1048576.0, 1, 1)}">0</span> MB.
+            O limite é de 50 MB por arquivo. Reduza o tamanho ou envie um arquivo menor.
+        </p>
+        <p th:unless="${bytes != null and bytes > 0}">
+            O limite é de 50 MB por arquivo. Reduza o tamanho ou envie um arquivo menor.
+        </p>
+        <a th:href="@{/turmas}" class="btn btn-primary">Voltar para minhas turmas</a>
+    </section>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

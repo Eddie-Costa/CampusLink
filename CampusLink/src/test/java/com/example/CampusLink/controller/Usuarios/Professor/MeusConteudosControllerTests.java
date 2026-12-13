@@ -6,7 +6,6 @@ import com.example.CampusLink.repository.ProfessorRepository;
 import com.example.CampusLink.repository.TurmaRepository;
 import com.example.CampusLink.repository.UsuarioRepository;
 import com.example.CampusLink.service.ConteudoService;
-import com.example.CampusLink.service.DenunciaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpSession;
@@ -46,16 +45,14 @@ class MeusConteudosControllerTests {
     @BeforeEach
     void preparar() throws SQLException {
         conteudos = mock(ConteudoService.class);
-        DenunciaService denuncias = mock(DenunciaService.class);
         professores = mock(ProfessorRepository.class);
         turmas = mock(TurmaRepository.class);
-        controlador = new MeusConteudosController(conteudos, denuncias, professores);
+        controlador = new MeusConteudosController(conteudos, professores);
         ReflectionTestUtils.setField(controlador, "UsuarioRepository", mock(UsuarioRepository.class));
         ReflectionTestUtils.setField(controlador, "turmaRepository", turmas);
         modelo = new ExtendedModelMap();
         when(professores.buscarPorIDProfessor(PROFESSOR)).thenReturn("4");
         when(professores.buscarPorIDProfessor("sem@teste.com")).thenReturn(" ");
-        when(denuncias.listarNomesAlunos(anyLong())).thenReturn(List.of("Ana"));
         when(conteudos.contarPorProfessor(4L)).thenReturn(Map.of("totalConteudos", 12, "totalAtivos", 9, "totalSuspensos", 2, "totalRemovidos", 1));
     }
 
@@ -88,7 +85,6 @@ class MeusConteudosControllerTests {
         assertEquals("Arquivo", exibicao.get(6L));
         assertEquals("Texto", exibicao.get(7L));
         assertEquals("Link", exibicao.get(10L));
-        assertEquals(List.of("Ana"), pagina.get(0).getAlunosDenunciaram());
     }
 
     // testar carregamento parcial este teste confere o bloco devolvido ao rolar a pagina e a situacao invalida trocada por todos

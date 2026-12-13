@@ -64,20 +64,23 @@ public class DashboardRepository {
     // o ultimo prazo de cada material e calculado uma vez so, em vez de uma subconsulta por material
     private static final String CONTEUDOS_ALUNO = TURMAS + """
             , prazos AS (
-                SELECT ec.id_conteudo, max(e.data_hora) AS ultimo_prazo
+                SELECT ec.id_conteudo, e.id_turma, max(e.data_hora) AS ultimo_prazo
                 FROM public."EVENTO_CONTEUDO" ec
                 JOIN public."EVENTOS" e ON e.id = ec.id_evento
                 JOIN public."TURMAS" te ON te.id = e.id_turma
                 WHERE upper(e.status) = 'ATIVO' AND :pessoa = ANY(te.id_alunos)
-                GROUP BY ec.id_conteudo
+                GROUP BY ec.id_conteudo, e.id_turma
             )
             , conteudos AS (
                 SELECT c.id, c.id_turma, c.titulo, p.concluido_em,
-                    p.concluido_em IS NULL AND COALESCE(pr.ultimo_prazo < :agora
-                        AND (c.reaberto_em IS NULL OR c.reaberto_em AT TIME ZONE 'America/Sao_Paulo' <= pr.ultimo_prazo), false) AS atrasado
+                    p.concluido_em IS NULL AND EXISTS (
+                        SELECT 1 FROM prazos pr
+                        LEFT JOIN public."CONTEUDO_REABERTURA" r ON r.id_conteudo = pr.id_conteudo AND r.id_turma = pr.id_turma
+                        WHERE pr.id_conteudo = c.id AND pr.ultimo_prazo < :agora
+                        AND (r.reaberto_em IS NULL OR r.reaberto_em AT TIME ZONE 'America/Sao_Paulo' <= pr.ultimo_prazo)
+                    ) AS atrasado
                 FROM public."CONTEUDOS" c
                 LEFT JOIN public."PROGRESSO_CONTEUDO" p ON p.id_conteudo = c.id AND p.id_aluno = :pessoa
-                LEFT JOIN prazos pr ON pr.id_conteudo = c.id
                 WHERE c.status = 'ativo' AND c.id_turma && ARRAY(SELECT id FROM turmas)
             )
             """;

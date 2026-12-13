@@ -12,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -24,6 +25,8 @@ import static org.mockito.Mockito.when;
 
 // testes dos chamados esta classe simula administradores e usuarios acessando chamados proprios e alheios
 class ChamadoServiceTests {
+    // id fixo do chamado usado nos testes
+    private static final UUID CHAMADO = UUID.fromString("7f3c2a10-5b1e-4c8a-9d2f-0a1b2c3d4e5f");
 
     private ChamadoRepository repositorio;
     private ChamadoService chamados;
@@ -43,11 +46,11 @@ class ChamadoServiceTests {
     @Test
     void naoMostraChamadoDeOutroUsuario() {
         // preparar banco sem chamado 50 para o aluno
-        when(repositorio.buscarDoUsuario(50L, aluno.getId())).thenReturn(null);
+        when(repositorio.buscarDoUsuario(CHAMADO, aluno.getId())).thenReturn(null);
 
         // executar consulta do chamado
         ResponseStatusException erro = assertThrows(ResponseStatusException.class,
-                () -> chamados.buscarDoUsuario(50L, aluno));
+                () -> chamados.buscarDoUsuario(CHAMADO, aluno));
 
         // verificar resposta de nao encontrado sem revelar o chamado
         assertEquals(HttpStatus.NOT_FOUND, erro.getStatusCode());
@@ -60,38 +63,38 @@ class ChamadoServiceTests {
 
         // executar tentativa de resposta
         ResponseStatusException erro = assertThrows(ResponseStatusException.class,
-                () -> chamados.responder(50L, aluno, "Resposta indevida"));
+                () -> chamados.responder(CHAMADO, aluno, "Resposta indevida"));
 
         // verificar acesso proibido e nada gravado
         assertEquals(HttpStatus.FORBIDDEN, erro.getStatusCode());
-        verify(repositorio, never()).inserirResposta(anyLong(), anyLong(), any());
+        verify(repositorio, never()).inserirResposta(any(), anyLong(), any());
     }
 
     // testar chamado concluido este teste confere que um chamado encerrado nao recebe novas respostas
     @Test
     void recusaRespostaEmChamadoConcluido() {
         // preparar chamado ja concluido
-        when(repositorio.buscarPorId(50L, true)).thenReturn(chamado(50L, "concluido", List.of()));
+        when(repositorio.buscarPorId(CHAMADO, true)).thenReturn(chamado(CHAMADO, "concluido", List.of()));
 
         // executar tentativa de resposta do administrador
-        assertThrows(IllegalStateException.class, () -> chamados.responder(50L, admin, "Nova resposta"));
+        assertThrows(IllegalStateException.class, () -> chamados.responder(CHAMADO, admin, "Nova resposta"));
 
         // verificar que nenhuma resposta foi gravada
-        verify(repositorio, never()).inserirResposta(anyLong(), anyLong(), any());
+        verify(repositorio, never()).inserirResposta(any(), anyLong(), any());
     }
 
     // testar conclusao sem resposta este teste confere que o administrador precisa responder antes de concluir
     @Test
     void exigeRespostaDoAdministradorAntesDeConcluir() {
         // preparar chamado aberto apenas com mensagem do usuario
-        when(repositorio.buscarPorId(50L, true)).thenReturn(chamado(50L, "aberto", List.of()));
-        when(repositorio.listarRespostas(50L)).thenReturn(List.of(resposta("usuario")));
+        when(repositorio.buscarPorId(CHAMADO, true)).thenReturn(chamado(CHAMADO, "aberto", List.of()));
+        when(repositorio.listarRespostas(CHAMADO)).thenReturn(List.of(resposta("usuario")));
 
         // executar tentativa de conclusao
-        assertThrows(IllegalStateException.class, () -> chamados.concluir(50L, admin));
+        assertThrows(IllegalStateException.class, () -> chamados.concluir(CHAMADO, admin));
 
         // verificar que o chamado continua aberto
-        verify(repositorio, never()).concluir(anyLong(), anyLong());
+        verify(repositorio, never()).concluir(any(), anyLong());
     }
 
     // montar usuario do teste este metodo cria um usuario com id e perfil
@@ -103,7 +106,7 @@ class ChamadoServiceTests {
     }
 
     // montar chamado do teste este metodo cria um chamado com situacao e respostas
-    private ChamadoDTO chamado(Long id, String status, List<ChamadoRespostaDTO> respostas) {
+    private ChamadoDTO chamado(UUID id, String status, List<ChamadoRespostaDTO> respostas) {
         ChamadoDTO chamado = new ChamadoDTO();
         chamado.setId(id);
         chamado.setStatus(status);

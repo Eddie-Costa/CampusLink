@@ -269,16 +269,6 @@
                                 </span>
                             </div>
                         </div>
-
-                        <div class="conteudo-denuncias"
-                             th:if="${conteudo.alunosDenunciaram != null and !conteudo.alunosDenunciaram.isEmpty()}">
-                            <span class="denuncias-titulo">Denunciado por</span>
-                            <div class="lista-denunciantes">
-                                <span class="denunciante" th:each="aluno : ${conteudo.alunosDenunciaram}" th:text="${aluno}">
-                                    Nome do aluno
-                                </span>
-                            </div>
-                        </div>
                     </div>
 
                 </article>

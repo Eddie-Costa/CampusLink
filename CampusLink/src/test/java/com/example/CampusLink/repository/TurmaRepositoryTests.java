@@ -274,11 +274,13 @@ class TurmaRepositoryTests {
         // executar exclusao
         turmas.excluirTurma("5", "4");
 
-        // verificar ordem dos comandos de exclusao
+        // verificar ordem dos comandos de exclusao incluindo eventos antes da turma
         List<String> sqls = banco.comandos().stream().map(BancoSimulado.Comando::sql).toList();
         assertTrue(sqls.get(1).contains("ALUNO_TURMA"));
         assertTrue(sqls.get(2).contains("PROFESSOR_TURMA"));
-        assertTrue(sqls.get(3).startsWith("DELETE FROM public.\"TURMAS\""));
+        assertTrue(sqls.get(3).contains("EVENTO_CONTEUDO"));
+        assertTrue(sqls.get(4).startsWith("DELETE FROM public.\"EVENTOS\""));
+        assertTrue(sqls.get(5).startsWith("DELETE FROM public.\"TURMAS\""));
     }
 
     // testar exclusao sem efeito este teste confere o erro quando a turma nao foi apagada
@@ -290,8 +292,9 @@ class TurmaRepositoryTests {
         // executar exclusao
         SQLException erro = assertThrows(SQLException.class, () -> turmas.excluirTurma("5", "4"));
 
-        // verificar mensagem de nenhuma turma removida
+        // verificar mensagem de nenhuma turma removida e desfazer os eventos apagados antes
         assertTrue(erro.getMessage().contains("Nenhuma turma"));
+        assertEquals(1, banco.rollbacks());
     }
 
     // testar entrada do aluno este teste confere a inclusao do aluno na lista e no vinculo com situacao verde

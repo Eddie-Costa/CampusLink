@@ -112,18 +112,14 @@ class DenunciaServiceTests {
     void consultaDenunciasETrocaFalhasPorMensagem() throws SQLException {
         // preparar dados do conteudo 10 e falhas no conteudo 99
         when(denuncias.contarDenunciasPendentes(CONTEUDO)).thenReturn(3);
-        when(denuncias.listarNomesAlunosPorConteudo(CONTEUDO)).thenReturn(List.of("Ana"));
         when(denuncias.contarDenunciasPendentes(99L)).thenThrow(new SQLException("banco"));
-        when(denuncias.listarNomesAlunosPorConteudo(99L)).thenThrow(new SQLException("banco"));
         when(denuncias.listarPorConteudo(99L)).thenThrow(new SQLException("banco"));
         when(conteudos.buscarStatus(99L)).thenThrow(new SQLException("banco"));
 
         // executar consultas e verificar resultados e mensagens
         assertEquals(3, servico.contarDenuncias(CONTEUDO));
-        assertEquals(List.of("Ana"), servico.listarNomesAlunos(CONTEUDO));
         assertTrue(servico.listarPorConteudo(CONTEUDO).isEmpty());
         assertTrue(assertThrows(RuntimeException.class, () -> servico.contarDenuncias(99L)).getMessage().contains("contar"));
-        assertTrue(assertThrows(RuntimeException.class, () -> servico.listarNomesAlunos(99L)).getMessage().contains("alunos"));
         assertTrue(assertThrows(RuntimeException.class, () -> servico.listarPorConteudo(99L)).getMessage().contains("denúncias"));
         assertTrue(assertThrows(RuntimeException.class, () -> servico.registrarDenuncia(99L, ALUNO, TURMA, "m")).getMessage().contains("registrar"));
         verify(conteudos, never()).atualizarStatus(anyLong(), anyString());

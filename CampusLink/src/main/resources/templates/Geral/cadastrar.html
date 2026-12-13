@@ -42,7 +42,8 @@
                 Não foi possível cadastrar.
             </div>
 
-            <form id="formCadastro" method="post" class="acesso-form" data-submit-once
+            <!-- novalidate deixa o servidor mostrar o erro na tela, em vez do balao nativo do navegador -->
+            <form id="formCadastro" method="post" class="acesso-form" data-submit-once novalidate
                   th:action="${perfil == 'professor'} ? @{/cadastrarProfessor} : @{/cadastrarAluno}"
                   th:attr="data-acao-aluno=@{/cadastrarAluno}, data-acao-professor=@{/cadastrarProfessor}">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">

@@ -304,7 +304,7 @@ class ConteudoRepositoryTests {
 
         // executar acoes
         boolean removeu = conteudos.removerConteudoProfessor(10L, 9L);
-        boolean reabriu = conteudos.reabrir(10L, 9L, null);
+        boolean reabriu = conteudos.reabrir(10L, 9L, null, AGORA);
         boolean pediuRevisao = conteudos.solicitarRevisao(10L, 9L);
 
         // verificar recusas e filtro pelo autor
@@ -322,7 +322,7 @@ class ConteudoRepositoryTests {
 
         // executar acoes
         boolean removeu = conteudos.removerConteudoProfessor(10L, 4L);
-        boolean reabriu = conteudos.reabrir(10L, 4L, 1L);
+        boolean reabriu = conteudos.reabrir(10L, 4L, 1L, AGORA);
         boolean pediuRevisao = conteudos.solicitarRevisao(10L, 4L);
 
         // verificar confirmacoes
@@ -408,6 +408,23 @@ class ConteudoRepositoryTests {
         // verificar apenas o material vencido e sem reabertura
         assertEquals(Map.of(10L, prazo), encerrados);
         assertTrue(vazio.isEmpty());
+    }
+
+    // testar prazo por turma este teste confere que varias turmas do mesmo material guardam o maior prazo encerrado
+    @Test
+    void mantemMaiorPrazoEncerradoEntreTurmas() throws SQLException {
+        // preparar o mesmo material em duas turmas com prazos diferentes
+        LocalDateTime prazoAntigo = LocalDateTime.of(2026, 11, 5, 19, 0);
+        LocalDateTime prazoNovo = LocalDateTime.of(2026, 11, 9, 19, 0);
+        banco.quandoConsultar("\"ultimo_prazo\"",
+                linha("id", 10L, "ultimo_prazo", prazoAntigo, "tem_evento_futuro", false, "reaberto_em", null),
+                linha("id", 10L, "ultimo_prazo", prazoNovo, "tem_evento_futuro", false, "reaberto_em", null));
+
+        // executar a consulta
+        Map<Long, LocalDateTime> encerrados = conteudos.listarPrazosEncerrados(List.of(10L), AGORA, 1L);
+
+        // verificar que vale o maior prazo
+        assertEquals(Map.of(10L, prazoNovo), encerrados);
     }
 
     // montar material do teste este metodo cria um link com turma autor e duracao

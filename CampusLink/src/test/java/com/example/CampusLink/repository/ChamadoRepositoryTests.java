@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 import static com.example.CampusLink.repository.BancoSimulado.linha;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // testes do banco de chamados esta classe usa o banco simulado com jdbctemplate real
 class ChamadoRepositoryTests {
+    // id fixo do chamado usado nos testes
+    private static final UUID CHAMADO = UUID.fromString("7f3c2a10-5b1e-4c8a-9d2f-0a1b2c3d4e5f");
 
     private BancoSimulado banco;
     private ChamadoRepository chamados;
@@ -56,19 +59,19 @@ class ChamadoRepositoryTests {
     @Test
     void abreEListaChamados() {
         // preparar codigo do chamado e chamado sem conclusao
-        banco.quandoConsultar("RETURNING id", linha("id", 15L));
+        banco.quandoConsultar("RETURNING id", linha("id", CHAMADO));
         banco.quandoConsultar("SELECT COUNT(*) FROM public.\"CHAMADOS\"", linha("count", 1L));
-        banco.quandoConsultar("ORDER BY c.created_at DESC", linha("id", 15L, "status", "aberto", "concluido_em", null,
+        banco.quandoConsultar("ORDER BY c.created_at DESC", linha("id", CHAMADO, "status", "aberto", "concluido_em", null,
                 "id_admin_conclusao", null, "created_at", LocalDateTime.of(2026, 11, 10, 13, 0)));
 
         // executar abertura e listagens
-        Long id = chamados.inserir(2L, "Erro", "Nao abre");
+        UUID id = chamados.inserir(2L, "Erro", "Nao abre");
         List<ChamadoDTO> doUsuario = chamados.listarDoUsuario(2L);
         chamados.listarParaAdmin("", 0);
         var abertos = chamados.listarParaAdmin("aberto", 3);
 
         // verificar codigo dados e filtros
-        assertEquals(15L, id);
+        assertEquals(CHAMADO, id);
         assertNull(doUsuario.get(0).getConcluidoEm());
         assertEquals("aberto", doUsuario.get(0).getStatus());
         assertEquals(List.of(2L), banco.comandos().get(1).valores());
@@ -85,18 +88,19 @@ class ChamadoRepositoryTests {
     void buscaChamadoSoDoDonoEComBloqueio() {
         // preparar chamado inexistente para o usuario 3
         banco.semResultado("AND c.id_usuario = ?");
+        banco.quandoConsultar("WHERE c.id = ? FOR UPDATE", linha("id", CHAMADO));
 
         // executar buscas
-        ChamadoDTO alheio = chamados.buscarDoUsuario(15L, 3L);
-        chamados.buscarDoUsuario(15L, 2L, true);
-        ChamadoDTO porId = chamados.buscarPorId(15L, true);
-        chamados.buscarPorId(15L, false);
+        ChamadoDTO alheio = chamados.buscarDoUsuario(CHAMADO, 3L);
+        chamados.buscarDoUsuario(CHAMADO, 2L, true);
+        ChamadoDTO porId = chamados.buscarPorId(CHAMADO, true);
+        chamados.buscarPorId(CHAMADO, false);
 
         // verificar nulo filtro pelo dono e bloqueio apenas quando pedido
         assertNull(alheio);
-        assertEquals(List.of(15L, 3L), banco.comandos().get(0).valores());
+        assertEquals(List.of(CHAMADO, 3L), banco.comandos().get(0).valores());
         assertTrue(banco.comandos().get(1).sql().endsWith("FOR UPDATE OF c"));
-        assertEquals(1L, porId.getId());
+        assertEquals(CHAMADO, porId.getId());
         assertFalse(banco.comandos().get(3).sql().contains("FOR UPDATE"));
     }
 
@@ -108,16 +112,16 @@ class ChamadoRepositoryTests {
                 "tipo_autor", "usuario", "nome_autor", "Usuario removido", "created_at", null));
 
         // executar consultas e mensagens
-        List<ChamadoRespostaDTO> respostas = chamados.listarRespostas(15L);
-        chamados.inserirResposta(15L, 1L, "Resolvido");
-        chamados.inserirMensagemUsuario(15L, 2L, "Ainda nao");
-        chamados.concluir(15L, 1L);
+        List<ChamadoRespostaDTO> respostas = chamados.listarRespostas(CHAMADO);
+        chamados.inserirResposta(CHAMADO, 1L, "Resolvido");
+        chamados.inserirMensagemUsuario(CHAMADO, 2L, "Ainda nao");
+        chamados.concluir(CHAMADO, 1L);
 
         // verificar autor e situacoes gravadas
         assertNull(respostas.get(0).getIdAdminUsuario());
         assertNull(respostas.get(0).getCreatedAt());
         assertTrue(banco.comandos().get(2).sql().contains("status = 'respondido'"));
         assertTrue(banco.comandos().get(4).sql().contains("status = 'aberto'"));
-        assertEquals(List.of(1L, 15L), banco.ultimo("status = 'concluido'").valores());
+        assertEquals(List.of(1L, CHAMADO), banco.ultimo("status = 'concluido'").valores());
     }
 }

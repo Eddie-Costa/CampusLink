@@ -260,31 +260,6 @@ public class DenunciaService {
         }
     }
 
-    // consultar nomes dos denunciantes este metodo recupera os alunos que denunciaram o material e trata falhas
-    public List<String> listarNomesAlunos(Long idConteudo) {
-
-        // listar alunos das denuncias consulta os nomes dos alunos que denunciaram o conteudo
-        try {
-            return denunciaRepository.listarNomesAlunosPorConteudo(idConteudo);
-
-        } catch (SQLException e) {
-            logger.error("Erro ao consultar alunos das denúncias. conteudoId={}", idConteudo, e);
-            // registro de erros confere se esta habilitado ao consultar nomes dos denunciantes
-            if (logger.isErrorEnabled()) {
-                // gravar historico ao consultar nomes dos denunciantes tenta salvar o registro no banco e informa falhas
-                try {
-                    StringWriter excecaoLogBD = new StringWriter();
-                    e.printStackTrace(new PrintWriter(excecaoLogBD));
-                    UsuarioRepository.InserirLogsNoBD(null, "ERROR", DenunciaService.class.getName(), "listarNomesAlunos", null,
-                            MessageFormatter.arrayFormat("Erro ao consultar alunos das denúncias. conteudoId={}", new Object[]{idConteudo}).getMessage(), null, excecaoLogBD.toString());
-                } catch (Exception erroLogBD) {
-                    logger.error("Erro ao gravar log no banco.", erroLogBD);
-                }
-            }
-            throw new RuntimeException("Não foi possível listar os alunos", e);
-        }
-    }
-
     // consultar relatos do conteudo este metodo recupera as denuncias detalhadas e trata falhas
     public List<DenunciaDTO> listarPorConteudo(Long idConteudo) {
 

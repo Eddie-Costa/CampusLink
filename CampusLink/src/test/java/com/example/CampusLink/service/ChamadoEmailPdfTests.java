@@ -26,6 +26,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -39,6 +40,8 @@ import static org.mockito.Mockito.when;
 
 // testes do pdf e dos emails dos chamados esta classe gera pdfs reais e simula o servidor de email
 class ChamadoEmailPdfTests {
+    // id fixo do chamado usado nos testes
+    private static final UUID CHAMADO = UUID.fromString("7f3c2a10-5b1e-4c8a-9d2f-0a1b2c3d4e5f");
 
     private static final OffsetDateTime ABERTURA = OffsetDateTime.of(2026, 11, 10, 13, 0, 0, 0, ZoneOffset.UTC);
 
@@ -78,7 +81,7 @@ class ChamadoEmailPdfTests {
         String texto = texto(pdf.gerar(chamado));
 
         // verificar dados principais do documento
-        assertTrue(texto.contains("Chamado #15 | Concluído"));
+        assertTrue(texto.contains("Chamado #" + CHAMADO + " | Concluído"));
         assertTrue(texto.contains("Solicitante: Ana (ID 2)"));
         assertTrue(texto.contains("Equipe resolveu"));
         assertTrue(texto.contains("Mensagem #2 | Solicitante"));
@@ -149,9 +152,9 @@ class ChamadoEmailPdfTests {
         // verificar envio assunto anexo e hash
         assertTrue(enviado);
         verify(remetente).send(mensagem);
-        assertEquals("CampusLink | Chamado #15 concluído", mensagem.getSubject());
+        assertEquals("CampusLink | Chamado #" + CHAMADO + " concluído", mensagem.getSubject());
         assertEquals(64, mensagem.getHeader("X-CampusLink-PDF-SHA256")[0].length());
-        assertTrue(possuiAnexo(mensagem, "CampusLink-chamado-15-historico.pdf"));
+        assertTrue(possuiAnexo(mensagem, "CampusLink-chamado-" + CHAMADO + "-historico.pdf"));
     }
 
     // testar email do chamado aberto este teste confere o aviso de registro sem anexo
@@ -166,8 +169,8 @@ class ChamadoEmailPdfTests {
 
         // verificar envio sem anexo
         assertTrue(enviado);
-        assertEquals("CampusLink | Chamado #15 registrado", mensagem.getSubject());
-        assertFalse(possuiAnexo(mensagem, "CampusLink-chamado-15-historico.pdf"));
+        assertEquals("CampusLink | Chamado #" + CHAMADO + " registrado", mensagem.getSubject());
+        assertFalse(possuiAnexo(mensagem, "CampusLink-chamado-" + CHAMADO + "-historico.pdf"));
     }
 
     // testar falha no envio do chamado este teste confere que a falha do servidor de email nao interrompe o atendimento
@@ -225,7 +228,7 @@ class ChamadoEmailPdfTests {
     // montar chamado concluido este metodo cria o chamado 15 da usuaria ana com as respostas informadas
     private ChamadoDTO concluido(List<ChamadoRespostaDTO> respostas) {
         ChamadoDTO chamado = new ChamadoDTO();
-        chamado.setId(15L);
+        chamado.setId(CHAMADO);
         chamado.setIdUsuario(2L);
         chamado.setNomeUsuario("Ana");
         chamado.setEmailUsuario("ana@teste.com");

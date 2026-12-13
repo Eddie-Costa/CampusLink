@@ -338,7 +338,7 @@ public class ConteudoService {
     public boolean reabrir(Long idConteudo, Long idProfessor, Long idTurma) {
         // reabrir conteudo tenta disponibilizar o material novamente e registra o resultado
         try {
-            boolean reaberto = conteudoRepository.reabrir(idConteudo, idProfessor, idTurma);
+            boolean reaberto = conteudoRepository.reabrir(idConteudo, idProfessor, idTurma, LocalDateTime.now(FUSO));
 
             // conferir reabertura do conteudo registra se a reabertura foi realizada ou recusada
             if (reaberto) {
@@ -652,6 +652,12 @@ public class ConteudoService {
                 throw new IllegalArgumentException("Conteúdo não encontrado nesta turma.");
             }
 
+            // bloquear conclusao de conteudo suspenso ou removido impede marcar progresso em material indisponivel
+            if (concluido && !"ativo".equals(conteudoRepository.buscarStatus(idConteudo))) {
+                logger.warn("Conclusão recusada: conteúdo indisponível. alunoId={} conteudoId={}", idAluno, idConteudo);
+                throw new IllegalArgumentException("Este conteúdo está indisponível e não pode ser concluído.");
+            }
+
             LocalDateTime prazoEncerrado = concluido ? listarPrazosEncerrados(List.of(idConteudo)).get(idConteudo) : null;
 
             // validar prazo do conteudo impede concluir um material com prazo encerrado
@@ -781,9 +787,14 @@ public class ConteudoService {
 
     // consultar prazos com horario atual este metodo verifica os prazos dos materiais no horario de sao paulo
     public Map<Long, LocalDateTime> listarPrazosEncerrados(List<Long> idsConteudos) {
+        return listarPrazosEncerrados(idsConteudos, null);
+    }
+
+    // prazos de uma turma este metodo confere o prazo so na turma informada, ou em qualquer turma quando for nulo
+    public Map<Long, LocalDateTime> listarPrazosEncerrados(List<Long> idsConteudos, Long idTurma) {
         // listar prazos encerrados consulta os prazos dos materiais considerando o horario atual
         try {
-            return conteudoRepository.listarPrazosEncerrados(idsConteudos, LocalDateTime.now(FUSO));
+            return conteudoRepository.listarPrazosEncerrados(idsConteudos, LocalDateTime.now(FUSO), idTurma);
 
         } catch (SQLException e) {
             logger.error("Erro ao listar prazos encerrados. conteudos={}", idsConteudos, e);

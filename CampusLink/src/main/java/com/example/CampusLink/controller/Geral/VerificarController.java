@@ -67,7 +67,7 @@ public class VerificarController {
     // reenviar codigo de acesso este metodo respeita o intervalo e envia um novo codigo para a finalidade atual
     @Auditoria(operacao = "ReenviarCodigo2FA", sucesso = "Código 2FA reenviado", falha = "Falha ao reenviar código 2FA")
     @PostMapping("/verificar/reenviar")
-    public String reenviarCodigo(HttpSession session, RedirectAttributes redirectAttributes) {
+    public String reenviarCodigo(HttpSession session, RedirectAttributes redirectAttributes) throws SQLException {
         String email = (String) session.getAttribute("email2FA");
         Object fluxo = session.getAttribute("redirect");
         // validar reenvio de codigo exige email preenchido e uma finalidade de verificacao conhecida
@@ -92,7 +92,11 @@ public class VerificarController {
                 case "ResetPassword" -> FinalidadeCodigoEmail.REDEFINICAO_SENHA;
                 default -> FinalidadeCodigoEmail.ACESSO;
             };
-            emailService.enviarCodigo(email, codigo, finalidade);
+            // nao enviar email para endereco sem cadastro na recuperacao; a tela responde do mesmo jeito
+            boolean contaExiste = !"ResetPassword".equals(fluxo) || UsuarioRepository.buscarPorTipoUsuario(email) != null;
+            if (contaExiste) {
+                emailService.enviarCodigo(email, codigo, finalidade);
+            }
             redirectAttributes.addFlashAttribute("mensagem", "Novo código enviado para seu e-mail. Use o código mais recente.");
         } catch (MailException e) {
             twoFactorService.invalidarCodigo(email);

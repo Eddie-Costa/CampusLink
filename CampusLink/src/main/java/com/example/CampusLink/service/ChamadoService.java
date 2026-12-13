@@ -1,6 +1,7 @@
 // regras de atendimento organizam abertura conversa e conclusao de chamados
 package com.example.CampusLink.service;
 
+import java.util.UUID;
 import com.example.CampusLink.dto.ChamadoDTO;
 import com.example.CampusLink.dto.DadosUsuarioDTO;
 import com.example.CampusLink.repository.ChamadoRepository;
@@ -29,7 +30,7 @@ public class ChamadoService {
         validarUsuario(usuario);
         String assunto = validarTexto(formulario.getAssunto(), "O assunto", 150);
         String descricao = validarTexto(formulario.getDescricao(), "A descrição", 5000);
-        Long id = chamadoRepository.inserir(usuario.getId(), assunto, descricao);
+        UUID id = chamadoRepository.inserir(usuario.getId(), assunto, descricao);
         return chamadoRepository.buscarDoUsuario(id, usuario.getId());
     }
 
@@ -50,21 +51,21 @@ public class ChamadoService {
     }
 
     // buscar atendimento do titular este metodo confere o usuario e carrega as respostas do seu pedido
-    public ChamadoDTO buscarDoUsuario(Long id, DadosUsuarioDTO usuario) {
+    public ChamadoDTO buscarDoUsuario(UUID id, DadosUsuarioDTO usuario) {
         validarUsuario(usuario);
         ChamadoDTO chamado = chamadoRepository.buscarDoUsuario(id, usuario.getId());
         return carregarRespostas(chamado);
     }
 
     // buscar atendimento para administrador este metodo confere o perfil e carrega a conversa completa
-    public ChamadoDTO buscarParaAdmin(Long id, DadosUsuarioDTO admin) {
+    public ChamadoDTO buscarParaAdmin(UUID id, DadosUsuarioDTO admin) {
         validarAdmin(admin);
         return carregarRespostas(chamadoRepository.buscarPorId(id, false));
     }
 
     // responder atendimento validado este metodo confere o administrador e impede respostas em chamados concluidos
     @Transactional
-    public void responder(Long id, DadosUsuarioDTO admin, String texto) {
+    public void responder(UUID id, DadosUsuarioDTO admin, String texto) {
         validarAdmin(admin);
         String resposta = validarTexto(texto, "A resposta", 5000);
 
@@ -79,7 +80,7 @@ public class ChamadoService {
 
     // concluir atendimento validado este metodo exige resposta administrativa antes de encerrar o chamado
     @Transactional
-    public ChamadoDTO concluir(Long id, DadosUsuarioDTO admin) {
+    public ChamadoDTO concluir(UUID id, DadosUsuarioDTO admin) {
         validarAdmin(admin);
         ChamadoDTO chamado = chamadoRepository.buscarPorId(id, true);
         verificarExistencia(chamado);
@@ -97,7 +98,7 @@ public class ChamadoService {
 
     // enviar mensagem validada do titular este metodo confere autoria e impede mensagens apos a conclusao
     @Transactional
-    public void enviarMensagemUsuario(Long id, DadosUsuarioDTO usuario, String texto) {
+    public void enviarMensagemUsuario(UUID id, DadosUsuarioDTO usuario, String texto) {
         validarUsuario(usuario);
         String mensagem = validarTexto(texto, "Mensagem", 5000);
         ChamadoDTO chamado = chamadoRepository.buscarDoUsuario(id, usuario.getId(), true);

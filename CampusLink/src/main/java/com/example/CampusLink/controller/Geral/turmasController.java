@@ -221,7 +221,7 @@ public class turmasController {
             }
         }
         model.addAttribute("prazosEncerrados",
-                conteudoService.listarPrazosEncerrados(conteudos.stream().map(ConteudoDTO::getId).toList()));
+                conteudoService.listarPrazosEncerrados(conteudos.stream().map(ConteudoDTO::getId).toList(), Long.parseLong(id)));
         model.addAttribute("termoBusca", q == null ? "" : q.trim());
         model.addAttribute("tipoFiltro", tipo == null ? "" : tipo);
 
@@ -1184,8 +1184,13 @@ public class turmasController {
         if (!removido) {
             redirectAttributes.addFlashAttribute("mensagemErro", "Não foi possível remover este participante.");
         } else {
-            redirectAttributes.addFlashAttribute("mensagemSucesso", "Participante removido com sucesso.");
+            // quem removeu a si mesmo perde o acesso a turma, entao volta para a lista de turmas
+            boolean saiu = emailPessoa.equalsIgnoreCase(emailProfessor.toString());
+            redirectAttributes.addFlashAttribute("mensagemSucesso", saiu ? "Você saiu da turma." : "Participante removido com sucesso.");
             registrarAlteracao(session, Long.valueOf(idTurma));
+            if (saiu) {
+                return "redirect:/turmas";
+            }
         }
 
         redirectAttributes.addFlashAttribute("abrirModalParticipantes", true);
@@ -1209,22 +1214,6 @@ public class turmasController {
         }
     }
 
-    // tratar arquivo grande na turma este metodo informa o limite de envio e retorna ao ambiente
-    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
-    public String tratarArquivoMuitoGrande(
-            jakarta.servlet.http.HttpServletRequest request,
-            RedirectAttributes redirectAttributes) {
-
-        String uri = request.getRequestURI();
-        String id = uri.replaceAll(".*?/turmas/(\\d+).*", "$1");
-
-        redirectAttributes.addFlashAttribute(
-                "mensagemErro",
-                "O arquivo enviado é muito grande. O limite é de 50 MB."
-        );
-
-        return "redirect:/turmas/" + id;
-    }
 
 
 }

@@ -13,12 +13,14 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -27,6 +29,10 @@ import static org.mockito.Mockito.when;
 
 // testes do fluxo dos chamados esta classe simula o banco com um chamado aberto do aluno 2
 class ChamadoFluxoTests {
+    // id fixo do chamado usado nos testes
+    private static final UUID CHAMADO = UUID.fromString("7f3c2a10-5b1e-4c8a-9d2f-0a1b2c3d4e5f");
+    private static final UUID OUTRO = UUID.fromString("8a4d3b21-6c2f-4d9b-8e3a-1b2c3d4e5f60");
+    private static final UUID INEXISTENTE = UUID.fromString("00000000-0000-0000-0000-000000000099");
 
     private ChamadoRepository repositorio;
     private ChamadoService chamados;
@@ -40,9 +46,9 @@ class ChamadoFluxoTests {
         chamados = new ChamadoService(repositorio);
         aluno = usuario(2L, "ALUNOS");
         admin = usuario(1L, "ADMINISTRADOR");
-        when(repositorio.buscarDoUsuario(15L, 2L)).thenReturn(chamado("aberto"));
-        when(repositorio.buscarDoUsuario(15L, 2L, true)).thenReturn(chamado("aberto"));
-        when(repositorio.buscarPorId(15L, false)).thenReturn(chamado("concluido"));
+        when(repositorio.buscarDoUsuario(CHAMADO, 2L)).thenReturn(chamado("aberto"));
+        when(repositorio.buscarDoUsuario(CHAMADO, 2L, true)).thenReturn(chamado("aberto"));
+        when(repositorio.buscarPorId(CHAMADO, false)).thenReturn(chamado("concluido"));
     }
 
     // testar abertura este teste confere assunto e descricao sem espacos e o chamado devolvido ao usuario
@@ -52,13 +58,13 @@ class ChamadoFluxoTests {
         ChamadoDTO formulario = new ChamadoDTO();
         formulario.setAssunto("  Erro no envio  ");
         formulario.setDescricao("  Nao consigo enviar  ");
-        when(repositorio.inserir(2L, "Erro no envio", "Nao consigo enviar")).thenReturn(15L);
+        when(repositorio.inserir(2L, "Erro no envio", "Nao consigo enviar")).thenReturn(CHAMADO);
 
         // executar abertura
         ChamadoDTO aberto = chamados.abrir(aluno, formulario);
 
         // verificar chamado aberto
-        assertEquals(15L, aberto.getId());
+        assertEquals(CHAMADO, aberto.getId());
     }
 
     // testar textos invalidos este teste confere campo vazio texto longo e usuario sem sessao
@@ -101,11 +107,11 @@ class ChamadoFluxoTests {
     @Test
     void carregaRespostasNasConsultas() {
         // preparar historico com uma resposta
-        when(repositorio.listarRespostas(15L)).thenReturn(List.of(resposta("admin")));
+        when(repositorio.listarRespostas(CHAMADO)).thenReturn(List.of(resposta("admin")));
 
         // executar consultas
-        ChamadoDTO doUsuario = chamados.buscarDoUsuario(15L, aluno);
-        ChamadoDTO doAdmin = chamados.buscarParaAdmin(15L, admin);
+        ChamadoDTO doUsuario = chamados.buscarDoUsuario(CHAMADO, aluno);
+        ChamadoDTO doAdmin = chamados.buscarParaAdmin(CHAMADO, admin);
         chamados.listarDoUsuario(aluno);
 
         // verificar historico carregado
@@ -118,52 +124,52 @@ class ChamadoFluxoTests {
     @Test
     void concluiChamadoRespondidoUmaVez() {
         // preparar chamado respondido e chamado 16 ja concluido
-        when(repositorio.buscarPorId(15L, true)).thenReturn(chamado("respondido"));
-        when(repositorio.listarRespostas(15L)).thenReturn(List.of(resposta("admin")));
-        when(repositorio.buscarPorId(16L, true)).thenReturn(chamado("concluido"));
+        when(repositorio.buscarPorId(CHAMADO, true)).thenReturn(chamado("respondido"));
+        when(repositorio.listarRespostas(CHAMADO)).thenReturn(List.of(resposta("admin")));
+        when(repositorio.buscarPorId(OUTRO, true)).thenReturn(chamado("concluido"));
 
         // executar conclusoes
-        ChamadoDTO concluido = chamados.concluir(15L, admin);
-        ChamadoDTO repetido = chamados.concluir(16L, admin);
+        ChamadoDTO concluido = chamados.concluir(CHAMADO, admin);
+        ChamadoDTO repetido = chamados.concluir(OUTRO, admin);
 
         // verificar gravacao unica
         assertEquals("concluido", concluido.getStatus());
         assertNull(repetido);
-        verify(repositorio).concluir(15L, 1L);
-        verify(repositorio, never()).concluir(16L, 1L);
+        verify(repositorio).concluir(CHAMADO, 1L);
+        verify(repositorio, never()).concluir(OUTRO, 1L);
     }
 
     // testar resposta e mensagem este teste confere resposta do administrador e mensagem do usuario em chamado aberto
     @Test
     void registraRespostaEMensagemEmChamadoAberto() {
         // preparar chamado aberto para o administrador
-        when(repositorio.buscarPorId(15L, true)).thenReturn(chamado("aberto"));
+        when(repositorio.buscarPorId(CHAMADO, true)).thenReturn(chamado("aberto"));
 
         // executar resposta e mensagem
-        chamados.responder(15L, admin, "  Resolvido  ");
-        chamados.enviarMensagemUsuario(15L, aluno, "  Obrigado  ");
+        chamados.responder(CHAMADO, admin, "  Resolvido  ");
+        chamados.enviarMensagemUsuario(CHAMADO, aluno, "  Obrigado  ");
 
         // verificar textos gravados
-        verify(repositorio).inserirResposta(15L, 1L, "Resolvido");
-        verify(repositorio).inserirMensagemUsuario(15L, 2L, "Obrigado");
+        verify(repositorio).inserirResposta(CHAMADO, 1L, "Resolvido");
+        verify(repositorio).inserirMensagemUsuario(CHAMADO, 2L, "Obrigado");
     }
 
     // testar chamado encerrado ou inexistente este teste confere a recusa de mensagem em chamado concluido ou de outra pessoa
     @Test
     void recusaMensagemEmChamadoConcluidoOuInexistente() {
         // preparar chamado concluido e chamado inexistente
-        when(repositorio.buscarDoUsuario(15L, 2L, true)).thenReturn(chamado("concluido"));
+        when(repositorio.buscarDoUsuario(CHAMADO, 2L, true)).thenReturn(chamado("concluido"));
 
         // executar mensagens
-        IllegalStateException concluido = assertThrows(IllegalStateException.class, () -> chamados.enviarMensagemUsuario(15L, aluno, "Oi"));
-        ResponseStatusException inexistente = assertThrows(ResponseStatusException.class, () -> chamados.enviarMensagemUsuario(99L, aluno, "Oi"));
-        ResponseStatusException semChamado = assertThrows(ResponseStatusException.class, () -> chamados.responder(99L, admin, "Oi"));
+        IllegalStateException concluido = assertThrows(IllegalStateException.class, () -> chamados.enviarMensagemUsuario(CHAMADO, aluno, "Oi"));
+        ResponseStatusException inexistente = assertThrows(ResponseStatusException.class, () -> chamados.enviarMensagemUsuario(INEXISTENTE, aluno, "Oi"));
+        ResponseStatusException semChamado = assertThrows(ResponseStatusException.class, () -> chamados.responder(INEXISTENTE, admin, "Oi"));
 
         // verificar recusas
         assertTrue(concluido.getMessage().contains("Abra outro chamado"));
         assertEquals(HttpStatus.NOT_FOUND, inexistente.getStatusCode());
         assertEquals(HttpStatus.NOT_FOUND, semChamado.getStatusCode());
-        verify(repositorio, never()).inserirMensagemUsuario(anyLong(), anyLong(), anyString());
+        verify(repositorio, never()).inserirMensagemUsuario(any(), anyLong(), anyString());
     }
 
     // montar usuario este metodo cria o usuario com codigo e perfil
@@ -177,7 +183,7 @@ class ChamadoFluxoTests {
     // montar chamado este metodo cria o chamado 15 com a situacao informada
     private ChamadoDTO chamado(String status) {
         ChamadoDTO chamado = new ChamadoDTO();
-        chamado.setId(15L);
+        chamado.setId(CHAMADO);
         chamado.setStatus(status);
         chamado.setRespostas(new ArrayList<>());
         return chamado;

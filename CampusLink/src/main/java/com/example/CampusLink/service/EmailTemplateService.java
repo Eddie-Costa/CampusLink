@@ -19,6 +19,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -113,7 +114,7 @@ public class EmailTemplateService {
     }
 
     // montar link do atendimento este metodo usa o endereco configurado quando ele permite acesso pela web
-    private String linkChamado(Long id) {
+    private String linkChamado(UUID id) {
         // montar link do chamado ignora uma base de endereco vazia
         if (urlBase == null || urlBase.isBlank()) return null;
         String base = urlBase.strip().replaceAll("/+$", "");

@@ -109,11 +109,9 @@ function configurarCadastro() {
         validar();
     };
 
-    // liberar envio exige campos validos e termos lidos e aceitos
+    // liberar envio exige apenas os termos lidos e aceitos; os campos sao validados no servidor
     const validar = () => {
-        const camposValidos = Array.from(formulario.querySelectorAll("input[required]:not([disabled]):not(#termos)"))
-            .every(campo => campo.value.trim() !== "" && campo.checkValidity());
-        botao.disabled = !(camposValidos && termosCarregados && aceite.checked);
+        botao.disabled = !(termosCarregados && aceite.checked);
     };
 
     // carregar termos busca o documento e so libera o aceite depois que ele foi exibido
