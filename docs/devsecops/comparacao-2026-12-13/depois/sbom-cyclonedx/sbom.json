@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:ef0a3840-499e-45f2-91e1-5278ed0fc84d",
+  "serialNumber": "urn:uuid:a915fb33-5fd1-4470-8a06-9687f36e1061",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-13T18:08:31+00:00",
+    "timestamp": "2026-12-13T18:22:00+00:00",
     "tools": {
       "components": [
         {
@@ -20,7 +20,7 @@
       ]
     },
     "component": {
-      "bom-ref": "b6b316da-64a8-43d6-b4ba-8a0c85384ebc",
+      "bom-ref": "37b5b573-9958-41ac-9b02-d85cdf3453a6",
       "type": "container",
       "name": "/src/campuslink.tar",
       "properties": [
@@ -77,7 +77,7 @@
   },
   "components": [
     {
-      "bom-ref": "4de83d2d-4b9f-4955-8ddb-ae558ba7e12f",
+      "bom-ref": "3994c4bb-3d00-4a40-b2aa-149f86f3e3bc",
       "type": "operating-system",
       "name": "alpine",
       "version": "3.24.4",
@@ -6502,27 +6502,9 @@
   ],
   "dependencies": [
     {
-      "ref": "4de83d2d-4b9f-4955-8ddb-ae558ba7e12f",
+      "ref": "37b5b573-9958-41ac-9b02-d85cdf3453a6",
       "dependsOn": [
-        "pkg:apk/alpine/alpine-baselayout@3.7.2-r1?arch=x86_64&distro=3.24.4",
-        "pkg:apk/alpine/alpine-release@3.24.4-r0?arch=x86_64&distro=3.24.4",
-        "pkg:apk/alpine/apk-tools@3.0.9-r0?arch=x86_64&distro=3.24.4",
-        "pkg:apk/alpine/ca-certificates@20261020-r0?arch=x86_64&distro=3.24.4",
-        "pkg:apk/alpine/coreutils@9.11-r0?arch=x86_64&distro=3.24.4",
-        "pkg:apk/alpine/font-dejavu@2.37-r6?arch=x86_64&distro=3.24.4",
-        "pkg:apk/alpine/musl-locales-lang@0.1.0-r1?arch=x86_64&distro=3.24.4",
-        "pkg:apk/alpine/musl-locales@0.1.0-r1?arch=x86_64&distro=3.24.4",
-        "pkg:apk/alpine/musl-utils@1.2.6-r3?arch=x86_64&distro=3.24.4",
-        "pkg:apk/alpine/openssl@3.5.9-r1?arch=x86_64&distro=3.24.4",
-        "pkg:apk/alpine/p11-kit-trust@0.26.2-r0?arch=x86_64&distro=3.24.4",
-        "pkg:apk/alpine/ssl_client@1.37.0-r31?arch=x86_64&distro=3.24.4",
-        "pkg:apk/alpine/tzdata@2026f-r0?arch=x86_64&distro=3.24.4"
-      ]
-    },
-    {
-      "ref": "b6b316da-64a8-43d6-b4ba-8a0c85384ebc",
-      "dependsOn": [
-        "4de83d2d-4b9f-4955-8ddb-ae558ba7e12f",
+        "3994c4bb-3d00-4a40-b2aa-149f86f3e3bc",
         "pkg:maven/ch.qos.logback/logback-classic@1.5.38",
         "pkg:maven/ch.qos.logback/logback-core@1.5.38",
         "pkg:maven/com.example/CampusLink@0.0.1-SNAPSHOT",
@@ -6631,6 +6613,24 @@
         "pkg:maven/org.yaml/snakeyaml@2.6",
         "pkg:maven/tools.jackson.core/jackson-core@3.1.8",
         "pkg:maven/tools.jackson.core/jackson-databind@3.1.8"
+      ]
+    },
+    {
+      "ref": "3994c4bb-3d00-4a40-b2aa-149f86f3e3bc",
+      "dependsOn": [
+        "pkg:apk/alpine/alpine-baselayout@3.7.2-r1?arch=x86_64&distro=3.24.4",
+        "pkg:apk/alpine/alpine-release@3.24.4-r0?arch=x86_64&distro=3.24.4",
+        "pkg:apk/alpine/apk-tools@3.0.9-r0?arch=x86_64&distro=3.24.4",
+        "pkg:apk/alpine/ca-certificates@20261020-r0?arch=x86_64&distro=3.24.4",
+        "pkg:apk/alpine/coreutils@9.11-r0?arch=x86_64&distro=3.24.4",
+        "pkg:apk/alpine/font-dejavu@2.37-r6?arch=x86_64&distro=3.24.4",
+        "pkg:apk/alpine/musl-locales-lang@0.1.0-r1?arch=x86_64&distro=3.24.4",
+        "pkg:apk/alpine/musl-locales@0.1.0-r1?arch=x86_64&distro=3.24.4",
+        "pkg:apk/alpine/musl-utils@1.2.6-r3?arch=x86_64&distro=3.24.4",
+        "pkg:apk/alpine/openssl@3.5.9-r1?arch=x86_64&distro=3.24.4",
+        "pkg:apk/alpine/p11-kit-trust@0.26.2-r0?arch=x86_64&distro=3.24.4",
+        "pkg:apk/alpine/ssl_client@1.37.0-r31?arch=x86_64&distro=3.24.4",
+        "pkg:apk/alpine/tzdata@2026f-r0?arch=x86_64&distro=3.24.4"
       ]
     },
     {
