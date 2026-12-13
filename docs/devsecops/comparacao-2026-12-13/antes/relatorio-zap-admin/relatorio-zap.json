@@ -1,0 +1,997 @@
+{
+	"@programName": "ZAP",
+	"@version": "2.17.1",
+	"@generated": "Sun, 13 Dec 2026 17:50:23",
+	"created": "2026-12-13T17:50:23.531396693Z",
+	"insights":[
+		{
+			"level": "Low",
+			"reason": "Warning",
+			"site": "",
+			"key": "insight.log.warn",
+			"description": "ZAP warnings logged - see the zap.log file for details",
+			"statistic": "8"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.code.2xx",
+			"description": "Percentage of responses with status code 2xx",
+			"statistic": "72"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.code.3xx",
+			"description": "Percentage of responses with status code 3xx",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Exceeded Low",
+			"site": "http://localhost:8080",
+			"key": "insight.code.4xx",
+			"description": "Percentage of responses with status code 4xx",
+			"statistic": "26"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.endpoint.ctype.application/json",
+			"description": "Percentage of endpoints with content type application/json",
+			"statistic": "5"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.endpoint.ctype.text/css",
+			"description": "Percentage of endpoints with content type text/css",
+			"statistic": "31"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.endpoint.ctype.text/html",
+			"description": "Percentage of endpoints with content type text/html",
+			"statistic": "42"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.endpoint.ctype.text/javascript",
+			"description": "Percentage of endpoints with content type text/javascript",
+			"statistic": "11"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.endpoint.method.GET",
+			"description": "Percentage of endpoints with method GET",
+			"statistic": "82"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.endpoint.method.POST",
+			"description": "Percentage of endpoints with method POST",
+			"statistic": "17"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.endpoint.total",
+			"description": "Count of total endpoints",
+			"statistic": "119"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.response.slow",
+			"description": "Percentage of slow responses",
+			"statistic": "1"
+		}
+	],
+	"site":[ 
+		{
+			"@name": "http://localhost:8080",
+			"@host": "localhost",
+			"@port": "8080",
+			"@ssl": "false",
+			"alerts": [ 
+				{
+					"pluginid": "10055",
+					"alertRef": "10055-13",
+					"alert": "CSP: Failure to Define Directive with No Fallback",
+					"name": "CSP: Failure to Define Directive with No Fallback",
+					"riskcode": "2",
+					"confidence": "3",
+					"riskdesc": "Medium (High)",
+					"desc": "<p>The Content Security Policy fails to define one of the directives that has no fallback. Missing/excluding them is the same as allowing anything.</p>",
+					"instances":[ 
+						{
+							"id": "3",
+							"uri": "http://localhost:8080",
+							"nodeName": "http:\/\/localhost:8080",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "The directive(s): form-action is/are among the directives that do not fallback to default-src."
+						},
+						{
+							"id": "2",
+							"uri": "http://localhost:8080/admin/usuarios",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "The directive(s): form-action is/are among the directives that do not fallback to default-src."
+						},
+						{
+							"id": "44",
+							"uri": "http://localhost:8080/dashboard/admin",
+							"nodeName": "http:\/\/localhost:8080\/dashboard\/admin",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "The directive(s): form-action is/are among the directives that do not fallback to default-src."
+						},
+						{
+							"id": "1",
+							"uri": "http://localhost:8080/home",
+							"nodeName": "http:\/\/localhost:8080\/home",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "The directive(s): form-action is/are among the directives that do not fallback to default-src."
+						}
+					],
+					"count": "4",
+					"systemic": true,
+					"solution": "<p>Ensure that your web server, application server, load balancer, etc. is properly configured to set the Content-Security-Policy header.</p>",
+					"otherinfo": "<p>The directive(s): form-action is/are among the directives that do not fallback to default-src.</p>",
+					"reference": "<p>https://www.w3.org/TR/CSP/</p><p>https://caniuse.com/#search=content+security+policy</p><p>https://content-security-policy.com/</p><p>https://github.com/HtmlUnit/htmlunit-csp</p><p>https://web.dev/articles/csp#resource-options</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "10055",
+					"alertRef": "10055-4",
+					"alert": "CSP: Wildcard Directive",
+					"name": "CSP: Wildcard Directive",
+					"riskcode": "2",
+					"confidence": "3",
+					"riskdesc": "Medium (High)",
+					"desc": "<p>Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks. Including (but not limited to) Cross Site Scripting (XSS), and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page \u2014 covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.</p>",
+					"instances":[ 
+						{
+							"id": "6",
+							"uri": "http://localhost:8080",
+							"nodeName": "http:\/\/localhost:8080",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "The following directives either allow wildcard sources (or ancestors), are not defined, or are overly broadly defined:\nscript-src, style-src, img-src, connect-src, frame-src, font-src, media-src, manifest-src, worker-src"
+						},
+						{
+							"id": "4",
+							"uri": "http://localhost:8080/admin/usuarios",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "The following directives either allow wildcard sources (or ancestors), are not defined, or are overly broadly defined:\nscript-src, style-src, img-src, connect-src, frame-src, font-src, media-src, manifest-src, worker-src"
+						},
+						{
+							"id": "7",
+							"uri": "http://localhost:8080/dashboard",
+							"nodeName": "http:\/\/localhost:8080\/dashboard",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "The following directives either allow wildcard sources (or ancestors), are not defined, or are overly broadly defined:\nscript-src, style-src, img-src, connect-src, frame-src, font-src, media-src, manifest-src, worker-src"
+						},
+						{
+							"id": "45",
+							"uri": "http://localhost:8080/dashboard/admin",
+							"nodeName": "http:\/\/localhost:8080\/dashboard\/admin",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "The following directives either allow wildcard sources (or ancestors), are not defined, or are overly broadly defined:\nscript-src, style-src, img-src, connect-src, frame-src, font-src, media-src, manifest-src, worker-src"
+						},
+						{
+							"id": "5",
+							"uri": "http://localhost:8080/home",
+							"nodeName": "http:\/\/localhost:8080\/home",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "The following directives either allow wildcard sources (or ancestors), are not defined, or are overly broadly defined:\nscript-src, style-src, img-src, connect-src, frame-src, font-src, media-src, manifest-src, worker-src"
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>Ensure that your web server, application server, load balancer, etc. is properly configured to set the Content-Security-Policy header.</p>",
+					"otherinfo": "<p>The following directives either allow wildcard sources (or ancestors), are not defined, or are overly broadly defined:</p><p>script-src, style-src, img-src, connect-src, frame-src, font-src, media-src, manifest-src, worker-src</p>",
+					"reference": "<p>https://www.w3.org/TR/CSP/</p><p>https://caniuse.com/#search=content+security+policy</p><p>https://content-security-policy.com/</p><p>https://github.com/HtmlUnit/htmlunit-csp</p><p>https://web.dev/articles/csp#resource-options</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "10055",
+					"alertRef": "10055-5",
+					"alert": "CSP: script-src unsafe-inline",
+					"name": "CSP: script-src unsafe-inline",
+					"riskcode": "2",
+					"confidence": "3",
+					"riskdesc": "Medium (High)",
+					"desc": "<p>Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks. Including (but not limited to) Cross Site Scripting (XSS), and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page \u2014 covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.</p>",
+					"instances":[ 
+						{
+							"id": "8",
+							"uri": "http://localhost:8080",
+							"nodeName": "http:\/\/localhost:8080",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "script-src includes unsafe-inline."
+						},
+						{
+							"id": "9",
+							"uri": "http://localhost:8080/admin/usuarios",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "script-src includes unsafe-inline."
+						},
+						{
+							"id": "13",
+							"uri": "http://localhost:8080/dashboard",
+							"nodeName": "http:\/\/localhost:8080\/dashboard",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "script-src includes unsafe-inline."
+						},
+						{
+							"id": "46",
+							"uri": "http://localhost:8080/dashboard/admin",
+							"nodeName": "http:\/\/localhost:8080\/dashboard\/admin",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "script-src includes unsafe-inline."
+						},
+						{
+							"id": "10",
+							"uri": "http://localhost:8080/home",
+							"nodeName": "http:\/\/localhost:8080\/home",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "script-src includes unsafe-inline."
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>Ensure that your web server, application server, load balancer, etc. is properly configured to set the Content-Security-Policy header.</p>",
+					"otherinfo": "<p>script-src includes unsafe-inline.</p>",
+					"reference": "<p>https://www.w3.org/TR/CSP/</p><p>https://caniuse.com/#search=content+security+policy</p><p>https://content-security-policy.com/</p><p>https://github.com/HtmlUnit/htmlunit-csp</p><p>https://web.dev/articles/csp#resource-options</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "10055",
+					"alertRef": "10055-6",
+					"alert": "CSP: style-src unsafe-inline",
+					"name": "CSP: style-src unsafe-inline",
+					"riskcode": "2",
+					"confidence": "3",
+					"riskdesc": "Medium (High)",
+					"desc": "<p>Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks. Including (but not limited to) Cross Site Scripting (XSS), and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page \u2014 covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.</p>",
+					"instances":[ 
+						{
+							"id": "14",
+							"uri": "http://localhost:8080",
+							"nodeName": "http:\/\/localhost:8080",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "style-src includes unsafe-inline."
+						},
+						{
+							"id": "11",
+							"uri": "http://localhost:8080/admin/usuarios",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "style-src includes unsafe-inline."
+						},
+						{
+							"id": "18",
+							"uri": "http://localhost:8080/dashboard",
+							"nodeName": "http:\/\/localhost:8080\/dashboard",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "style-src includes unsafe-inline."
+						},
+						{
+							"id": "47",
+							"uri": "http://localhost:8080/dashboard/admin",
+							"nodeName": "http:\/\/localhost:8080\/dashboard\/admin",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "style-src includes unsafe-inline."
+						},
+						{
+							"id": "12",
+							"uri": "http://localhost:8080/home",
+							"nodeName": "http:\/\/localhost:8080\/home",
+							"method": "GET",
+							"param": "Content-Security-Policy",
+							"attack": "",
+							"evidence": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+							"otherinfo": "style-src includes unsafe-inline."
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>Ensure that your web server, application server, load balancer, etc. is properly configured to set the Content-Security-Policy header.</p>",
+					"otherinfo": "<p>style-src includes unsafe-inline.</p>",
+					"reference": "<p>https://www.w3.org/TR/CSP/</p><p>https://caniuse.com/#search=content+security+policy</p><p>https://content-security-policy.com/</p><p>https://github.com/HtmlUnit/htmlunit-csp</p><p>https://web.dev/articles/csp#resource-options</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "90003",
+					"alertRef": "90003",
+					"alert": "Sub Resource Integrity Attribute Missing",
+					"name": "Sub Resource Integrity Attribute Missing",
+					"riskcode": "2",
+					"confidence": "3",
+					"riskdesc": "Medium (High)",
+					"desc": "<p>The integrity attribute is missing on a script or link tag served by an external server. The integrity tag prevents an attacker who have gained access to this server from injecting a malicious content.</p>",
+					"instances":[ 
+						{
+							"id": "21",
+							"uri": "http://localhost:8080",
+							"nodeName": "http:\/\/localhost:8080",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css\">",
+							"otherinfo": ""
+						},
+						{
+							"id": "22",
+							"uri": "http://localhost:8080",
+							"nodeName": "http:\/\/localhost:8080",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap\">",
+							"otherinfo": ""
+						},
+						{
+							"id": "23",
+							"uri": "http://localhost:8080",
+							"nodeName": "http:\/\/localhost:8080",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script src=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js\"></script>",
+							"otherinfo": ""
+						},
+						{
+							"id": "24",
+							"uri": "http://localhost:8080/admin/usuarios",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css\">",
+							"otherinfo": ""
+						},
+						{
+							"id": "25",
+							"uri": "http://localhost:8080/dashboard",
+							"nodeName": "http:\/\/localhost:8080\/dashboard",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css\">",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>Provide a valid integrity attribute to the tag.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity</p>",
+					"cweid": "345",
+					"wascid": "15",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "10017",
+					"alertRef": "10017",
+					"alert": "Cross-Domain JavaScript Source File Inclusion",
+					"name": "Cross-Domain JavaScript Source File Inclusion",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>The page includes one or more script files from a third-party domain.</p>",
+					"instances":[ 
+						{
+							"id": "16",
+							"uri": "http://localhost:8080",
+							"nodeName": "http:\/\/localhost:8080",
+							"method": "GET",
+							"param": "https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js",
+							"attack": "",
+							"evidence": "<script src=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js\"></script>",
+							"otherinfo": ""
+						},
+						{
+							"id": "17",
+							"uri": "http://localhost:8080/admin/usuarios",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios",
+							"method": "GET",
+							"param": "https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js",
+							"attack": "",
+							"evidence": "<script src=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js\"></script>",
+							"otherinfo": ""
+						},
+						{
+							"id": "20",
+							"uri": "http://localhost:8080/dashboard",
+							"nodeName": "http:\/\/localhost:8080\/dashboard",
+							"method": "GET",
+							"param": "https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js",
+							"attack": "",
+							"evidence": "<script src=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js\"></script>",
+							"otherinfo": ""
+						},
+						{
+							"id": "19",
+							"uri": "http://localhost:8080/dashboard",
+							"nodeName": "http:\/\/localhost:8080\/dashboard",
+							"method": "GET",
+							"param": "https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js",
+							"attack": "",
+							"evidence": "<script src=\"https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js\" defer></script>",
+							"otherinfo": ""
+						},
+						{
+							"id": "15",
+							"uri": "http://localhost:8080/home",
+							"nodeName": "http:\/\/localhost:8080\/home",
+							"method": "GET",
+							"param": "https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js",
+							"attack": "",
+							"evidence": "<script src=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js\"></script>",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>Ensure JavaScript source files are loaded from only trusted sources, and the sources can't be controlled by end users of the application.</p>",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "829",
+					"wascid": "15",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "10058",
+					"alertRef": "10058",
+					"alert": "GET for POST",
+					"name": "GET for POST",
+					"riskcode": "0",
+					"confidence": "3",
+					"riskdesc": "Informational (High)",
+					"desc": "<p>A request that was originally observed as a POST was also accepted as a GET. This issue does not represent a security weakness unto itself, however, it may facilitate simplification of other attacks. For example if the original POST is subject to Cross-Site Scripting (XSS), then this finding may indicate that a simplified (GET based) XSS may also be possible.</p>",
+					"instances":[ 
+						{
+							"id": "452",
+							"uri": "http://localhost:8080/admin/turmas/1/editar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/turmas\/1\/editar (_csrf,descricao,idProprietario,nomeTurma)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "GET http://localhost:8080/admin/turmas/1/editar?_csrf=4y8k94XO53x-RojdezErl9KF6AKT7P35O6uOIWL5FHw7stsm1E0dzuH5hE9TcbrlHhwfpOrhxTuk35jUCM7vFwDKLUwIhelF&descricao=Turma%20de%20teste.&idProprietario=&nomeTurma=Turma%20ZAP HTTP/1.1",
+							"otherinfo": ""
+						},
+						{
+							"id": "450",
+							"uri": "http://localhost:8080/admin/turmas/cadastrar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/turmas\/cadastrar (_csrf,descricao,idProprietario,nomeTurma)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "GET http://localhost:8080/admin/turmas/cadastrar?_csrf=mrBrB5446zAXWvP8ehxifuZ4We0wYXgzWHU8Amwgh34IhIIcrdJSPvoPiAM6bcHEHzFWTd4cdNQHUh0eaxBdNA4Tvk47s7B_&descricao=&idProprietario=&nomeTurma=ZAP HTTP/1.1",
+							"otherinfo": ""
+						},
+						{
+							"id": "451",
+							"uri": "http://localhost:8080/admin/usuarios/1/editar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/1\/editar (_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "GET http://localhost:8080/admin/usuarios/1/editar?_csrf=wyiV1yRee6yG2KUKGVz1hI6JPvigBK2Rsx1YEMfxvO7DBBSm9Eqs7kBpGJ-r75cyfHHBt7btE8GXN8i8gHg5JqXChd7wMybF&dataNasc=2000-01-01&email=zaproxy@example.com&idPerfil=1&idUsuario=1&identificador=00000000&nome=Aluno%20ZAP&perfil=Aluno HTTP/1.1",
+							"otherinfo": ""
+						},
+						{
+							"id": "455",
+							"uri": "http://localhost:8080/admin/usuarios/2/editar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/2\/editar (_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "GET http://localhost:8080/admin/usuarios/2/editar?_csrf=jf6fBzSBJRjb6ffkYsp6fzmB2vTlqC8dP1qV5nmJPfsqee6LupymPlC2Riv23sXcB-dOTAHl983Sm0owDD_00Bu6BMsZTtzo&dataNasc=1980-01-01&email=zaproxy@example.com&idPerfil=1&idUsuario=2&identificador=00000000&nome=Professor%20ZAP&perfil=Professor HTTP/1.1",
+							"otherinfo": ""
+						},
+						{
+							"id": "453",
+							"uri": "http://localhost:8080/admin/usuarios/cadastrar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/cadastrar (_csrf,confirmarSenha,dataNasc,email,identificador,nome,perfil,senha)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "GET http://localhost:8080/admin/usuarios/cadastrar?_csrf=3iEXf8nVL6K5GQMim0NTfLfVwwwhG58-YS1LSaFgx_Yh9HQ26UMuRq3iTJGULjEa_m5nT4-x7jUWKPoTUkgqf8NT_sYSw0ZV&confirmarSenha=ZAP&dataNasc=2026-12-13&email=zaproxy@example.com&identificador=ZAP&nome=ZAP&perfil=Aluno&senha=ZAP HTTP/1.1",
+							"otherinfo": ""
+						},
+						{
+							"id": "454",
+							"uri": "http://localhost:8080/ajuda",
+							"nodeName": "http:\/\/localhost:8080\/ajuda (_csrf,assunto,descricao)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "GET http://localhost:8080/ajuda?_csrf=Wmu0Z-T7_hckCFgvAy8CaD09u2C-UumJRCQ14ML6jB6jrfsubQmNXoDMnSQJP2oXZgI2WwVZllmJYYykd0FU1qDJtS6QmslN&assunto=ZAP&descricao= HTTP/1.1",
+							"otherinfo": ""
+						}
+					],
+					"count": "6",
+					"systemic": false,
+					"solution": "<p>Ensure that only POST is accepted where POST is expected.</p>",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "16",
+					"wascid": "20",
+					"sourceid": "296"
+				},
+				{
+					"pluginid": "10024",
+					"alertRef": "10024",
+					"alert": "Information Disclosure - Sensitive Information in URL",
+					"name": "Information Disclosure - Sensitive Information in URL",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The request appeared to contain sensitive information leaked in the URL. This can violate PCI and most organizational compliance policies. You can configure the list of strings for this check to add or remove values specific to your environment.</p>",
+					"instances":[ 
+						{
+							"id": "231",
+							"uri": "http://localhost:8080/admin/usuarios?busca&email=zaproxy%40example.com",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios (busca,email)",
+							"method": "GET",
+							"param": "email",
+							"attack": "",
+							"evidence": "zaproxy@example.com",
+							"otherinfo": "The URL contains email address(es)."
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Do not pass sensitive information in URIs.</p>",
+					"otherinfo": "<p>The URL contains email address(es).</p>",
+					"reference": "",
+					"cweid": "598",
+					"wascid": "13",
+					"sourceid": "173"
+				},
+				{
+					"pluginid": "10027",
+					"alertRef": "10027",
+					"alert": "Information Disclosure - Suspicious Comments",
+					"name": "Information Disclosure - Suspicious Comments",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The response appears to contain suspicious comments which may help an attacker.</p>",
+					"instances":[ 
+						{
+							"id": "273",
+							"uri": "http://localhost:8080/admin/termos",
+							"nodeName": "http:\/\/localhost:8080\/admin\/termos",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "o de nova versao do admin master -->",
+							"otherinfo": "The following pattern was used: \\bADMIN\\b and was detected in likely comment: \"<!-- gestao dos termos de uso mostra o historico de versoes com aceites e o formulario de nova versao do admin master -->\", see evidence field for the suspicious comment/snippet."
+						},
+						{
+							"id": "189",
+							"uri": "http://localhost:8080/js/Geral/tema.js?v=e5",
+							"nodeName": "http:\/\/localhost:8080\/js\/Geral\/tema.js (v)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "ra ficarem atras de todo o conteudo",
+							"otherinfo": "The following pattern was used: \\bTODO\\b and was detected in likely comment: \"// criar fundo dinamico coloca as manchas animadas direto no body para ficarem atras de todo o conteudo\", see evidence field for the suspicious comment/snippet."
+						}
+					],
+					"count": "2",
+					"systemic": false,
+					"solution": "<p>Remove all comments that return information that may help an attacker and fix any underlying problems they refer to.</p>",
+					"otherinfo": "<p>The following pattern was used: \\bADMIN\\b and was detected in likely comment: \"<!-- gestao dos termos de uso mostra o historico de versoes com aceites e o formulario de nova versao do admin master -->\", see evidence field for the suspicious comment/snippet.</p>",
+					"reference": "",
+					"cweid": "615",
+					"wascid": "13",
+					"sourceid": "186"
+				},
+				{
+					"pluginid": "10104",
+					"alertRef": "10104",
+					"alert": "User Agent Fuzzer",
+					"name": "User Agent Fuzzer",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>Check for differences in response based on fuzzed User Agent (eg. mobile sites, access as a Search Engine Crawler). Compares the response statuscode and the hashcode of the response body with the original response.</p>",
+					"instances":[ 
+						{
+							"id": "457",
+							"uri": "http://localhost:8080/admin/chamados/1/responder",
+							"nodeName": "http:\/\/localhost:8080\/admin\/chamados\/1\/responder ()(_csrf,resposta)",
+							"method": "POST",
+							"param": "Header User-Agent",
+							"attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "458",
+							"uri": "http://localhost:8080/admin/dominios/1/aprovar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/dominios\/1\/aprovar ()(_csrf)",
+							"method": "POST",
+							"param": "Header User-Agent",
+							"attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "456",
+							"uri": "http://localhost:8080/admin/dominios/1/rejeitar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/dominios\/1\/rejeitar ()(_csrf,comentarioAdmin)",
+							"method": "POST",
+							"param": "Header User-Agent",
+							"attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "3",
+					"systemic": true,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "<p>https://owasp.org/www-project-web-security-testing-guide/</p>",
+					"cweid": "0",
+					"wascid": "0",
+					"sourceid": "301"
+				},
+				{
+					"pluginid": "10031",
+					"alertRef": "10031",
+					"alert": "User Controllable HTML Element Attribute (Potential XSS)",
+					"name": "User Controllable HTML Element Attribute (Potential XSS)",
+					"riskcode": "0",
+					"confidence": "1",
+					"riskdesc": "Informational (Low)",
+					"desc": "<p>This check looks at user-supplied input in query string parameters and POST data to identify where certain HTML attribute values might be controlled. This provides hot-spot detection for XSS (cross-site scripting) that will require further review by a security analyst to determine exploitability.</p>",
+					"instances":[ 
+						{
+							"id": "257",
+							"uri": "http://localhost:8080/admin/chamados?status=aberto",
+							"nodeName": "http:\/\/localhost:8080\/admin\/chamados (status)",
+							"method": "GET",
+							"param": "status",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/chamados?status=aberto\n\nappears to include user input in:\na(n) [option] tag [value] attribute\n\nThe user input found was:\nstatus=aberto\n\nThe user-controlled value was:\naberto"
+						},
+						{
+							"id": "187",
+							"uri": "http://localhost:8080/admin/conteudos?busca=Conteudo%20ZAP",
+							"nodeName": "http:\/\/localhost:8080\/admin\/conteudos (busca)",
+							"method": "GET",
+							"param": "busca",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/conteudos?busca=Conteudo%20ZAP\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nbusca=Conteudo ZAP\n\nThe user-controlled value was:\nconteudo zap"
+						},
+						{
+							"id": "222",
+							"uri": "http://localhost:8080/admin/logs-sessoes?busca&dataFinal=2026-12-13&dataInicial=2026-12-13&duracaoMax=0&duracaoMin=0&usuarioId=1",
+							"nodeName": "http:\/\/localhost:8080\/admin\/logs-sessoes (busca,dataFinal,dataInicial,duracaoMax,duracaoMin,usuarioId)",
+							"method": "GET",
+							"param": "dataFinal",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/logs-sessoes?busca&dataFinal=2026-12-13&dataInicial=2026-12-13&duracaoMax=0&duracaoMin=0&usuarioId=1\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\ndataFinal=2026-12-13\n\nThe user-controlled value was:\n2026-12-13"
+						},
+						{
+							"id": "223",
+							"uri": "http://localhost:8080/admin/logs-sessoes?busca&dataFinal=2026-12-13&dataInicial=2026-12-13&duracaoMax=0&duracaoMin=0&usuarioId=1",
+							"nodeName": "http:\/\/localhost:8080\/admin\/logs-sessoes (busca,dataFinal,dataInicial,duracaoMax,duracaoMin,usuarioId)",
+							"method": "GET",
+							"param": "dataInicial",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/logs-sessoes?busca&dataFinal=2026-12-13&dataInicial=2026-12-13&duracaoMax=0&duracaoMin=0&usuarioId=1\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\ndataInicial=2026-12-13\n\nThe user-controlled value was:\n2026-12-13"
+						},
+						{
+							"id": "245",
+							"uri": "http://localhost:8080/admin/usuarios?busca&email=zaproxy%40example.com",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios (busca,email)",
+							"method": "GET",
+							"param": "email",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios?busca&email=zaproxy%40example.com\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nemail=zaproxy@example.com\n\nThe user-controlled value was:\nzaproxy@example.com"
+						},
+						{
+							"id": "288",
+							"uri": "http://localhost:8080/dashboard/admin?perfil=ALUNOS&periodo=todos",
+							"nodeName": "http:\/\/localhost:8080\/dashboard\/admin (perfil,periodo)",
+							"method": "GET",
+							"param": "perfil",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/dashboard/admin?perfil=ALUNOS&periodo=todos\n\nappears to include user input in:\na(n) [option] tag [value] attribute\n\nThe user input found was:\nperfil=ALUNOS\n\nThe user-controlled value was:\nalunos"
+						},
+						{
+							"id": "286",
+							"uri": "http://localhost:8080/dashboard/admin?perfil=ALUNOS&periodo=todos",
+							"nodeName": "http:\/\/localhost:8080\/dashboard\/admin (perfil,periodo)",
+							"method": "GET",
+							"param": "periodo",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/dashboard/admin?perfil=ALUNOS&periodo=todos\n\nappears to include user input in:\na(n) [option] tag [value] attribute\n\nThe user input found was:\nperiodo=todos\n\nThe user-controlled value was:\ntodos"
+						},
+						{
+							"id": "398",
+							"uri": "http://localhost:8080/admin/turmas/1/editar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/turmas\/1\/editar ()(_csrf,descricao,idProprietario,nomeTurma)",
+							"method": "POST",
+							"param": "nomeTurma",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/turmas/1/editar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nnomeTurma=Turma ZAP\n\nThe user-controlled value was:\nturma zap"
+						},
+						{
+							"id": "415",
+							"uri": "http://localhost:8080/admin/turmas/cadastrar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/turmas\/cadastrar ()(_csrf,descricao,idProprietario,nomeTurma)",
+							"method": "POST",
+							"param": "nomeTurma",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/turmas/cadastrar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nnomeTurma=ZAP\n\nThe user-controlled value was:\nzap"
+						},
+						{
+							"id": "315",
+							"uri": "http://localhost:8080/admin/usuarios/1/editar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/1\/editar ()(_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
+							"method": "POST",
+							"param": "dataNasc",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/1/editar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\ndataNasc=2000-01-01\n\nThe user-controlled value was:\n2000-01-01"
+						},
+						{
+							"id": "312",
+							"uri": "http://localhost:8080/admin/usuarios/1/editar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/1\/editar ()(_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
+							"method": "POST",
+							"param": "identificador",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/1/editar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nidentificador=00000000\n\nThe user-controlled value was:\n00000000"
+						},
+						{
+							"id": "310",
+							"uri": "http://localhost:8080/admin/usuarios/1/editar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/1\/editar ()(_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
+							"method": "POST",
+							"param": "nome",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/1/editar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nnome=Aluno ZAP\n\nThe user-controlled value was:\naluno zap"
+						},
+						{
+							"id": "309",
+							"uri": "http://localhost:8080/admin/usuarios/1/editar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/1\/editar ()(_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
+							"method": "POST",
+							"param": "perfil",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/1/editar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nperfil=Aluno\n\nThe user-controlled value was:\naluno"
+						},
+						{
+							"id": "313",
+							"uri": "http://localhost:8080/admin/usuarios/2/editar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/2\/editar ()(_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
+							"method": "POST",
+							"param": "dataNasc",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/2/editar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\ndataNasc=1980-01-01\n\nThe user-controlled value was:\n1980-01-01"
+						},
+						{
+							"id": "307",
+							"uri": "http://localhost:8080/admin/usuarios/2/editar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/2\/editar ()(_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
+							"method": "POST",
+							"param": "identificador",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/2/editar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nidentificador=00000000\n\nThe user-controlled value was:\n00000000"
+						},
+						{
+							"id": "303",
+							"uri": "http://localhost:8080/admin/usuarios/2/editar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/2\/editar ()(_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
+							"method": "POST",
+							"param": "nome",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/2/editar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nnome=Professor ZAP\n\nThe user-controlled value was:\nprofessor zap"
+						},
+						{
+							"id": "302",
+							"uri": "http://localhost:8080/admin/usuarios/2/editar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/2\/editar ()(_csrf,dataNasc,email,idPerfil,idUsuario,identificador,nome,perfil)",
+							"method": "POST",
+							"param": "perfil",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/2/editar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nperfil=Professor\n\nThe user-controlled value was:\nprofessor"
+						},
+						{
+							"id": "344",
+							"uri": "http://localhost:8080/admin/usuarios/cadastrar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/cadastrar ()(_csrf,confirmarSenha,dataNasc,email,identificador,nome,perfil,senha)",
+							"method": "POST",
+							"param": "confirmarSenha",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/cadastrar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nconfirmarSenha=ZAP\n\nThe user-controlled value was:\nzap"
+						},
+						{
+							"id": "360",
+							"uri": "http://localhost:8080/admin/usuarios/cadastrar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/cadastrar ()(_csrf,confirmarSenha,dataNasc,email,identificador,nome,perfil,senha)",
+							"method": "POST",
+							"param": "dataNasc",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/cadastrar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\ndataNasc=2026-12-13\n\nThe user-controlled value was:\n2026-12-13"
+						},
+						{
+							"id": "356",
+							"uri": "http://localhost:8080/admin/usuarios/cadastrar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/cadastrar ()(_csrf,confirmarSenha,dataNasc,email,identificador,nome,perfil,senha)",
+							"method": "POST",
+							"param": "email",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/cadastrar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nemail=zaproxy@example.com\n\nThe user-controlled value was:\nzaproxy@example.com"
+						},
+						{
+							"id": "348",
+							"uri": "http://localhost:8080/admin/usuarios/cadastrar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/cadastrar ()(_csrf,confirmarSenha,dataNasc,email,identificador,nome,perfil,senha)",
+							"method": "POST",
+							"param": "identificador",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/cadastrar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nidentificador=ZAP\n\nThe user-controlled value was:\nzap"
+						},
+						{
+							"id": "349",
+							"uri": "http://localhost:8080/admin/usuarios/cadastrar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/cadastrar ()(_csrf,confirmarSenha,dataNasc,email,identificador,nome,perfil,senha)",
+							"method": "POST",
+							"param": "nome",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/cadastrar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nnome=ZAP\n\nThe user-controlled value was:\nzap"
+						},
+						{
+							"id": "343",
+							"uri": "http://localhost:8080/admin/usuarios/cadastrar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/cadastrar ()(_csrf,confirmarSenha,dataNasc,email,identificador,nome,perfil,senha)",
+							"method": "POST",
+							"param": "perfil",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/cadastrar\n\nappears to include user input in:\na(n) [option] tag [value] attribute\n\nThe user input found was:\nperfil=Aluno\n\nThe user-controlled value was:\naluno"
+						},
+						{
+							"id": "350",
+							"uri": "http://localhost:8080/admin/usuarios/cadastrar",
+							"nodeName": "http:\/\/localhost:8080\/admin\/usuarios\/cadastrar ()(_csrf,confirmarSenha,dataNasc,email,identificador,nome,perfil,senha)",
+							"method": "POST",
+							"param": "senha",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/admin/usuarios/cadastrar\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nsenha=ZAP\n\nThe user-controlled value was:\nzap"
+						},
+						{
+							"id": "261",
+							"uri": "http://localhost:8080/ajuda",
+							"nodeName": "http:\/\/localhost:8080\/ajuda ()(_csrf,assunto,descricao)",
+							"method": "POST",
+							"param": "assunto",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:\n\nhttp://localhost:8080/ajuda\n\nappears to include user input in:\na(n) [input] tag [value] attribute\n\nThe user input found was:\nassunto=ZAP\n\nThe user-controlled value was:\nzap"
+						}
+					],
+					"count": "25",
+					"systemic": false,
+					"solution": "<p>Validate all input and sanitize output it before writing to any HTML attributes.</p>",
+					"otherinfo": "<p>User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:</p><p></p><p>http://localhost:8080/admin/chamados?status=aberto</p><p></p><p>appears to include user input in:</p><p>a(n) [option] tag [value] attribute</p><p></p><p>The user input found was:</p><p>status=aberto</p><p></p><p>The user-controlled value was:</p><p>aberto</p>",
+					"reference": "<p>https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html</p>",
+					"cweid": "20",
+					"wascid": "20",
+					"sourceid": "180"
+				}
+			]
+		}
+	],
+	"sequences":[
+	]
+
+}
