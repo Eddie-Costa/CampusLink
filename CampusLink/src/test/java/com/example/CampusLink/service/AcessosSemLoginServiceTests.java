@@ -89,13 +89,14 @@ class AcessosSemLoginServiceTests {
 
     // testar bloqueio manual este teste confere que o bloqueio vale sem limite de pedidos e some ao desbloquear
     @Test
-    void bloqueioManualValeAteDesbloquearExcetoLocalhost() {
+    void bloqueioManualValeAteDesbloquearExcetoLocalhost() throws Exception {
         // executar
         acessos.bloquearManualmente("10.0.0.5");
 
         // verificar
         assertTrue(acessos.bloqueado("10.0.0.5"));
         assertTrue(acessos.ipsBloqueadosManualmente().contains("10.0.0.5"));
+        verify(logs).bloquearIp("10.0.0.5");
         assertThrows(IllegalArgumentException.class, () -> acessos.bloquearManualmente("127.0.0.1"));
 
         // executar
@@ -104,6 +105,26 @@ class AcessosSemLoginServiceTests {
         // verificar
         assertFalse(acessos.bloqueado("10.0.0.5"));
         assertTrue(acessos.ipsBloqueadosManualmente().isEmpty());
+        verify(logs).desbloquearIp("10.0.0.5");
+    }
+
+    // testar carregamento este teste confere que os bloqueios salvos no banco voltam ao iniciar a aplicacao
+    @Test
+    void bloqueiosSalvosNoBancoVoltamAoIniciar() throws Exception {
+        when(logs.listarIpsBloqueados()).thenReturn(List.of("10.0.0.8"));
+
+        acessos.carregarBloqueios();
+
+        assertTrue(acessos.bloqueado("10.0.0.8"));
+    }
+
+    // testar falha do banco este teste confere que sem gravar no banco o ip nao fica bloqueado so na memoria
+    @Test
+    void falhaAoGravarBloqueioNaoAlteraAMemoria() throws Exception {
+        doThrow(new SQLException("falha simulada")).when(logs).bloquearIp("10.0.0.6");
+
+        assertThrows(SQLException.class, () -> acessos.bloquearManualmente("10.0.0.6"));
+        assertFalse(acessos.bloqueado("10.0.0.6"));
     }
 
     // testar novo minuto este teste confere que depois de gravar a contagem recomeca do zero

@@ -6,6 +6,7 @@ import com.example.CampusLink.dto.Admin.RegistroSemLoginDTO;
 import com.example.CampusLink.dto.Admin.RequisicaoLogDTO;
 import com.example.CampusLink.repository.LogsSemLoginRepository;
 import com.example.CampusLink.repository.LogsSemLoginRepository.Contagem;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -89,14 +90,26 @@ public class AcessosSemLoginService {
         return contador != null && contador.requisicoes.get() >= LIMITE_SUSPEITO;
     }
 
-    // bloquear manualmente recusa os pedidos sem login do ip escolhido pelo administrador
-    public void bloquearManualmente(String ip) {
+    // carregar bloqueios le os ips salvos no banco ao iniciar; sem o banco o app sobe sem bloqueios manuais
+    @PostConstruct
+    public void carregarBloqueios() {
+        try {
+            bloqueadosManualmente.addAll(logs.listarIpsBloqueados());
+        } catch (SQLException e) {
+            logger.error("Não foi possível carregar os IPs bloqueados.", e);
+        }
+    }
+
+    // bloquear manualmente grava no banco antes de recusar os pedidos, para a memoria nao ficar diferente do banco
+    public void bloquearManualmente(String ip) throws SQLException {
         if (LOCAIS.contains(ip)) throw new IllegalArgumentException("Não é possível bloquear o próprio computador.");
+        logs.bloquearIp(ip);
         bloqueadosManualmente.add(ip);
     }
 
-    // desbloquear manualmente remove o bloqueio feito pelo administrador sem mexer na contagem do minuto
-    public void desbloquearManualmente(String ip) {
+    // desbloquear manualmente remove do banco e da memoria sem mexer na contagem do minuto
+    public void desbloquearManualmente(String ip) throws SQLException {
+        logs.desbloquearIp(ip);
         bloqueadosManualmente.remove(ip);
     }
 

@@ -32,6 +32,7 @@ UPDATE public."DOMINIOS" SET id_professor = NULL;
 
 -- tabelas sem nada a manter sao esvaziadas juntas e os contadores de id voltam ao inicio
 TRUNCATE TABLE
+    public."IP_BLOQUEADOS",
     public."LOGS_SEM_LOGIN",
     public."LOGS_EVENTOS",
     public."LOGS_SESSOES",

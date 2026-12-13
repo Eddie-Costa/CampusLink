@@ -35,3 +35,11 @@ CREATE INDEX IF NOT EXISTS idx_logs_sem_login_data ON public."LOGS_SEM_LOGIN" (d
 ALTER TABLE public."LOGS_SEM_LOGIN" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public."LOGS_SESSOES" ADD COLUMN IF NOT EXISTS ultima_atividade timestamp with time zone;
+
+-- ips bloqueados pelo administrador na tela de acessos sem login, carregados na inicializacao da aplicacao
+CREATE TABLE IF NOT EXISTS public."IP_BLOQUEADOS" (
+    ip character varying(45) PRIMARY KEY,
+    bloqueado_em timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+ALTER TABLE public."IP_BLOQUEADOS" ENABLE ROW LEVEL SECURITY;

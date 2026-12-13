@@ -39,6 +39,36 @@ public class LogsSemLoginRepository {
         this.dataSource = dataSource;
     }
 
+    // listar ips bloqueados devolve os enderecos que o administrador bloqueou, lidos na inicializacao
+    public List<String> listarIpsBloqueados() throws SQLException {
+        List<String> ips = new ArrayList<>();
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement("SELECT ip FROM public.\"IP_BLOQUEADOS\"");
+             ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) ips.add(rs.getString("ip"));
+        }
+        return ips;
+    }
+
+    // bloquear ip grava o endereco e ignora o que ja estava bloqueado
+    public void bloquearIp(String ip) throws SQLException {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(
+                     "INSERT INTO public.\"IP_BLOQUEADOS\" (ip) VALUES (?) ON CONFLICT (ip) DO NOTHING")) {
+            stmt.setString(1, ip);
+            stmt.executeUpdate();
+        }
+    }
+
+    // desbloquear ip remove o endereco da tabela
+    public void desbloquearIp(String ip) throws SQLException {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement("DELETE FROM public.\"IP_BLOQUEADOS\" WHERE ip = ?")) {
+            stmt.setString(1, ip);
+            stmt.executeUpdate();
+        }
+    }
+
     // gravar contagens este metodo salva de uma vez a contagem de todos os ips do minuto
     public void gravarContagens(Instant minuto, List<Contagem> contagens) throws SQLException {
         // ignorar minuto vazio evita abrir conexao sem nada para gravar

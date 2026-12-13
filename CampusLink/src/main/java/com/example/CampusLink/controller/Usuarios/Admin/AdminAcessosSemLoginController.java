@@ -101,6 +101,9 @@ public class AdminAcessosSemLoginController {
             redirect.addFlashAttribute("mensagemSucesso", (bloquear ? "IP bloqueado: " : "IP desbloqueado: ") + endereco);
         } catch (IllegalArgumentException e) {
             redirect.addFlashAttribute("mensagemErro", e.getMessage());
+        } catch (SQLException e) {
+            logger.error("Não foi possível salvar o bloqueio de IP.", e);
+            redirect.addFlashAttribute("mensagemErro", "Não foi possível salvar o bloqueio. Tente novamente.");
         }
         return "redirect:/admin/logs-sem-login";
     }
