@@ -1,6 +1,7 @@
 // acessos sem login do administrador mostra o resumo por ip e os registros de cada ip para investigar ataques
 package com.example.CampusLink.controller.Usuarios.Admin;
 
+import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.service.AcessosSemLoginService;
 import com.example.CampusLink.service.AuditoriaService;
 import org.slf4j.Logger;
@@ -80,12 +81,14 @@ public class AdminAcessosSemLoginController {
     }
 
     // bloquear ip recusa os pedidos sem login deste endereco ate o administrador desbloquear
+    @Auditoria(operacao = "BloquearIp", sucesso = "IP {ip} bloqueado pelo administrador id {usuario}", falha = "Falha ao bloquear o IP {ip}")
     @PostMapping("/admin/logs-sem-login/ip/bloquear")
     public String bloquear(@RequestParam String ip, RedirectAttributes redirect) {
         return alterarBloqueio(ip, true, redirect);
     }
 
     // desbloquear ip libera os pedidos sem login deste endereco e remove o bloqueio manual
+    @Auditoria(operacao = "DesbloquearIp", sucesso = "IP {ip} desbloqueado pelo administrador id {usuario}", falha = "Falha ao desbloquear o IP {ip}")
     @PostMapping("/admin/logs-sem-login/ip/desbloquear")
     public String desbloquear(@RequestParam String ip, RedirectAttributes redirect) {
         return alterarBloqueio(ip, false, redirect);
