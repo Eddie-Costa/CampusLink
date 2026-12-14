@@ -1,6 +1,7 @@
 // termos de uso lgpd controla versoes com hash sha-256 aceite revogacao e publicacao de novas versoes
 package com.example.CampusLink.service;
 
+import com.example.CampusLink.dto.FinalidadeConsentimento;
 import com.example.CampusLink.dto.TermoAceiteDTO;
 import com.example.CampusLink.dto.TermoVersaoDTO;
 import com.example.CampusLink.dto.TermoVersaoResumoDTO;
@@ -11,10 +12,12 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.helpers.MessageFormatter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
 
@@ -77,6 +80,31 @@ public class TermosService {
     // consultar aceite ativo este metodo retorna a versao e a data do aceite exibidos no perfil
     public TermoAceiteDTO aceiteAtivo(Long idUsuario) {
         return termosRepository.buscarAceiteAtivo(idUsuario);
+    }
+
+    // consultar finalidades autorizadas este metodo retorna os usos opcionais que o usuario permitiu
+    public List<FinalidadeConsentimento> finalidadesAutorizadas(Long idUsuario) {
+        List<String> ativos = termosRepository.listarTiposAtivos(idUsuario);
+        return Arrays.stream(FinalidadeConsentimento.values()).filter(finalidade -> ativos.contains(finalidade.getTipo())).toList();
+    }
+
+    // conferir finalidade este metodo informa se o usuario permite o uso opcional indicado
+    public boolean autorizou(Long idUsuario, FinalidadeConsentimento finalidade) {
+        return finalidadesAutorizadas(idUsuario).contains(finalidade);
+    }
+
+    // salvar finalidades este metodo autoriza cada uso marcado e revoga cada uso desmarcado
+    @Transactional
+    public void salvarFinalidades(Long idUsuario, List<FinalidadeConsentimento> escolhidas) {
+        TermoVersaoDTO termo = versaoAtual();
+        for (FinalidadeConsentimento finalidade : FinalidadeConsentimento.values()) {
+            // separar cada finalidade trata a escolha de uma sem alterar a outra
+            if (escolhidas.contains(finalidade)) {
+                termosRepository.autorizar(idUsuario, finalidade, termo);
+            } else {
+                termosRepository.revogar(idUsuario, finalidade);
+            }
+        }
     }
 
     // revogar aceite dos termos este metodo marca o aceite como revogado sem apagar o historico e registra no log

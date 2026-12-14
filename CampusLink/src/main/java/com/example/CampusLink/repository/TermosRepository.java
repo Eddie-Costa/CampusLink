@@ -1,6 +1,7 @@
 // consultas dos termos de uso lgpd leem e gravam versoes com hash e os aceites dos usuarios
 package com.example.CampusLink.repository;
 
+import com.example.CampusLink.dto.FinalidadeConsentimento;
 import com.example.CampusLink.dto.TermoAceiteDTO;
 import com.example.CampusLink.dto.TermoVersaoDTO;
 import com.example.CampusLink.dto.TermoVersaoResumoDTO;
@@ -42,7 +43,7 @@ public class TermosRepository {
         return jdbcTemplate.query("""
                 SELECT t.id, t.versao, t.conteudo, t.hash_sha256, t.publicado_em,
                        (SELECT count(*) FROM public."CONSENTIMENTOS" c
-                        WHERE c.id_termo = t.id AND c.revogado_em IS NULL) AS aceites
+                        WHERE c.id_termo = t.id AND c.tipo = 'termos_uso' AND c.revogado_em IS NULL) AS aceites
                 FROM public."TERMOS_VERSOES" t
                 ORDER BY t.publicado_em DESC, t.id DESC
                 """, (rs, linha) -> new TermoVersaoResumoDTO(
@@ -96,11 +97,11 @@ public class TermosRepository {
         return aceites.isEmpty() ? null : aceites.getFirst();
     }
 
-    // revogar aceites do usuario este metodo preenche a data de revogacao e mantem o registro como historico
+    // revogar aceites do usuario este metodo encerra os termos e as finalidades opcionais e mantem o registro como historico
     public int revogarAceites(Long idUsuario) {
         return jdbcTemplate.update("""
                 UPDATE public."CONSENTIMENTOS" SET revogado_em = now()
-                WHERE id_usuario = ? AND tipo = 'termos_uso' AND revogado_em IS NULL
+                WHERE id_usuario = ? AND revogado_em IS NULL
                 """, idUsuario);
     }
 
@@ -111,5 +112,34 @@ public class TermosRepository {
                 VALUES (?, 'termos_uso', ?, ?)
                 ON CONFLICT (id_usuario, tipo, id_termo) WHERE revogado_em IS NULL DO NOTHING
                 """, idUsuario, termo.id(), termo.hashSha256());
+    }
+
+    // listar tipos autorizados este metodo retorna as finalidades opcionais com autorizacao ativa do usuario
+    public List<String> listarTiposAtivos(Long idUsuario) {
+        return jdbcTemplate.queryForList("""
+                SELECT DISTINCT tipo FROM public."CONSENTIMENTOS"
+                WHERE id_usuario = ? AND tipo <> 'termos_uso' AND revogado_em IS NULL
+                """, String.class, idUsuario);
+    }
+
+    // autorizar finalidade este metodo grava a autorizacao com data e versao dos termos e ignora a que ja esta ativa
+    public void autorizar(Long idUsuario, FinalidadeConsentimento finalidade, TermoVersaoDTO termo) {
+        jdbcTemplate.update("""
+                INSERT INTO public."CONSENTIMENTOS" (id_usuario, tipo, id_termo, hash_sha256)
+                SELECT ?, ?, ?, ?
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM public."CONSENTIMENTOS"
+                    WHERE id_usuario = ? AND tipo = ? AND revogado_em IS NULL
+                )
+                ON CONFLICT (id_usuario, tipo, id_termo) WHERE revogado_em IS NULL DO NOTHING
+                """, idUsuario, finalidade.getTipo(), termo.id(), termo.hashSha256(), idUsuario, finalidade.getTipo());
+    }
+
+    // revogar finalidade este metodo encerra so a autorizacao escolhida e mantem o registro como historico
+    public void revogar(Long idUsuario, FinalidadeConsentimento finalidade) {
+        jdbcTemplate.update("""
+                UPDATE public."CONSENTIMENTOS" SET revogado_em = now()
+                WHERE id_usuario = ? AND tipo = ? AND revogado_em IS NULL
+                """, idUsuario, finalidade.getTipo());
     }
 }

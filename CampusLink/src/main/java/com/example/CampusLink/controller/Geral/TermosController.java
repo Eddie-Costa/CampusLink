@@ -4,6 +4,7 @@ package com.example.CampusLink.controller.Geral;
 import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.config.TermosInterceptor;
 import com.example.CampusLink.dto.DadosUsuarioDTO;
+import com.example.CampusLink.dto.FinalidadeConsentimento;
 import com.example.CampusLink.dto.TermoVersaoDTO;
 import com.example.CampusLink.service.ChamadoAcessoService;
 import com.example.CampusLink.service.TermosService;
@@ -16,10 +17,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 // controle dos termos de uso esta classe exibe a tela de aceite registra o aceite e permite revogar a qualquer momento
 @Controller
@@ -51,13 +54,15 @@ public class TermosController {
         }
 
         model.addAttribute("termo", termosService.versaoAtual());
+        model.addAttribute("finalidades", FinalidadeConsentimento.values());
+        model.addAttribute("finalidadesAutorizadas", termosService.finalidadesAutorizadas(usuario.getId()));
         return "Geral/aceiteTermos";
     }
 
     // aceitar termos de uso este metodo grava o aceite da versao atual e libera o uso da plataforma
     @Auditoria(operacao = "AceitarTermos", sucesso = "Termos de uso aceitos pelo usuário id {usuario}", falha = "Falha ao aceitar os termos de uso")
     @PostMapping("/termos/aceite")
-    public String aceitar(HttpSession session) {
+    public String aceitar(@RequestParam(defaultValue = "") List<FinalidadeConsentimento> finalidades, HttpSession session) {
         DadosUsuarioDTO usuario = usuarioQuePrecisaAceitar(session);
         // exigir aluno ou professor conectado retorna ao login quando a sessao nao identifica o usuario
         if (usuario == null) {
@@ -65,9 +70,26 @@ public class TermosController {
         }
 
         termosService.registrarAceite(usuario.getId());
+        termosService.salvarFinalidades(usuario.getId(), finalidades);
         session.setAttribute(TermosInterceptor.SESSAO_TERMOS_ACEITOS, true);
         session.removeAttribute(TermosInterceptor.SESSAO_TERMOS_PENDENTES);
         return "redirect:/home";
+    }
+
+    // alterar finalidades este metodo salva pelo perfil quais usos opcionais dos dados o usuario permite
+    @Auditoria(operacao = "AlterarConsentimentos", sucesso = "Autorizações de uso dos dados alteradas pelo usuário id {usuario}", falha = "Falha ao alterar as autorizações de uso dos dados")
+    @PostMapping("/termos/finalidades")
+    public String alterarFinalidades(@RequestParam(defaultValue = "") List<FinalidadeConsentimento> finalidades,
+                                     HttpSession session, RedirectAttributes redirectAttributes) {
+        DadosUsuarioDTO usuario = usuarioQuePrecisaAceitar(session);
+        // exigir aluno ou professor conectado retorna ao login quando a sessao nao identifica o usuario
+        if (usuario == null) {
+            return "redirect:/login";
+        }
+
+        termosService.salvarFinalidades(usuario.getId(), finalidades);
+        redirectAttributes.addFlashAttribute("mensagemSucesso", "Suas autorizações foram atualizadas.");
+        return "redirect:/profile";
     }
 
     // revogar termos de uso este metodo revoga o aceite sem excluir a conta e leva o usuario de volta a tela de aceite

@@ -37,11 +37,15 @@
         Carregando termos...
     </div>
 
+    <!-- autorizacao fica fora do aceite obrigatorio e pode continuar desmarcada -->
+    <div th:replace="~{fragments/finalidades :: lista}"></div>
+    <p class="form-text">Você pode aceitar os termos sem marcar a autorização e mudar sua escolha depois em Meu perfil.</p>
+
     <div class="aceite-acoes">
         <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalRecusa">
             Recusar
         </button>
-        <form th:action="@{/termos/aceite}" method="post" data-submit-once>
+        <form id="formFinalidades" th:action="@{/termos/aceite}" method="post" data-submit-once>
             <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
             <button type="submit" class="btn btn-campus">Li e aceito os termos</button>
         </form>

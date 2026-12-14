@@ -14,6 +14,7 @@ import com.example.CampusLink.service.TermosService;
 import com.example.CampusLink.service.TwoFactorService;
 import com.example.CampusLink.service.emailService;
 import com.example.CampusLink.dto.FinalidadeCodigoEmail;
+import com.example.CampusLink.dto.FinalidadeConsentimento;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.slf4j.Logger;
@@ -72,6 +73,8 @@ public class ProfileController {
         model.addAttribute("possuiVinculos", UsuarioRepository.possuiVinculosParaExclusao(dados.getId()));
         model.addAttribute("exclusaoPendente", Boolean.TRUE.equals(session.getAttribute("exclusaoPendente")));
         model.addAttribute("aceiteTermos", termosService.aceiteAtivo(dados.getId()));
+        model.addAttribute("finalidades", FinalidadeConsentimento.values());
+        model.addAttribute("finalidadesAutorizadas", termosService.finalidadesAutorizadas(dados.getId()));
         return "Geral/profile";
     }
 

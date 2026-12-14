@@ -83,8 +83,8 @@ public class SecurityConfig {
                         .requestMatchers("/acompanhamento/**", "/meus-conteudos/**", "/criarTurma", "/excluirTurma",
                                 "/adicionarPessoas", "/removerPessoas", "/arquivos/upload", "/arquivos/*/excluir",
                                 "/turmas/*/dominios").hasRole("PROFESSOR")
-                        // restringir aceite dos termos libera aceitar e revogar apenas para alunos e professores
-                        .requestMatchers("/termos/aceite", "/termos/revogar").hasAnyRole("ALUNO", "PROFESSOR")
+                        // restringir aceite dos termos libera aceitar autorizar e revogar apenas para alunos e professores
+                        .requestMatchers("/termos/aceite", "/termos/finalidades", "/termos/revogar").hasAnyRole("ALUNO", "PROFESSOR")
 
                         // bloquear por padrao exige login em qualquer rota que nao foi liberada acima
                         .anyRequest().authenticated()

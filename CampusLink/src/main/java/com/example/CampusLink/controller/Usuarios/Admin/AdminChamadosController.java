@@ -6,8 +6,10 @@ import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.dto.ChamadoDTO;
 import com.example.CampusLink.dto.ChamadoRespostaDTO;
 import com.example.CampusLink.dto.DadosUsuarioDTO;
+import com.example.CampusLink.dto.FinalidadeConsentimento;
 import com.example.CampusLink.service.ChamadoAcessoService;
 import com.example.CampusLink.service.ChamadoService;
+import com.example.CampusLink.service.TermosService;
 import com.example.CampusLink.service.emailService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -36,12 +38,15 @@ public class AdminChamadosController {
     private final ChamadoService chamadoService;
     private final ChamadoAcessoService acessoService;
     private final emailService emails;
+    private final TermosService termos;
 
-    // preparar atendimento administrativo este construtor recebe os servicos de chamados acesso e email
-    public AdminChamadosController(ChamadoService chamadoService, ChamadoAcessoService acessoService, emailService emails) {
+    // preparar atendimento administrativo este construtor recebe os servicos de chamados acesso email e termos
+    public AdminChamadosController(ChamadoService chamadoService, ChamadoAcessoService acessoService, emailService emails,
+                                   TermosService termos) {
         this.chamadoService = chamadoService;
         this.acessoService = acessoService;
         this.emails = emails;
+        this.termos = termos;
     }
 
     // limitar resposta administrativa este metodo aceita apenas a mensagem do formulario
@@ -117,7 +122,8 @@ public class AdminChamadosController {
             } else {
                 redirectAttributes.addFlashAttribute("mensagemSucesso", "Chamado concluído com sucesso.");
                 // avisar email de conclusao informa que o atendimento encerrou mesmo quando o email falha
-                if (!emails.enviarEmailChamado(chamado)) {
+                if (termos.autorizou(chamado.getIdUsuario(), FinalidadeConsentimento.EMAIL_CHAMADOS)
+                        && !emails.enviarEmailChamado(chamado)) {
                     redirectAttributes.addFlashAttribute("mensagemAviso",
                             "O chamado foi concluído, mas o e-mail não pôde ser enviado. A resposta continua disponível para o usuário.");
                 }

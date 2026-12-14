@@ -1,6 +1,7 @@
 // verificacao do servico dos termos confere hash sha-256 publicacao de versoes e revogacao
 package com.example.CampusLink.service;
 
+import com.example.CampusLink.dto.FinalidadeConsentimento;
 import com.example.CampusLink.dto.TermoVersaoDTO;
 import com.example.CampusLink.repository.TermosRepository;
 import com.example.CampusLink.repository.UsuarioRepository;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -100,6 +102,25 @@ class TermosServiceTests {
 
         verify(repositorio).revogarAceites(7L);
         verify(repositorio, never()).revogarAceites(8L);
+    }
+
+    // testar finalidade este teste confere que marcar autoriza e desmarcar revoga sem mexer no aceite dos termos
+    @Test
+    void salvaFinalidadeSeparadaDosTermos() {
+        TermoVersaoDTO termo = versao("Texto", TermosService.calcularHash("Texto"));
+        when(repositorio.buscarVersaoAtual()).thenReturn(termo);
+        when(repositorio.listarTiposAtivos(7L)).thenReturn(List.of("email_chamados"));
+
+        termos.salvarFinalidades(7L, List.of(FinalidadeConsentimento.EMAIL_CHAMADOS));
+
+        verify(repositorio).autorizar(7L, FinalidadeConsentimento.EMAIL_CHAMADOS, termo);
+        verify(repositorio, never()).revogar(7L, FinalidadeConsentimento.EMAIL_CHAMADOS);
+        assertEquals(List.of(FinalidadeConsentimento.EMAIL_CHAMADOS), termos.finalidadesAutorizadas(7L));
+
+        termos.salvarFinalidades(7L, List.of());
+
+        verify(repositorio).revogar(7L, FinalidadeConsentimento.EMAIL_CHAMADOS);
+        verify(repositorio, never()).revogarAceites(7L);
     }
 
     // montar versao do teste este metodo cria o termo com o texto e o hash informados

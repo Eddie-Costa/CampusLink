@@ -7,8 +7,10 @@ import com.example.CampusLink.config.Auditoria;
 import com.example.CampusLink.dto.ChamadoDTO;
 import com.example.CampusLink.dto.ChamadoRespostaDTO;
 import com.example.CampusLink.dto.DadosUsuarioDTO;
+import com.example.CampusLink.dto.FinalidadeConsentimento;
 import com.example.CampusLink.service.ChamadoAcessoService;
 import com.example.CampusLink.service.ChamadoService;
+import com.example.CampusLink.service.TermosService;
 import com.example.CampusLink.service.emailService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -36,12 +38,15 @@ public class ChamadoController {
     private final ChamadoService chamadoService;
     private final ChamadoAcessoService acessoService;
     private final emailService emails;
+    private final TermosService termos;
 
-    // preparar atendimento este construtor recebe os servicos de chamados acesso e email
-    public ChamadoController(ChamadoService chamadoService, ChamadoAcessoService acessoService, emailService emails) {
+    // preparar atendimento este construtor recebe os servicos de chamados acesso email e termos
+    public ChamadoController(ChamadoService chamadoService, ChamadoAcessoService acessoService, emailService emails,
+                             TermosService termos) {
         this.chamadoService = chamadoService;
         this.acessoService = acessoService;
         this.emails = emails;
+        this.termos = termos;
     }
 
     // limitar cadastro de chamado este metodo aceita apenas assunto e descricao do formulario
@@ -81,7 +86,8 @@ public class ChamadoController {
 
 
         // avisar falha de email informa que o chamado foi salvo mesmo sem a confirmacao por email
-        if (!emails.enviarEmailChamado(chamado)) {
+        if (termos.autorizou(chamado.getIdUsuario(), FinalidadeConsentimento.EMAIL_CHAMADOS)
+                && !emails.enviarEmailChamado(chamado)) {
             redirectAttributes.addFlashAttribute("mensagemAviso",
                     "Seu chamado foi salvo, mas não foi possível enviar o e-mail de confirmação. Acompanhe por esta página.");
         }

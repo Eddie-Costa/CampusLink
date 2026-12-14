@@ -1,0 +1,17 @@
+<!-- autorizacoes opcionais por finalidade usadas na tela de aceite e no perfil -->
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<fieldset th:fragment="lista" class="mb-3">
+    <legend class="fs-6 fw-bold">Autorizações opcionais</legend>
+    <div class="form-check mb-2" th:each="finalidade : ${finalidades}">
+        <input class="form-check-input" type="checkbox" name="finalidades" form="formFinalidades"
+               th:id="${'finalidade-' + finalidade.tipo}" th:value="${finalidade.name()}"
+               th:checked="${#lists.contains(finalidadesAutorizadas, finalidade)}"
+               th:aria-describedby="${'ajuda-' + finalidade.tipo}">
+        <label class="form-check-label" th:for="${'finalidade-' + finalidade.tipo}" th:text="${finalidade.titulo}">Autorização</label>
+        <div class="form-text" th:id="${'ajuda-' + finalidade.tipo}" th:text="${finalidade.descricao}">Como o dado é usado</div>
+    </div>
+</fieldset>
+</body>
+</html>

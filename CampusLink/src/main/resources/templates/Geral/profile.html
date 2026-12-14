@@ -34,6 +34,7 @@
                 <a th:href="@{/ajuda}">Canal de ajuda</a>
                 <a href="#exportar-dados">Exportar dados</a>
                 <a href="#termos-uso">Termos de uso</a>
+                <a href="#autorizacoes">Minhas autorizações</a>
                 <a href="#excluir-conta">Excluir conta</a>
             </nav>
             <form class="form-sair" th:action="@{/logout}" method="post"><button type="submit" class="profile-logout">Sair da conta</button></form>
@@ -107,6 +108,16 @@
                     <button type="button" class="btn btn-outline-danger"
                             data-bs-toggle="modal" data-bs-target="#modalRevogarTermos">Revogar meu aceite</button>
                 </div>
+            </section>
+
+            <section id="autorizacoes" class="profile-card">
+                <span class="profile-eyebrow">USO DOS SEUS DADOS</span>
+                <h2>Minhas autorizações</h2>
+                <p class="profile-description">Esta escolha é separada dos termos de uso e não afeta o seu acesso ao CampusLink.</p>
+                <form id="formFinalidades" th:action="@{/termos/finalidades}" method="post" data-submit-once>
+                    <div th:replace="~{fragments/finalidades :: lista}"></div>
+                    <button type="submit" class="btn profile-primary">Salvar autorizações</button>
+                </form>
             </section>
 
             <section id="excluir-conta" class="profile-card profile-danger">
