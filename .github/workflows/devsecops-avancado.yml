@@ -83,6 +83,8 @@ jobs:
           docker exec -i ${{ job.services.postgres.id }} psql -U postgres -v ON_ERROR_STOP=1 -q < banco-de-dados/00_estrutura.sql
           docker exec -i ${{ job.services.postgres.id }} psql -U postgres -v ON_ERROR_STOP=1 -q < banco-de-dados/06_logs_sem_login.sql
           docker exec -i ${{ job.services.postgres.id }} psql -U postgres -v ON_ERROR_STOP=1 -q < banco-de-dados/07_colunas_auditoria.sql
+          docker exec -i ${{ job.services.postgres.id }} psql -U postgres -v ON_ERROR_STOP=1 -q < banco-de-dados/09_consentimento_por_finalidade.sql
+          docker exec -i ${{ job.services.postgres.id }} psql -U postgres -v ON_ERROR_STOP=1 -q < banco-de-dados/10_trava_logs.sql
           docker exec -i ${{ job.services.postgres.id }} psql -U postgres -v ON_ERROR_STOP=1 -q < .github/zap/dados-teste.sql
 
       - name: Subir aplicação

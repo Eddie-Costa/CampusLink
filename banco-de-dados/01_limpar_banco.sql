@@ -31,6 +31,10 @@ DELETE FROM public."DOMINIOS" WHERE status <> 'aprovado';
 UPDATE public."DOMINIOS" SET id_professor = NULL;
 
 -- tabelas sem nada a manter sao esvaziadas juntas e os contadores de id voltam ao inicio
+-- a trava dos logs (script 10) e desligada so durante a limpeza e volta logo depois
+ALTER TABLE public."LOGS_SEM_LOGIN" DISABLE TRIGGER USER;
+ALTER TABLE public."LOGS_EVENTOS" DISABLE TRIGGER USER;
+ALTER TABLE public."LOGS_SESSOES" DISABLE TRIGGER USER;
 TRUNCATE TABLE
     public."IP_BLOQUEADOS",
     public."LOGS_SEM_LOGIN",
@@ -52,6 +56,9 @@ TRUNCATE TABLE
     public."CONSENTIMENTOS",
     public."ALUNOS"
 RESTART IDENTITY;
+ALTER TABLE public."LOGS_SEM_LOGIN" ENABLE TRIGGER USER;
+ALTER TABLE public."LOGS_EVENTOS" ENABLE TRIGGER USER;
+ALTER TABLE public."LOGS_SESSOES" ENABLE TRIGGER USER;
 
 -- professores sao apagados um a um porque a tabela de sites ainda aponta para eles e impede o truncate
 DELETE FROM public."PROFESSORES";
